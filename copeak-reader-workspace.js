@@ -107,6 +107,7 @@ function foldersDraw(){
   if(f.id===CLASSROOM_FOLDER_ID)b.title="Copeak Classroomから届いた教材を自動表示";
   b.onclick=()=>{
     selected=String(f.id);
+    if(selected===CYCLE_FOLDER_ID){term="";$("#cprSearch").value="";categoryFilters={source:"all",grade:"all",cert:"all",cefr:"all"};["cprSource","cprGrade","cprCert","cprCefr","cprSourceModal","cprGradeModal","cprCertModal","cprCefrModal"].forEach(id=>{var el=$("#"+id);if(el)el.value="all"});$("#cprFilterSummary").textContent="すべての教材を表示中";}
     if(isPhoneLayout()){
       term="";$("#cprSearch").value="";
       categoryFilters={source:"all",grade:"all",cert:"all",cefr:"all"};
