@@ -44,7 +44,7 @@ function bindReading(text){
  $('listen').onclick=()=>{if(recognition)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;window.speechSynthesis.speak(u);};
  $('mic').disabled=!SR;
  if(!SR)setFeedback('音声認識非対応のブラウザです。お手本を聞き、自己確認で進んでください。');
- $('manual').onclick=()=>{stop();$('mic').disabled=!SR;$('listen').disabled=!('speechSynthesis' in window);setFeedback('自己確認でクリア（自動スコアなし）','correct');unlock();};
+ $('manual').onclick=()=>{stop();$('stop').hidden=true;$('mic').disabled=!SR;$('listen').disabled=!('speechSynthesis' in window);setFeedback('自己確認でクリア（自動スコアなし）','correct');unlock();};
  $('mic').onclick=()=>{
   if(!SR||recognition)return;
   if('speechSynthesis' in window)window.speechSynthesis.cancel();
