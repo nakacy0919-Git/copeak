@@ -48,6 +48,7 @@
         <button type="button" class="cp-action cp-action-vocabulary" data-cp-action="vocabulary" aria-label="English Study"><span class="cp-action-icon" aria-hidden="true"><img src="assets/home-icons/vocabulary-check.svg" alt="" width="160" height="160" decoding="async"></span><span class="cp-action-copy"><span class="cp-action-title" data-cp-t="vocab">English Study</span><span class="cp-action-sub" data-cp-t="vocabSub">語彙・文法トレーニング</span></span><span class="cp-action-arrow" aria-hidden="true">›</span></button>
       </section>
       <section class="cp-home-extras" aria-label="Helpful shortcuts">
+        <div class="cp-extra"><div><h3>↻ Writing Cycle</h3><p>Read · Notice · Expand · Internalize · Transfer</p></div><a class="cp-extra-link" href="writing-cycle.html">Start Cycle</a></div>
         <div class="cp-extra"><div><h3>📚 <span data-cp-t="library">教材ライブラリ</span></h3><p data-cp-t="librarySub">保存した教材やQuestを確認</p></div><button type="button" class="cp-extra-link" data-cp-action="read" data-cp-t="libraryGo">教材を開く</button></div>
         <div class="cp-extra"><div><h3>🎯 <span data-cp-t="targets">学習の目標</span></h3><p data-cp-t="targetsSub">目標スコアを確認しよう</p></div><button type="button" class="cp-extra-link" data-cp-action="targets" data-cp-t="targetsGo">目標を見る</button></div>
       </section>
