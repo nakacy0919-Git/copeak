@@ -96,7 +96,8 @@ function foldersDraw(){
  var holder=$("#cprFolderRows");if(!holder)return;holder.replaceChildren();
  var ordered=folders.slice(),famousAt=ordered.findIndex(f=>String(f.id)==="__copeak_famous_people__"||/Famous People|人物紹介/i.test(String(f.name||"")));
  var famous=famousAt>=0?ordered.splice(famousAt,1)[0]:null;
- var visible=[{id:"__unfiled__",name:"フォルダ未設定",system:true},{id:CLASSROOM_FOLDER_ID,name:"Copeak Classroom",system:true},...(famous?[famous]:[]),{id:"all",name:"すべての教材",system:true},...ordered];
+ var writingAt=ordered.findIndex(f=>String(f.id)==="__copeak_writing_theater__"),writing=writingAt>=0?ordered.splice(writingAt,1)[0]:null;
+ var visible=[{id:"__unfiled__",name:"フォルダ未設定",system:true},{id:CLASSROOM_FOLDER_ID,name:"Copeak Classroom",system:true},...(writing?[writing]:[]),...(famous?[famous]:[]),{id:"all",name:"すべての教材",system:true},...ordered];
  $("#cprFolderCount").textContent="("+visible.length+")";
  visible.forEach(f=>{
   var row=make("div","cpr-folder"+(selected===String(f.id)?" chosen":""));
@@ -124,7 +125,7 @@ function foldersDraw(){
  });
 }
 function lessonSet(){var result=all.filter(l=>matchesFolder(l,selected)&&(!taxonomy||taxonomy.matches(l,categoryFilters)));
- if(term.trim())result=result.filter(l=>String(l.title||"").toLocaleLowerCase().includes(term.toLocaleLowerCase()));
+ if(term.trim())result=result.filter(l=>[l.title,window.CopeakWritingModels?.models.find(m=>m.id===l.sourceId)?.genre].filter(Boolean).join(" ").toLocaleLowerCase().includes(term.toLocaleLowerCase()));
  return result.sort((a,b)=>{
   if((sort==="grade"||sort==="cert")&&taxonomy){
     const d=taxonomy.rank(a,sort)-taxonomy.rank(b,sort);
@@ -142,6 +143,7 @@ function renderLessonRows(holder,rows){
   var details=make("div","cpr-desc"),title=make("button","cpr-title",l.title||"無題の教材");title.type="button";
   title.onclick=()=>{closeFolderDialog();if(typeof startCustomLesson==="function")startCustomLesson(l)};
   details.append(title,make("small","",(l.langName||"English")+" · "+(l.history?.length||0)+"回音読"));
+  const writingModel=window.CopeakWritingModels?.models.find(m=>m.id===l.sourceId);if(writingModel)details.append(make("small","",writingModel.genre+" · "+writingModel.ja));
   if(taxonomy){
     const badges=make("div","cpr-level-badges");
     badges.append(make("span","cpr-origin-badge",taxonomy.LABELS[taxonomy.source(l)]||"その他"));
