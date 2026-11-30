@@ -173,7 +173,7 @@ function refresh(){
     selectorText(extras[0],'h3',t('recentTitle',lang));
     selectorText(extras[0],'p',t('recentDesc',lang));
   }
-  if(extras[1]){
+  if(extras[1]&&!extras[1].classList.contains('cp-reading-journey')){
     selectorText(extras[1],'h3',t('progressTitle',lang));
     selectorText(extras[1],'.cp-record-stat:nth-child(1) .cp-record-stat-label',t('streak',lang));
     const accuracy=extras[1].querySelector('.cp-record-stat:nth-child(2) .cp-record-stat-label');
