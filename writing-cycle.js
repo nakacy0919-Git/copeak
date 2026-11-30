@@ -26,6 +26,9 @@ function progress(){
  for(let i=0;i<5;i++)$('node'+i).setAttribute('class',i<step?'done':i===step?'active':'');
  $('progress').style.width=(step/5*100)+'%';
  $('progress').parentElement.setAttribute('aria-valuenow',String(step));
+ $('progress-count').textContent=step+' / 5';
+ $('mission-skill').textContent=current().skill;
+ $('mission-ja').textContent=current().ja;
 }
 function sentence(parts,animate){
  const [before,added,after]=parts;
@@ -66,15 +69,15 @@ function bindQuestion(before,answer,after){
  $('hint').onclick=()=>setFeedback('Writing pattern: '+current().pattern);
  $('answer-form').onsubmit=e=>{e.preventDefault();if(norm($('answer').value)===norm(answer)){
   setFeedback('Correct! 模範の表現と一致しました。','correct');
-  $('reveal').hidden=false;$('reveal').innerHTML=sentence([before,answer,after],false)+'<button id="read-answer" type="button">▶ 完成した英文を聞く</button>';
+  $('reveal').hidden=false;stage.querySelector('.sentence').outerHTML=sentence([before,answer,after],true);$('reveal').innerHTML='<button id="read-answer" type="button">▶ 完成した英文を聞く</button>';
   $('read-answer').disabled=!('speechSynthesis' in window);$('read-answer').onclick=()=>{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(before+answer+after);u.lang='en-US';u.rate=.9;window.speechSynthesis.speak(u);};
-  $('answer').readOnly=true;unlock();
+  $('answer-form').hidden=true;unlock();
  }else setFeedback('まだ模範表現と一致していません。この練習では指定された型を使ってください。','error');};
 }
 function render(focus=false){
  stop();ready=false;progress();const l=current();
  if(step===5){
-  stage.innerHTML='<span class="chip">CYCLE COMPLETE</span><h2 id="stage-heading" tabindex="-1" class="stage-heading">一周クリア！</h2><p>習得した表現：<strong>'+esc(l.pattern)+'</strong></p><p>別のテーマでも表現を使えました。次の教材で新しい型を身につけましょう。</p><div class="actions"><button id="retry">もう一周</button><button class="primary" id="new">次のミッション →</button></div>';
+  stage.innerHTML='<div class="stage-header"><span class="chip">CYCLE COMPLETE</span><h2 id="stage-heading" tabindex="-1" class="stage-heading">一周クリア！</h2></div><div class="stage-body"><div class="complete-card"><div class="complete-icon" aria-hidden="true">✓</div><span class="tag">NEW SKILL</span><strong>'+esc(l.pattern)+'</strong><p>別のテーマでも表現を使えました。次の教材で新しい型を身につけましょう。</p></div></div><div class="stage-footer"><button id="retry">もう一周</button><button class="primary" id="new">次のミッション →</button></div>';
   $('retry').onclick=()=>start(idx);$('new').onclick=()=>start((idx+1)%lessons.length);
   if(focus)$('stage-heading').focus();return;
  }
@@ -87,7 +90,8 @@ function render(focus=false){
  if(step===2){const row=l.growth[part];body='<p class="tag">GROWTH '+(part+1)+' / '+l.growth.length+'</p>'+sentence(row,true)+'<p><strong>＋ '+esc(row[3])+'</strong></p><button id="replay" type="button">↻ 伸びるアニメーションを再生</button>'+readingControls();readText=row.slice(0,3).join('');}
  if(step===3){questionParts=l.recall[part];body=question(...questionParts);}
  if(step===4){const [topic,b,a,c,h]=l.transfer[part];questionParts=[b,a,c,h];body='<p class="topic">'+esc(l.topic)+' <span class="transfer-arrow">→</span> '+esc(topic)+'</p><p class="tag">TRANSFER '+(part+1)+' / '+l.transfer.length+'</p><p>同じ表現の型を、新しいトピックで使いましょう。</p>'+question(b,a,c,h);}
- stage.innerHTML='<div class="topline"><span class="tag">'+l.level+' · STAGE '+(step+1)+' / 5</span><span class="chip">'+esc(l.topic)+'</span></div><h2 id="stage-heading" tabindex="-1" class="stage-heading">'+names[step]+'</h2><p class="muted">'+subtitles[step]+'</p>'+body+(readText!==null?'<button id="stop" type="button" hidden>■ 音読終了・判定</button>':'')+'<div class="actions"><button type="button" id="next" class="primary" disabled>'+(step===4&&part===l.transfer.length-1?'Cycle Clear!':'クリアして次へ →')+'</button></div>';
+ const total=step===2?l.growth.length:step===3?l.recall.length:step===4?l.transfer.length:1;
+ stage.innerHTML='<div class="stage-header"><div class="topline"><span class="tag">'+l.level+' · STAGE '+(step+1)+' / 5</span><span class="chip">'+esc(l.topic)+'</span></div><h2 id="stage-heading" tabindex="-1" class="stage-heading">'+names[step]+'</h2><p class="muted">'+subtitles[step]+'</p></div><div class="stage-body">'+body+(readText!==null?'<button id="stop" type="button" hidden>■ 音読終了・判定</button>':'')+'</div><div class="stage-footer"><span class="progress-note muted">'+(total>1?'Practice '+(part+1)+' / '+total:'Stage '+(step+1)+' of 5')+'</span><button type="button" id="next" class="primary" disabled>'+(step===4&&part===l.transfer.length-1?'Cycle Clear!':'クリアして次へ →')+'</button></div>';
  if(readText!==null)bindReading(readText);
  if(step===1)stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{stage.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(b.textContent===l.notice[0]){setFeedback('Correct! '+l.pattern,'correct');stage.querySelectorAll('.choice').forEach(x=>x.disabled=true);unlock();}else setFeedback('追加された語句の働きを考えてみましょう。','error');});
  if(step===2)$('replay').onclick=()=>{if(recognition)return;const old=$('sentence');const t=document.createElement('template');t.innerHTML=sentence(l.growth[part],true);old.replaceWith(t.content.firstElementChild);};
@@ -97,5 +101,6 @@ function render(focus=false){
 }
 function start(i){idx=i;step=0;part=0;refreshSelect();render(true);}
 select.onchange=()=>start(Number(select.value));window.addEventListener('pagehide',stop);
+$('info').onclick=()=>$('info-dialog').showModal();
 refreshSelect();render();
 })();
