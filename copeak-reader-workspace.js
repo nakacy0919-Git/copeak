@@ -124,8 +124,9 @@ function foldersDraw(){
   };row.append(more)}holder.append(row);
  });
 }
+function writingSearchText(l){const m=window.CopeakWritingModels?.models.find(x=>x.id===l.sourceId);return [l.title,m?.genre,m?.level,m?.ja,m?.format==="five-paragraph"?"5-Paragraph Essay 5パラグラフ 5段落 エッセイ":""].filter(Boolean).join(" ").toLocaleLowerCase()}
 function lessonSet(){var result=all.filter(l=>matchesFolder(l,selected)&&(!taxonomy||taxonomy.matches(l,categoryFilters)));
- if(term.trim())result=result.filter(l=>[l.title,window.CopeakWritingModels?.models.find(m=>m.id===l.sourceId)?.genre].filter(Boolean).join(" ").toLocaleLowerCase().includes(term.toLocaleLowerCase()));
+ if(term.trim())result=result.filter(l=>writingSearchText(l).includes(term.toLocaleLowerCase()));
  return result.sort((a,b)=>{
   if((sort==="grade"||sort==="cert")&&taxonomy){
     const d=taxonomy.rank(a,sort)-taxonomy.rank(b,sort);
@@ -143,7 +144,7 @@ function renderLessonRows(holder,rows){
   var details=make("div","cpr-desc"),title=make("button","cpr-title",l.title||"無題の教材");title.type="button";
   title.onclick=()=>{closeFolderDialog();if(typeof startCustomLesson==="function")startCustomLesson(l)};
   details.append(title,make("small","",(l.langName||"English")+" · "+(l.history?.length||0)+"回音読"));
-  const writingModel=window.CopeakWritingModels?.models.find(m=>m.id===l.sourceId);if(writingModel)details.append(make("small","",writingModel.genre+" · "+writingModel.ja));
+  const writingModel=window.CopeakWritingModels?.models.find(m=>m.id===l.sourceId);if(writingModel)details.append(make("small","",writingModel.genre+" · "+writingModel.ja+(writingModel.format==="five-paragraph"?" · 5段落 · "+writingModel.zones.map(z=>z.text).join(" ").split(/\s+/).length+" words":"")));
   if(taxonomy){
     const badges=make("div","cpr-level-badges");
     badges.append(make("span","cpr-origin-badge",taxonomy.LABELS[taxonomy.source(l)]||"その他"));
@@ -166,7 +167,7 @@ function lessonsDraw(){
  var dialogRows=$("#cprFolderLessonRows");
  if(dialogRows){
    var query=folderTerm.trim().toLocaleLowerCase();
-   var matched=query?rows.filter(l=>String(l.title||"").toLocaleLowerCase().includes(query)):rows;
+   var matched=query?rows.filter(l=>writingSearchText(l).includes(query)):rows;
    $("#cprFolderDialogCount").textContent=matched.length===rows.length?rows.length+"件の教材":matched.length+" / "+rows.length+"件";
    renderLessonRows(dialogRows,matched);
  }
