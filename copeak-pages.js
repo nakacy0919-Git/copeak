@@ -131,11 +131,9 @@ function initCopeakDedicatedPages() {
     const sync=()=>{const t=source?.textContent?.trim();if(t)document.getElementById('cpWorldSP').textContent=t;};
     sync();if(source)new MutationObserver(sync).observe(source,{subtree:true,characterData:true,childList:true});
   }
-  const boxes=hub.querySelectorAll('.cp-home-extras .cp-extra');
-  if(boxes[0])boxes[0].innerHTML='<h3>◷ 最近の課題</h3><p>この端末の教材・音読履歴</p><div id="cpRecentList" class="cp-recent-list">教材を確認しています…</div>';
-  if(boxes[1]){
-    boxes[1].classList.add('cp-activity-premium');
-    boxes[1].innerHTML=`
+  const activityPanel=hub.querySelector('.cp-home-extras .cp-activity-premium');
+  if(activityPanel){
+    activityPanel.innerHTML=`
       <div class="cp-record-header">
         <h3><span class="cp-record-heading-mark" aria-hidden="true">▥</span> 学習の記録</h3>
         <span class="cp-record-overline">LEARNING ACTIVITY</span>
@@ -208,18 +206,25 @@ function initCopeakDedicatedPages() {
   function paint(lessons){
     const list=document.getElementById('cpRecentList');if(!list)return;
     list.replaceChildren();
-    const recents=lessons.map(lesson=>({lesson,
-      latest:Number(lesson.lastPracticed)||Math.max(0,...(Array.isArray(lesson.history)?lesson.history:[]).map(logTime).filter(Boolean))||Number(lesson.createdAt)||0
-    })).sort((a,b)=>b.latest-a.latest).slice(0,3);
-    if(!recents.length)list.textContent='教材はまだありません';
+    const recents=lessons.map(lesson=>{
+      const history=Array.isArray(lesson.history)?lesson.history:[];
+      const toTime=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'?(Number(v)||Date.parse(v)||0):0;
+      const practiced=Math.max(0,toTime(lesson.lastPracticed),...history.map(logTime).filter(Boolean));
+      const classroom=Boolean(lesson.classroomSource||lesson.classroomAssignmentId||lesson.folderId==='__copeak_classroom__');
+      const bundled=Boolean(lesson.copeakLibrary||lesson.isPreset||String(lesson.folderId||'').startsWith('__copeak_')&&!classroom);
+      return {lesson,eligible:practiced>0||history.length>0||classroom||!bundled,latest:Math.max(practiced,classroom||!bundled?toTime(lesson.createdAt):0)};
+    }).filter(x=>x.eligible).sort((a,b)=>b.latest-a.latest).slice(0,6);
+    if(!recents.length)list.textContent='音読した教材や届いた課題がここに表示されます';
     else recents.forEach(({lesson})=>{
       const btn=document.createElement('button');btn.type='button';btn.className='cp-recent-row';
       const label=document.createElement('span');label.className='cp-recent-name';label.textContent='📖 '+(lesson.title||'無題の教材');
       const small=document.createElement('small');small.textContent=(lesson.history?.length||0) ? `${lesson.history.length}回音読` : '未学習';
+      label.title=lesson.title||'無題の教材';
       btn.append(label,small);
       btn.addEventListener('click',()=>{
         go('read');
-        if(typeof window.openLibraryFolder==='function')window.openLibraryFolder(lesson.folderId||'__unfiled__');
+        if(typeof startCustomLesson==='function')startCustomLesson(lesson);
+        else if(typeof window.openLibraryFolder==='function')window.openLibraryFolder(lesson.folderId||'__unfiled__');
       });
       list.appendChild(btn);
     });
@@ -235,7 +240,8 @@ function initCopeakDedicatedPages() {
       circle.style.setProperty('--cp-progress',progress+'%');
       circle.setAttribute('aria-label','直近7日の学習日数: '+week+'日');
       circle.querySelectorAll('.cp-ring-progress,.cp-ring-halo').forEach(arc=>{
-        arc.style.strokeDasharray=progress+' 100';
+        arc.style.strokeDasharray=progress+' '+(100-progress);
+        arc.style.opacity=progress===0?'0':'';
       });
     }
     const streakText=document.getElementById('cpStreakText');if(streakText)streakText.textContent=streak+'日';
