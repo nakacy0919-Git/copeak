@@ -19542,6 +19542,8 @@ spokenComparisonUnits.forEach(
                     ? 'wcpm-v1'
                     : 'accuracy-only-v1',
                 scoredLanguage: lang,
+                // Elapsed session time; older logs intentionally have no duration.
+                durationSeconds: recordStartTime > 0 ? Math.max(0, Math.round((Date.now() - recordStartTime) / 1000)) : null,
 
                 timestamp:
                     new Date()
