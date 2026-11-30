@@ -124,9 +124,9 @@ function foldersDraw(){
   };row.append(more)}holder.append(row);
  });
 }
-function writingSearchText(l){const m=window.CopeakWritingModels?.models.find(x=>x.id===l.sourceId);return [l.title,m?.genre,m?.level,m?.ja,m?.sdg?"SDGs SDG "+m.sdg+" "+m.sdgTitle+" "+m.sdgJa:"",m?.format==="five-paragraph"?"5-Paragraph Essay 5パラグラフ 5段落 エッセイ":""].filter(Boolean).join(" ").toLocaleLowerCase()}
+function writingSearchText(l){const m=window.CopeakWritingModels?.models.find(x=>x.id===l.sourceId);return [l.title,m?.genre,m?.level,m?.ja,m?.sdg?"SDGs SDG "+m.sdg+" "+m.sdgTitle+" "+m.sdgJa:"",m?.format==="five-paragraph"?"5-Paragraph Essay 5パラグラフ 5段落 エッセイ":m?"Short model 短いモデル文 短文":""].filter(Boolean).join(" ").toLocaleLowerCase()}
 function lessonSet(){var result=all.filter(l=>matchesFolder(l,selected)&&(!taxonomy||taxonomy.matches(l,categoryFilters)));
- if(term.trim())result=result.filter(l=>writingSearchText(l).includes(term.toLocaleLowerCase()));
+ if(term.trim())result=result.filter(l=>term.trim().toLocaleLowerCase().split(/\s+/).every(q=>writingSearchText(l).includes(q)));
  return result.sort((a,b)=>{
   if((sort==="grade"||sort==="cert")&&taxonomy){
     const d=taxonomy.rank(a,sort)-taxonomy.rank(b,sort);
@@ -167,7 +167,7 @@ function lessonsDraw(){
  var dialogRows=$("#cprFolderLessonRows");
  if(dialogRows){
    var query=folderTerm.trim().toLocaleLowerCase();
-   var matched=query?rows.filter(l=>writingSearchText(l).includes(query)):rows;
+   var matched=query?rows.filter(l=>query.split(/\s+/).every(q=>writingSearchText(l).includes(q))):rows;
    $("#cprFolderDialogCount").textContent=matched.length===rows.length?rows.length+"件の教材":matched.length+" / "+rows.length+"件";
    renderLessonRows(dialogRows,matched);
  }
