@@ -59,6 +59,7 @@
    <details class="cp-info-panel cp-info-advanced">
     <summary><span>⚙️ <span data-info-t="moreTools">その他のCopeak機能</span></span><span class="cp-info-chevron" aria-hidden="true">⌄</span></summary>
     <div class="cp-info-links">
+      <a class="cp-info-link" href="writing-cycle.html"><span>✍️</span><strong>Writing Cycle</strong><span class="cp-info-chevron">›</span></a>
       <button class="cp-info-link" type="button" data-info-action="world"><span>🌍</span><strong>Copeak Journey</strong><span class="cp-info-chevron">›</span></button>
       <button class="cp-info-link" type="button" data-info-action="ncc"><span>🏆</span><strong>National Copeak Challenge</strong><span class="cp-info-chevron">›</span></button>
       <button class="cp-info-link" type="button" data-info-action="teacher"><span>🔐</span><strong data-info-t="teacher">教員用メニュー</strong><span class="cp-info-chevron">›</span></button>
