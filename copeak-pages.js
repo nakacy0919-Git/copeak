@@ -125,7 +125,7 @@ function initCopeakDedicatedPages() {
   const controls=hub.querySelector('.cp-header-actions');
   if(controls){
     const w=document.createElement('button');w.type='button';w.className='cp-world-home';
-    w.innerHTML='<span>🌍</span><span class="cp-world-text">WORLD COLLECTION</span><span class="cp-sp-count" id="cpWorldSP">0 SP</span>';
+    w.innerHTML='<span>🌍</span><span class="cp-world-text">COPEAK JOURNEY</span><span class="cp-sp-count" id="cpWorldSP">0 SP</span>';
     controls.prepend(w);w.addEventListener('click',()=>document.getElementById('btnWorldCollection')?.click());
     const source=document.getElementById('worldCollectionSp');
     const sync=()=>{const t=source?.textContent?.trim();if(t)document.getElementById('cpWorldSP').textContent=t;};
