@@ -3,7 +3,20 @@
 'use strict';
 const data=window.CopeakWritingCycleArticles||[];
 const names=['READ','NOTICE','EXPAND','TRANSFER'];
-const captions=['短い記事を全文音読','段落ごとに追加された表現に気づき、全文音読','さらに具体例・説明を追加し、全文音読','別のトピックで同じ型を確認し、全文音読'];
+const captions=['短い記事を全文音読','追加表現の役割を理解し、全文音読','具体例・補足説明で論旨を発展させ、全文音読','別のトピックで表現を応用し、全文音読'];
+const roles={
+ reason:['理由を加える','Adding a reason','because節で主張の理由を明確にします。'],
+ method:['手段・方法を加える','Explaining how','by + 動名詞で実現する方法を具体的に示します。'],
+ parallel:['利点を並列して示す','Adding supporting details','並列構造で複数の利点を分かりやすく示します。'],
+ concession:['譲歩を加える','Making a concession','although節で別の側面を認め、主張のバランスを取ります。'],
+ condition:['条件を加える','Adding a condition','if節で主張が成立する条件を明確にします。'],
+ example:['具体例を加える','Giving an example','具体的な場面や事例を示し、主張を分かりやすくします。'],
+ effect:['効果を説明する','Explaining an effect','主張や行動から生じる効果を説明します。'],
+ detail:['補足情報を加える','Adding supporting information','関連する情報で論点を補足します。'],
+ risk:['懸念点を具体化する','Explaining a risk','考えられる問題やリスクを具体的に示します。'],
+ consideration:['留意点を加える','Adding a consideration','主張を実現する際に考慮すべき点を示します。']
+};
+function additionRole(p,s){return roles[s===1?p.noticeRole:p.expandRole]||roles.detail;}
 const key='copeak-writing-cycle-article-completed-v2';
 let completed=new Set(), active=null, preview=null;
 try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))completed=new Set(saved);}catch(_){}
@@ -27,7 +40,7 @@ function renderBar(){
  const stages=node('div','wc-native-stages');names.forEach((name,i)=>{const item=node('span','wc-native-step'+(i<s?' done':i===s?' current':''),(i+1)+' '+name);if(i===s)item.setAttribute('aria-current','step');stages.append(item);});
  bar.append(top,stages,node('p','wc-native-caption',captions[s]+'  ·  '+m.pattern));
  if(s===3)bar.append(node('p','wc-native-transfer',m.articles[0].title+' → '+m.articles[1].title));
- if(s>0){const replay=node('button','wc-native-link','↻ 段落の成長をもう一度確認');replay.type='button';replay.onclick=()=>{if(typeof isMainRecording!=='undefined'&&isMainRecording)return;if(typeof recognitionFinishing!=='undefined'&&recognitionFinishing)return;showPreview(m,s,true);};bar.append(replay);}
+ if(s>0){const replay=node('button','wc-native-link','↻ 追加表現とその役割を確認');replay.type='button';replay.onclick=()=>{if(typeof isMainRecording!=='undefined'&&isMainRecording)return;if(typeof recognitionFinishing!=='undefined'&&recognitionFinishing)return;showPreview(m,s,true);};bar.append(replay);}
  $('learningTabs')?.before(bar);
 }
 function decorate(container,selector){
@@ -58,7 +71,7 @@ function result(){
 }
 function dialog(){
  if($('wcGrowthDialog'))return $('wcGrowthDialog');
- const d=node('dialog','wc-growth-dialog');d.id='wcGrowthDialog';d.setAttribute('aria-labelledby','wcGrowthTitle');document.body.append(d);d.addEventListener('close',()=>{preview=null;});return d;
+ const d=node('dialog','wc-growth-dialog');d.id='wcGrowthDialog';d.setAttribute('aria-labelledby','wcGrowthTitle');document.body.append(d);d.addEventListener('close',()=>{if(!d.open)preview=null;});return d;
 }
 function closePreview(){const d=$('wcGrowthDialog');if(d?.open)d.close();preview=null;}
 function showPreview(m,s,replay){
@@ -71,13 +84,16 @@ function drawPreview(){
  const content=node('div','wc-growth-content');content.append(node('p','wc-growth-description',s===3?m.articles[0].title+' → '+a.title+'：同じ表現の型を別のテーマで使います。':captions[s]),node('p','wc-native-caption','Writing pattern: '+m.pattern));
  const progress=node('div','wc-native-stages');a.paragraphs.forEach((_,j)=>{const el=node('span','wc-native-step'+(j<i?' done':j===i?' current':''),'Paragraph '+(j+1));progress.append(el);});content.append(progress);
  const para=a.paragraphs[i],pair=parts(para,s),line=node('div','wc-growth-sentence');
+ const role=additionRole(para,s);
+ const label=s===3?'学んだ表現を応用する':role[0];
+ content.append(node('p','wc-writing-focus',s===3?'TRANSFER · Applying the same pattern':role[1]+' · '+role[0]));
  // Keep the old terminal period until the learner reveals the extension.
  if(!revealed)line.append(document.createTextNode(pair[0]+'.'));
  else {line.append(document.createTextNode(pair[0]));const grow=node('span','wc-growth-added',pair[1]);line.append(grow,document.createTextNode('.'));}
- content.append(line,node('p','wc-growth-description',revealed?(s===1?'追加された表現の役割：'+m.skill:s===2?'具体例・補足説明を加えて、主張をより明確にします。':'別のテーマでも同じ論理の型が使えます。'):'追加部分を確認してみましょう。'));
+ content.append(line,node('p','wc-growth-description',revealed?(s===3?'別のテーマでも '+m.pattern+' を使い、主張を具体的に展開できます。':role[2]):(s===3?'学んだ表現を別のテーマで確認しましょう。':role[0]+'ことで、どのように論旨が明確になるか確認しましょう。')));
  const actions=node('footer','wc-growth-actions');
  const back=node('button','wc-native-link','← 前の段落');back.type='button';back.disabled=i===0;back.onclick=()=>{p.i--;p.revealed=false;drawPreview();};
- const next=node('button','wc-native-primary',!revealed?'＋ 英文を伸ばす':i<a.paragraphs.length-1?'次の段落 →':replay?'全文に戻る':'全文を音読する →');next.type='button';
+ const next=node('button','wc-native-primary',!revealed?'＋ '+label:i<a.paragraphs.length-1?'次の段落 →':replay?'全文に戻る':'全文を音読する →');next.type='button';
  next.onclick=()=>{if(!revealed){p.revealed=true;drawPreview();}else if(i<a.paragraphs.length-1){p.i++;p.revealed=false;drawPreview();}else{closePreview();if(!replay)openStage(m,s);}};
  actions.append(back,next);d.append(header,content,actions);
 }
