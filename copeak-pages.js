@@ -132,63 +132,89 @@ function initCopeakDedicatedPages() {
     sync();if(source)new MutationObserver(sync).observe(source,{subtree:true,characterData:true,childList:true});
   }
   const activityPanel=hub.querySelector('.cp-home-extras .cp-activity-premium');
+  let journeyLogs=[], metric='wpm', period='all', loaded=false;
+  const labels={
+    title:['▥ 音読の成長記録','▥ Reading Journey','▥ 朗讀成長記錄','▥ Hành trình đọc','▥ Perjalanan Membaca','▥ Reading Journey','▥ पढ़ने की प्रगति'],
+    total:['累計音読回数','Total Readings','累計朗讀','Tổng lượt đọc','Total Latihan','Kabuuang Pagbasa','कुल अभ्यास'],
+    days:['累計学習日数','Learning Days','學習天數','Ngày học','Hari Belajar','Mga Araw','अभ्यास के दिन'],
+    time:['累計音読時間*','Reading Time*','朗讀時間*','Thời gian đọc*','Waktu Membaca*','Reading Time*','पढ़ने का समय*'],
+    accuracy:['平均 Accuracy（全期間）','Avg. Accuracy (all)','平均準確率','Độ chính xác TB','Rata-rata Akurasi','Average Accuracy','औसत सटीकता'],
+    growth:['音読の成長','Reading Growth','朗讀成長','Tiến bộ đọc','Kemajuan Membaca','Reading Growth','पढ़ने की प्रगति'],
+    p30:['30日','30d','30天','30 ngày','30h','30d','30 दिन'],
+    p90:['90日','90d','90天','90 ngày','90h','90d','90 दिन'],
+    all:['全期間','All','全部','Tất cả','Semua','Lahat','सभी'],
+    last:['最後の音読','Last Reading','最近朗讀','Lần đọc cuối','Terakhir','Last Reading','अंतिम अभ्यास'],
+    empty:['音読すると、ここに成長が記録されます','Your reading growth will appear here','朗讀後將顯示成長記錄','Tiến bộ đọc sẽ xuất hiện tại đây','Kemajuan akan muncul di sini','Your reading growth will appear here','आपकी प्रगति यहाँ दिखेगी'],
+    noMetric:['この期間の対象スコアはありません','No scores for this period','此期間沒有分數','Không có điểm','Tidak ada skor','No scores for this period','इस अवधि का स्कोर नहीं है'],
+    loading:['学習記録を読み込み中…','Loading reading history…','載入學習記錄…','Đang tải…','Memuat…','Loading…','लोड हो रहा है…'],
+    best:['最高WPM','Best WPM','最高WPM','WPM tốt nhất','WPM Terbaik','Best WPM','सर्वश्रेष्ठ WPM'],
+    covered:['記録済み','recorded','已記錄','đã ghi','tercatat','recorded','दर्ज'],
+    timeNote:['* 時間は更新後に計測した記録のみ','* Time includes measured sessions only','* 僅計算已測量的時間','* Chỉ tính thời gian đã đo','* Hanya sesi terukur','* Measured sessions only','* केवल दर्ज समय']
+  };
+  const language=()=>window.CopeakUI?.getLanguage?.()||document.getElementById('appLangSelector')?.value||'ja';
+  const tr=(key,lang)=>{const i=['ja','en','zh-TW','vi','id','tl','hi'].indexOf(lang);return labels[key][i<0?1:i];};
+  const number=(v,lo,hi)=>{if(typeof v!=='number'&&!(typeof v==='string'&&v.trim()))return null;const n=Number(v);return Number.isFinite(n)&&n>=lo&&n<=hi?n:null;};
   if(activityPanel){
-    activityPanel.innerHTML=`
-      <div class="cp-record-header">
-        <h3><span class="cp-record-heading-mark" aria-hidden="true">▥</span> 学習の記録</h3>
-        <span class="cp-record-overline">LEARNING ACTIVITY</span>
-      </div>
-      <div class="cp-record-content">
-        <div class="cp-ring-stack">
-          <div id="cpProgressRing" class="cp-progress-ring" role="img" aria-label="直近7日の学習日数: 0日">
-            <svg class="cp-progress-svg" viewBox="0 0 120 120" focusable="false" aria-hidden="true">
-              <defs>
-                <linearGradient id="cp-activity-ring-gradient" x1="10%" y1="100%" x2="88%" y2="0%">
-                  <stop offset="0%" stop-color="#1677e8"/>
-                  <stop offset="43%" stop-color="#22b6df"/>
-                  <stop offset="76%" stop-color="#36d9c0"/>
-                  <stop offset="100%" stop-color="#92f0d0"/>
-                </linearGradient>
-              </defs>
-              <circle class="cp-ring-track" cx="60" cy="60" r="47" pathLength="100"/>
-              <circle class="cp-ring-halo" cx="60" cy="60" r="47" pathLength="100" stroke="url(#cp-activity-ring-gradient)" stroke-dasharray="0 100"/>
-              <circle class="cp-ring-progress" cx="60" cy="60" r="47" pathLength="100" stroke="url(#cp-activity-ring-gradient)" stroke-dasharray="0 100"/>
-            </svg>
-            <div class="cp-progress-core">
-              <strong id="cpProgressNum">0/7日</strong>
-              <small>直近7日</small>
-            </div>
-          </div>
-        </div>
-        <div class="cp-record-metrics">
-          <div class="cp-record-stat cp-record-streak">
-            <span class="cp-record-stat-label">連続学習</span>
-            <strong id="cpStreakText">0日</strong>
-          </div>
-          <div class="cp-record-stat cp-record-average">
-            <span class="cp-record-stat-label">平均 Accuracy <small>（直近30回）</small></span>
-            <strong id="cpAverageAccuracy">—</strong>
-            <div class="cp-average-meter" role="img" aria-label="平均Accuracy: データなし"><span id="cpAverageAccuracyFill" class="cp-average-meter-fill"></span></div>
-          </div>
-          <div class="cp-record-stat cp-record-stat-total">
-            <span class="cp-record-stat-label">累計音読</span>
-            <strong id="cpLearningTotal">0回</strong>
-          </div>
-          <div class="cp-record-stat cp-record-last">
-            <span class="cp-record-stat-label">最後の音読</span>
-            <strong id="cpLastPractice">—</strong>
-          </div>
-        </div>
-      </div>`;
+    activityPanel.classList.add('cp-reading-journey');
+    activityPanel.innerHTML=
+      '<div class="cp-record-header"><h3 data-cpj="title"></h3><span class="cp-record-overline">LEARNING ACTIVITY</span></div>'+
+      '<div class="cp-journey-stats">'+
+      ['total','days','time','accuracy'].map(k=>'<div class="cp-journey-stat"><span data-cpj="'+k+'"></span><strong id="cpj-'+k+'">—</strong>'+(k==='time'?'<small id="cpj-coverage"></small>':'')+'</div>').join('')+'</div>'+
+      '<div class="cp-journey-chart-head"><span data-cpj="growth"></span><div class="cp-journey-controls">'+
+      '<div class="cp-journey-switch" role="group" aria-label="Metric"><button type="button" data-cpj-metric="wpm">WPM</button><button type="button" data-cpj-metric="score">Accuracy</button></div>'+
+      '<div class="cp-journey-switch" role="group" aria-label="Period"><button type="button" data-cpj-period="30" data-cpj="p30"></button><button type="button" data-cpj-period="90" data-cpj="p90"></button><button type="button" data-cpj-period="all" data-cpj="all"></button></div></div></div>'+
+      '<div id="cpj-chart" class="cp-journey-chart" role="img"></div>'+
+      '<div class="cp-journey-footer"><span data-cpj="last"></span><strong id="cpj-last">—</strong><span id="cpj-best" class="cp-journey-best"></span></div>';
+    activityPanel.addEventListener('click',e=>{const b=e.target.closest('button[data-cpj-metric],button[data-cpj-period]');if(!b)return;if(b.dataset.cpjMetric)metric=b.dataset.cpjMetric;if(b.dataset.cpjPeriod)period=b.dataset.cpjPeriod;renderJourney();});
   }
+  function renderJourney(){
+    if(!activityPanel)return;
+    const lang=language(),t=k=>tr(k,lang),fmt=n=>new Intl.NumberFormat(lang).format(n);
+    const el=k=>document.getElementById('cpj-'+k),set=(k,v)=>{if(el(k))el(k).textContent=v;};
+    activityPanel.querySelectorAll('[data-cpj]').forEach(x=>x.textContent=t(x.dataset.cpj));
+    activityPanel.querySelectorAll('[data-cpj-metric],[data-cpj-period]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.cpjMetric===metric||x.dataset.cpjPeriod===period)));
+    const chart=el('chart');if(!chart)return;
+    const empty=msg=>{chart.replaceChildren();const span=document.createElement('span');span.className='cp-journey-empty';span.textContent=msg;chart.appendChild(span);chart.setAttribute('aria-label',msg);};
+    if(!loaded){empty(t('loading'));return;}
+    const scores=journeyLogs.map(x=>x.score).filter(x=>x!==null), durations=journeyLogs.map(x=>x.duration).filter(x=>x!==null), speeds=journeyLogs.map(x=>x.wpm).filter(x=>x!==null);
+    const dated=journeyLogs.filter(x=>x.time!==null).sort((a,b)=>a.time-b.time);
+    set('total',fmt(journeyLogs.length));set('days',fmt(new Set(dated.map(x=>dateKey(x.time)).filter(Boolean)).size));
+    set('accuracy',scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+'%':'—');
+    const sec=durations.reduce((a,b)=>a+b,0);
+    set('time',durations.length?(sec>=3600?(sec/3600).toFixed(1)+' h':sec>=60?Math.floor(sec/60)+' min':Math.round(sec)+' s'):'—');
+    set('coverage',t('covered')+' '+durations.length+'/'+journeyLogs.length);
+    el('time').parentElement.title=t('timeNote');
+    set('best',speeds.length?t('best')+' '+fmt(speeds.reduce((a,b)=>Math.max(a,b),0)):'');
+    set('last',dated.length?new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(dated[dated.length-1].time)):'—');
+    const cutoff=new Date();cutoff.setHours(0,0,0,0);if(period!=='all')cutoff.setDate(cutoff.getDate()-Number(period)+1);
+    const points=dated.filter(x=>x[metric]!==null&&(period==='all'||x.time>=cutoff.getTime()));
+    if(!points.length){empty(t(journeyLogs.length?'noMetric':'empty'));return;}
+    const first=points[0].time,last=points[points.length-1].time,span=Math.max(1,Math.ceil((last-first)/86400000)),bucket=Math.max(1,Math.ceil(span/18))*86400000, groups=new Map();
+    points.forEach(x=>{const d=new Date(x.time),k=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/bucket),g=groups.get(k)||{sum:0,n:0,time:0};g.sum+=x[metric];g.n++;g.time+=x.time;groups.set(k,g);});
+    const data=Array.from(groups.values(),g=>({v:g.sum/g.n,t:g.time/g.n}));
+    const max=metric==='score'?100:Math.max(60,Math.ceil(Math.max(...data.map(x=>x.v))/30)*30);
+    const X=t=>data.length===1?290:40+(t-data[0].t)/(data[data.length-1].t-data[0].t||1)*500,Y=v=>91-v/max*76;
+    const coords=data.map(p=>[X(p.t),Y(p.v)]), poly=coords.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ');
+    const df=new Intl.DateTimeFormat(lang,{year:span>300?'2-digit':undefined,month:'numeric',day:'numeric'});
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 560 112');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+    function add(tag,attrs,content){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(content!==undefined)n.textContent=content;svg.appendChild(n);return n;}
+    [0,.5,1].forEach(f=>{add('line',{x1:40,y1:Y(max*f),x2:540,y2:Y(max*f),class:'cpj-grid'});add('text',{x:34,y:Y(max*f)+4,'text-anchor':'end',class:'cpj-axis'},Math.round(max*f)+(metric==='score'?'%':''));});
+    if(coords.length>1){add('polygon',{points:'40,91 '+poly+' 540,91',class:'cpj-area'});add('polyline',{points:poly,class:'cpj-line',fill:'none','vector-effect':'non-scaling-stroke'});}
+    coords.forEach((p,i)=>{const dot=add('circle',{cx:p[0],cy:p[1],r:3.4,class:'cpj-dot'});const tip=document.createElementNS(ns,'title');tip.textContent=df.format(new Date(data[i].t))+' · '+data[i].v.toFixed(1)+(metric==='score'?'%':' WPM');dot.appendChild(tip);});
+    add('text',{x:40,y:108,class:'cpj-axis'},df.format(new Date(first)));
+    if(dateKey(first)!==dateKey(last))add('text',{x:540,y:108,'text-anchor':'end',class:'cpj-axis'},df.format(new Date(last)));
+    chart.replaceChildren(svg);chart.setAttribute('aria-label',(metric==='wpm'?'WPM':'Accuracy')+' · '+data[0].v.toFixed(1)+' → '+data[data.length-1].v.toFixed(1));
+  }
+  document.getElementById('appLangSelector')?.addEventListener('change',()=>queueMicrotask(renderJourney));
+  window.addEventListener('copeak:languagechange',()=>queueMicrotask(renderJourney));
   const dateKey=value=>{
     const d=new Date(value);if(!Number.isFinite(d.getTime()))return null;
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   };
   const logTime=log=>{
     const v=log?.timestamp??log?.createdAt??log?.date;
-    if(typeof v==='number')return Number.isFinite(v)?v:null;
-    if(typeof v==='string'){const n=Date.parse(v);return Number.isFinite(n)?n:null;}
+    if(typeof v==='number')return Number.isFinite(v)&&v>0&&Number.isFinite(new Date(v).getTime())?v:null;
+    if(typeof v==='string'){const n=/^\d{10,13}$/.test(v)?Number(v)*(v.length===10?1000:1):Date.parse(v);return Number.isFinite(n)&&n>0&&Number.isFinite(new Date(n).getTime())?n:null;}
     return null;
   };
   function refreshActivity(){
@@ -200,7 +226,7 @@ function initCopeakDedicatedPages() {
     try{
       const request=database.transaction('CustomLessons','readonly').objectStore('CustomLessons').getAll();
       request.onsuccess=()=>paint(Array.isArray(request.result)?request.result:[]);
-      request.onerror=()=>list.textContent='履歴を読み込めませんでした';
+      request.onerror=()=>{list.textContent='履歴を読み込めませんでした';if(!loaded){const chart=document.getElementById('cpj-chart');if(chart)chart.textContent=window.CopeakUI?.t?.('loadError')||'履歴を読み込めませんでした';}};
     }catch(_){list.textContent='履歴を読み込めませんでした';}
   }
   function paint(lessons){
@@ -228,55 +254,15 @@ function initCopeakDedicatedPages() {
       });
       list.appendChild(btn);
     });
-    const times=lessons.flatMap(l=>Array.isArray(l.history)?l.history.map(logTime).filter(x=>x!=null):[]);
-    const days=new Set(times.map(dateKey).filter(Boolean));
-    const now=new Date(),dayAt=n=>dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
-    let week=0;for(let i=0;i<7;i++)if(days.has(dayAt(i)))week++;
-    let streak=0;for(let i=days.has(dayAt(0))?0:1;i<3700;i++){if(!days.has(dayAt(i)))break;streak++;}
-    const count=document.getElementById('cpProgressNum');if(count)count.textContent=`${week}/7日`;
-    const circle=document.getElementById('cpProgressRing');
-    if(circle){
-      const progress=Math.round(week/7*100);
-      circle.style.setProperty('--cp-progress',progress+'%');
-      circle.setAttribute('aria-label','直近7日の学習日数: '+week+'日');
-      circle.querySelectorAll('.cp-ring-progress,.cp-ring-halo').forEach(arc=>{
-        arc.style.strokeDasharray=progress+' '+(100-progress);
-        arc.style.opacity=progress===0?'0':'';
-      });
-    }
-    const streakText=document.getElementById('cpStreakText');if(streakText)streakText.textContent=streak+'日';
-    const total=document.getElementById('cpLearningTotal');if(total)total.textContent=times.length+'回';
-    // Last completed read: a different, actionable measure from streak,
-    // 7-day active days, cumulative reads and average Accuracy.
-    const lastRead=document.getElementById('cpLastPractice');
-    if(lastRead){
-      const latest=times.reduce((max,t)=>Number.isFinite(t)&&t>max?t:max,0);
-      const lastDate=latest>0?new Date(latest):null;
-      if(lastDate && Number.isFinite(lastDate.getTime())){
-        const md=(lastDate.getMonth()+1)+'/'+lastDate.getDate();
-        lastRead.textContent=(lastDate.getFullYear()===now.getFullYear()?'':lastDate.getFullYear()+'/')+md;
-        lastRead.setAttribute('aria-label','最後の音読 '+lastDate.getFullYear()+'年'+(lastDate.getMonth()+1)+'月'+lastDate.getDate()+'日');
-      }else {
-        lastRead.textContent='—';
-        lastRead.setAttribute('aria-label','音読履歴なし');
-      }
-    }
-    // A local, read-only calculation. Copeak stores Accuracy as history[].score (0-100).
-    // Exclude entries with no numeric score, rather than reporting a misleading 0%.
-    const scored=lessons.flatMap(l=>Array.isArray(l.history)?l.history.map(log=>({
-      score:typeof log?.score==='number'?log.score: (typeof log?.score==='string'&&log.score.trim()!==''?Number(log.score):NaN),
-      time:logTime(log)
-    })):[]).filter(x=>Number.isFinite(x.score)&&x.score>=0&&x.score<=100)
-      .sort((a,b)=>(b.time??0)-(a.time??0)).slice(0,30);
-    const average=document.getElementById('cpAverageAccuracy');
-    const averageValue=scored.length?scored.reduce((sum,x)=>sum+x.score,0)/scored.length:null;
-    if(average)average.textContent=averageValue===null?'—':averageValue.toFixed(1)+'%';
-    const averageFill=document.getElementById('cpAverageAccuracyFill');
-    if(averageFill)averageFill.style.width=averageValue===null?'0%':Math.max(0,Math.min(100,averageValue))+'%';
-    const averageMeter=averageFill?.parentElement;
-    if(averageMeter)averageMeter.setAttribute('aria-label',
-      averageValue===null?'平均Accuracy: データなし':'直近30回の平均Accuracy: '+averageValue.toFixed(1)+'%');
+    journeyLogs=lessons.flatMap(l=>Array.isArray(l.history)?l.history.filter(log=>log&&typeof log==='object').map(log=>{
+      const lang=log.scoredLanguage||l.language||l.lang||'';
+      return {time:logTime(log),score:number(log.score,0,100),
+        wpm:log.readingPerformanceVersion==='accuracy-only-v1'||(lang&&!/^en(?:-|$)/i.test(lang))?null:number(log.wpm,1,Infinity),
+        duration:number(log.durationSeconds,0,Infinity)};
+    }):[]);
+    loaded=true;renderJourney();
   }
+  renderJourney();
   window.CopeakHomePages={open:go,refresh:refreshActivity};
   window.addEventListener('copeak-storage-ready',refreshActivity);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshActivity();});
