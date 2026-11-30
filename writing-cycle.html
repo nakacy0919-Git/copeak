@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing Cycle | Copeak</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{color-scheme:light;--ink:#242340;--muted:#68667d;--purple:#7353b5;--pale:#f0eafa;--line:#e3ddeb;--green:#23734f}
+*{box-sizing:border-box}body{margin:0;background:#f7f5fb;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:20px clamp(14px,4vw,34px) 48px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}a{color:var(--purple)}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.035em;margin:8px 0}h2{margin:0;font-size:23px}p{margin:8px 0}small,.muted{color:var(--muted)}button,select,input{font:inherit}button,select{border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);padding:11px 16px}button{cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a48bd7;outline-offset:3px}.primary{background:var(--purple);color:white;border-color:var(--purple)}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,28px);margin:16px 0}.topline,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topline{justify-content:space-between}.actions{margin-top:18px}.actions .primary{margin-left:auto}.cycle{width:min(100%,310px);margin:8px auto;display:block}.cycle text{font-size:10px;font-weight:700;fill:var(--muted)}.cycle circle{fill:#eee9f5;stroke:white;stroke-width:3}.cycle .active circle{fill:var(--purple)}.cycle .active text{fill:var(--purple)}.cycle .done circle{fill:#85c7a3}.cycle .done text{fill:var(--green)}.cycle .num{fill:#28243a;font-size:12px}.cycle .active .num{fill:white}.cycle .done .num{fill:#174b32}.tag{font-size:12px;font-weight:700;color:var(--purple);letter-spacing:.08em}.sentence{font-size:clamp(23px,4.5vw,34px);font-weight:650;line-height:1.65;overflow-wrap:anywhere;background:#f8f6fc;padding:20px;border-radius:16px;margin:14px 0}.added{background:#ffe69b;color:#684b0c;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.grow{display:inline-block;vertical-align:bottom;max-width:100%;transform-origin:left center;animation:grow .85s cubic-bezier(.18,.75,.2,1) both;overflow:hidden}.grow .added{padding:0 4px}@keyframes grow{0%{max-width:0;opacity:0;transform:scaleX(.15)}65%{opacity:1}100%{max-width:100%;opacity:1;transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){.grow{animation:none}}.choice{display:block;text-align:left;width:100%;margin:8px 0}.choice[aria-pressed=true]{background:var(--pale);border-color:var(--purple)}.answer{width:100%;border:1px solid #b8accb;border-radius:12px;padding:12px;margin:8px 0}.feedback{min-height:1.5em;color:var(--muted);font-weight:600}.correct{color:var(--green)}.error{color:#9b491b}.score{font-size:15px;color:var(--muted)}.meter{height:7px;background:#eae5f0;border-radius:8px;overflow:hidden}.meter span{display:block;height:100%;background:var(--purple);transition:width .35s}.privacy{font-size:12px;line-height:1.6}.topic{color:var(--purple);font-weight:700}.progress-note{font-size:13px}.hidden,[hidden]{display:none!important}#mission{max-width:100%;width:100%}.chip{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--pale);font-size:13px;color:var(--purple);font-weight:700}.transfer-arrow{color:var(--purple);font-weight:bold}.reveal{white-space:pre-wrap}.stage-heading:focus{outline:none}@media(max-width:480px){.actions button{flex:1}.actions .primary{margin-left:0}header{align-items:flex-start}.sentence{padding:14px}}
+</style>
+</head>
+<body><main>
+<header><a href="index.html">← Copeak Home</a><small>READ · NOTICE · EXPAND · RETAIN · TRANSFER</small></header>
+<h1>Writing Cycle</h1><p class="muted">読んだ表現を、別のテーマで使える英語に。</p>
+<section class="panel">
+<label for="mission" class="tag">MISSION / 教材を選ぶ</label>
+<select id="mission"></select><p id="mission-note" class="progress-note muted"></p>
+<svg class="cycle" viewBox="0 0 300 218" role="img" aria-label="5ステージの学習サイクル">
+<path d="M150 36 Q230 29 244 94 Q266 155 205 181 Q150 213 95 181 Q34 155 56 94 Q70 29 150 36Z" stroke="#d9cdef" stroke-width="5" fill="none" stroke-dasharray="5 7"/>
+<g id="node0"><circle cx="150" cy="36" r="17"/><text class="num" x="150" y="40" text-anchor="middle">1</text><text x="150" y="12" text-anchor="middle">READ</text></g>
+<g id="node1"><circle cx="244" cy="94" r="17"/><text class="num" x="244" y="98" text-anchor="middle">2</text><text x="244" y="69" text-anchor="middle">NOTICE</text></g>
+<g id="node2"><circle cx="205" cy="181" r="17"/><text class="num" x="205" y="185" text-anchor="middle">3</text><text x="205" y="210" text-anchor="middle">EXPAND</text></g>
+<g id="node3"><circle cx="95" cy="181" r="17"/><text class="num" x="95" y="185" text-anchor="middle">4</text><text x="95" y="210" text-anchor="middle">INTERNALIZE</text></g>
+<g id="node4"><circle cx="56" cy="94" r="17"/><text class="num" x="56" y="98" text-anchor="middle">5</text><text x="56" y="69" text-anchor="middle">TRANSFER</text></g>
+<text x="150" y="105" text-anchor="middle" style="font-size:18px;fill:#7353b5">Writing</text><text x="150" y="126" text-anchor="middle" style="font-size:18px;fill:#7353b5">Cycle</text>
+</svg>
+<div class="meter" role="progressbar" aria-label="ステージ進捗" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="progress"></span></div>
+</section>
+<section id="stage" class="panel" aria-labelledby="stage-heading"></section>
+<p class="privacy muted">音読チェックはブラウザの音声認識を使います。対応ブラウザでは音声がブラウザ提供元のサービスで処理される場合があります。この画面は音声・認識結果を保存しません。音声認識が利用できない場合は自己確認で進めます。クリアした教材IDのみ端末に保存します。生成AIによる作文・採点は使用しません。</p>
+</main>
+<script src="writing-cycle-data.js"></script>
+<script src="writing-cycle.js"></script>
+</body></html>
