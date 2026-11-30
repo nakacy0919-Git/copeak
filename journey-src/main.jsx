@@ -11,6 +11,7 @@ import './components/world-games/journeyGeographic.css';
 import './components/world-games/journeyPolish.css';
 import './components/world-games/journeyFullStage.css';
 import './solo.css';
+import './solo-polish.css';
 
 const stops=cities.map(([country,labelEn,label,lon,lat],index)=>({id:'copeak-'+index,country,label,labelEn,coordinates:[lon,lat],index,continent:getGeography197Profile(country)?.continent||'',named:true}));
 const route=[...new Set(stops.map(s=>s.country))];

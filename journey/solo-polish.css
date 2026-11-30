@@ -1,0 +1,7 @@
+/* Solo mode does not need the original multiplayer turn panel. */
+.cj-shell .wj-stage-turn{display:none!important}
+.cj-shell .wj-stage-footer{justify-content:flex-end}
+.cj-shell .cj-sp{width:max-content;max-width:100%}
+.cj-shell .cj-notice{top:auto;bottom:108px;max-width:calc(100vw - 30px)}
+@media(min-width:601px){.cj-shell .cj-top-actions{bottom:22px}}
+@media(max-width:600px){.cj-shell .cj-notice{bottom:165px}}
