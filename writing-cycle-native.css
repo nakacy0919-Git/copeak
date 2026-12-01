@@ -39,3 +39,34 @@
 .wc-skip-option input{width:18px;height:18px;accent-color:#227bd0;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){.wc-essay-reveal{animation:none}}
 @media(max-width:600px){.wc-native-active .wc-native-bar{padding:7px 9px}.wc-native-active .wc-native-step{font-size:9px;padding:4px 3px;min-width:0}.wc-native-active #engContainer.wc-native-text{gap:.45em}.wc-essay-detail strong{font-size:12px}}
+
+/* Bilingual article cards. Subtle colors identify paragraphs, not grammar categories. */
+.wc-native-active .wc-native-paragraph[data-paragraph="1"],.wc-fullscreen-preview .wc-native-paragraph[data-paragraph="1"]{background:#edf5fb;border:0;box-shadow:none}
+.wc-native-active .wc-native-paragraph[data-paragraph="2"],.wc-fullscreen-preview .wc-native-paragraph[data-paragraph="2"]{background:#eef7f1;border:0;box-shadow:none}
+.wc-native-active .wc-native-paragraph[data-paragraph="3"],.wc-fullscreen-preview .wc-native-paragraph[data-paragraph="3"]{background:#f5f0fa;border:0;box-shadow:none}
+.wc-native-paragraph[data-paragraph="1"]::before{color:#406b90}
+.wc-native-paragraph[data-paragraph="2"]::before{color:#39745a}
+.wc-native-paragraph[data-paragraph="3"]::before{color:#745e91}
+.wc-paragraph-en{line-height:1.55}
+.wc-paragraph-ja{font:400 clamp(12px,.56em,16px)/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif;color:#617083;margin:.28em 0 0;overflow-wrap:anywhere;letter-spacing:.015em}
+.wc-hide-japanese .wc-paragraph-ja{display:none!important}
+.wc-top-tools{display:flex;gap:10px;align-items:center}
+.wc-jp-toggle{font-size:11px;min-height:26px;padding:3px 8px;white-space:nowrap}
+.wc-native-active.wc-await-add .wc-add-action{animation:wc-add-attention 1.9s ease-in-out infinite}
+@keyframes wc-add-attention{0%,100%{box-shadow:0 0 0 0 rgba(34,123,208,.15);background:#227bd0}50%{box-shadow:0 0 0 5px rgba(34,123,208,.19);background:#1667bb}}
+@media(prefers-reduced-motion:reduce){.wc-native-active.wc-await-add .wc-add-action{animation:none;outline:2px solid #9bc8ef;outline-offset:3px}}
+.wc-fullscreen-preview #fsEngContainer.wc-native-text{display:flex;flex-direction:column;gap:.55em;max-width:min(100%,1200px);line-height:1.55}
+.wc-fullscreen-preview #fsTextPane{padding:clamp(12px,3vw,40px);padding-bottom:40px}
+.wc-fullscreen-preview .wc-native-paragraph{padding:.45em .65em}
+.wc-fullscreen-preview .wc-paragraph-ja{font-size:clamp(14px,.48em,20px)}
+.wc-fullscreen-preview #fsJpnContainer{display:none!important}
+.wc-fullscreen-preview #wcFsJpToggle{margin-right:8px;flex-shrink:0}
+@media(max-width:480px){.wc-top-tools{gap:5px}.wc-fullscreen-preview #wcFsJpToggle{margin-right:4px;padding:3px 6px}.wc-fullscreen-preview #fsTitleDisplay{padding-left:6px;padding-right:6px}.wc-fullscreen-preview .wc-paragraph-ja{font-size:13px}}
+
+/* Writing Cycle result popup only: remove empty feedback and use compact centered actions. */
+.wc-score-dialog #slaAdviceContainer{display:none!important}
+.wc-score-dialog .wc-growth-actions{align-items:center;gap:8px;padding:14px 22px 20px}
+.wc-score-dialog .wc-growth-actions button{width:auto;max-width:100%;min-width:0;min-height:40px;padding:9px 24px;border-radius:9px;font-size:13px;line-height:1.4;white-space:normal}
+.wc-score-dialog .wc-growth-actions .wc-native-primary{box-shadow:0 2px 5px #227bd01a}
+.wc-score-dialog .wc-growth-actions .wc-native-link{min-height:36px;padding:7px 18px;font-weight:600}
+.wc-score-dialog .wc-growth-actions .wc-skip{min-height:32px}
