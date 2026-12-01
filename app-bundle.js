@@ -5,6 +5,8 @@
 const dbName = "CopeakDB";
 const storeName = "CustomLessons";
 let db;
+let presentationLibraryStorage=null;
+function libraryStorage(){return presentationLibraryStorage||window.localStorage}
 let currentCustomLesson = null;
 let editingLessonId = null;
 
@@ -21,7 +23,7 @@ function getLibraryFolders() {
 
     try {
         folders = JSON.parse(
-            localStorage.getItem(LIBRARY_FOLDERS_KEY) || '[]'
+            libraryStorage().getItem(LIBRARY_FOLDERS_KEY) || '[]'
         );
 
         if (!Array.isArray(folders)) folders = [];
@@ -37,17 +39,14 @@ function getLibraryFolders() {
             system: true
         });
 
-        localStorage.setItem(
-            LIBRARY_FOLDERS_KEY,
-            JSON.stringify(folders)
-        );
+        try{libraryStorage().setItem(LIBRARY_FOLDERS_KEY,JSON.stringify(folders))}catch(e){console.warn('[Copeak] Folder storage unavailable',e)}
     }
 
     return folders;
 }
 
 function saveLibraryFolders(folders) {
-    localStorage.setItem(LIBRARY_FOLDERS_KEY, JSON.stringify(folders));
+    libraryStorage().setItem(LIBRARY_FOLDERS_KEY, JSON.stringify(folders));
 }
 
 function escapeLibraryHtml(text) {
@@ -193,21 +192,31 @@ function confirmMoveLesson() {
 }
 
 const initDB = () => {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(dbName, 1);
-        request.onupgradeneeded = (e) => {
-            db = e.target.result;
-            if (!db.objectStoreNames.contains(storeName)) {
-                db.createObjectStore(storeName, { keyPath: "id", autoIncrement: true });
-            }
-        };
-        request.onsuccess = (e) => {
-            db = e.target.result;
-            resolve();
-            window.dispatchEvent(new Event("copeak-storage-ready"));
-        };
-        request.onerror = (e) => reject(e);
+    return new Promise((resolve,reject)=>{
+        const request=indexedDB.open(dbName,1);
+        request.onupgradeneeded=e=>{const opened=e.target.result;if(!opened.objectStoreNames.contains(storeName))opened.createObjectStore(storeName,{keyPath:"id",autoIncrement:true})};
+        request.onsuccess=e=>{const opened=e.target.result;if(presentationLibraryStorage)opened.close();else db=opened;resolve();window.dispatchEvent(new Event("copeak-storage-ready"))};
+        request.onerror=e=>reject(e);
     });
+};
+// Called only by the explicit, browser-permitted Copeak presentation button.
+// Switch the existing library connection, never copy it to the parent frame.
+window.CopeakUsePresentationLibrary=async function(handle){
+    if(window.top===window||!handle?.indexedDB||!handle?.localStorage)throw Error("通常の教材保存領域へのアクセスが利用できません");
+    const storage=handle.localStorage;
+    storage.getItem(LIBRARY_FOLDERS_KEY);
+    const opened=await new Promise((resolve,reject)=>{
+        const req=handle.indexedDB.open(dbName);
+        req.onupgradeneeded=()=>{req.transaction.abort()};
+        req.onerror=()=>reject(Error("このURLの通常タブに保存済み教材が見つかりません"));
+        req.onsuccess=()=>{const result=req.result;if(!result.objectStoreNames.contains(storeName)){result.close();reject(Error("教材データベースが見つかりません"))}else resolve(result)};
+        req.onblocked=()=>reject(Error("教材データベースを開けません"));
+    });
+    const previous=db;presentationLibraryStorage=storage;db=opened;
+    if(previous&&previous!==opened)previous.close();
+    try{loadSavedLessons()}catch(e){console.warn("[Copeak] Library refresh",e)}
+    window.dispatchEvent(new Event("copeak-storage-ready"));
+    await window.CopeakReaderV2?.refresh();
 };
 
 function editLesson(event, id) {
@@ -545,7 +554,8 @@ function classroomLessonBadge(lesson) {
 }
 
 function loadSavedLessons() {
-    const transaction = db.transaction([storeName], "readonly");
+    if(!db)return;
+    let transaction;try{transaction=db.transaction([storeName], "readonly")}catch(e){console.warn('[Copeak] Library unavailable',e);return}
     const store = transaction.objectStore(storeName);
     const request = store.getAll();
 

@@ -127,7 +127,7 @@ function openStage(m,s,count=0,pending=false,animate=false){
  closeResult();closeSkip();closeFinish();
  const lesson=nativeLesson(m,s,count);active={m,stage:s,count,pending,lessonId:lesson.id};animateOnce=false;
  if(typeof startCustomLesson!=='function'){active=null;return;}
- startCustomLesson(lesson);renderBar();animateOnce=animate;decorate($('engContainer'));
+ try{startCustomLesson(lesson);renderBar();animateOnce=animate;decorate($('engContainer'));}catch(e){console.error('[Copeak Writing Cycle] Could not open lesson',e);active=null;clearBar();if(typeof showMsg==='function')showMsg('教材を開始できません。通常タブで開くか、ページを再読み込みしてください。');}
 }
 function finish(m){
  closeFinish();const d=node('dialog','wc-growth-dialog');d.id='wcFinishDialog';d.setAttribute('aria-labelledby','wcFinishTitle');

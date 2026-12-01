@@ -6,6 +6,7 @@ var taxonomy=window.CopeakLessonTaxonomy;
 var categoryFilters={source:"all",grade:"all",cert:"all",cefr:"all"};
 try{starred=new Set(JSON.parse(localStorage.getItem("copeak_reader_starred")||"[]"));}catch(_){}
 var $=s=>document.querySelector(s);
+function setupPresentationAccess(){let embedded=false;try{embedded=window.top!==window&&new URL(document.referrer).origin==='https://nakacy0919-git.github.io'}catch(_){}if(!embedded)return;const box=$('#cprPresentationStorage'),button=$('#cprPresentationAccess'),status=$('#cprPresentationStatus');if(!box||!button)return;box.hidden=false;button.onclick=async()=>{button.disabled=true;status.textContent='教材へのアクセスを確認中…';try{if(typeof document.requestStorageAccess!=='function')throw Error('このブラウザは教材ストレージ連携に非対応です');const handle=await document.requestStorageAccess({localStorage:true,indexedDB:true});if(!handle?.localStorage||!handle?.indexedDB)throw Error('このブラウザでは通常タブの教材保存領域を共有できません');await window.CopeakUsePresentationLibrary(handle);status.textContent='通常タブと同じURLの教材・フォルダを表示中';button.textContent='教材を再読み込み';button.onclick=()=>refresh();}catch(e){status.textContent='教材共有ができませんでした。SlideBridgeの「通常タブ ↗」で、保存したURLを開いてください。';console.warn('[Copeak] Presentation library access',e)}finally{button.disabled=false}}}
 function dbRead(){return new Promise(done=>{try{if(typeof db==="undefined"||!db)return done([]);var r=db.transaction("CustomLessons","readonly").objectStore("CustomLessons").getAll();r.onsuccess=()=>done(r.result||[]);r.onerror=()=>done([]);}catch(_){done([])}});}
 function folderData(){try{return (typeof getLibraryFolders==="function"?getLibraryFolders():[]).filter(f=>String(f.id)!==CLASSROOM_FOLDER_ID)}catch(_){return []}}
 function isClassroomLesson(l){return Boolean(l&&(l.classroomSource===true||l.classroomAssignmentId||l.folderId===CLASSROOM_FOLDER_ID))}
@@ -17,6 +18,7 @@ function panel(){
  var r=$("#cpReaderPage"),scroll=r&&r.querySelector(".cp-page-scroll");if(!scroll||$("#cprLibrary"))return false;
  var p=make("section","cpr-root");p.id="cprLibrary";
  p.innerHTML=`
+ <div id="cprPresentationStorage" hidden style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin-bottom:10px;border:1px solid #62c9e2;border-radius:12px;background:#0c3655;color:#fff"><button id="cprPresentationAccess" type="button" style="border:1px solid #67d5e9;border-radius:8px;background:#14769b;color:white;padding:8px 12px;font-weight:700;cursor:pointer">通常タブの教材を表示</button><span id="cprPresentationStatus" role="status" style="font-size:12px">SlideBridge実演中：ブラウザの許可が必要な場合があります。</span></div>
  <div class="cpr-tiles">
    <button class="cpr-tile cpr-blue" data-cat="normal" type="button"><span>📖</span><strong>通常の音読教材</strong><small>ニュース・スピーチ・エッセイ</small></button>
    <a class="cpr-tile cpr-teal" href="./story-theater.html"><span>🎬</span><strong>Story Theater</strong><small>物語を楽しみながら音読</small></a>
@@ -215,7 +217,7 @@ function init(){if(!panel())return;
  if(cat==="quest"){var quest=$("#cprQuestPanel");if(quest){var r=$("#cpReaderPage");r.classList.add("cpr-quest-open");$("#cprLibrary").hidden=true;quest.hidden=false;if(!$("#cprQuestBack")){var back=make("button","cpr-quest-back","← 教材ライブラリに戻る");back.id="cprQuestBack";back.type="button";back.onclick=()=>{quest.hidden=true;$("#cprLibrary").hidden=false;r.classList.remove("cpr-quest-open");refresh()};quest.prepend(back)}quest.scrollIntoView({block:"start"})}else location.href="./challenge.html"}
  });
  var reader=$("#cpReaderPage");new MutationObserver(()=>{if(!reader.hidden)refresh()}).observe(reader,{attributes:true,attributeFilter:["hidden"]});
- window.addEventListener("copeak-storage-ready",refresh);var oldList=$("#savedLessonsList");if(oldList)new MutationObserver(()=>{if(!reader.hidden)refresh()}).observe(oldList,{childList:true});window.CopeakReaderV2={refresh,openWritingCycle(){selected=CYCLE_FOLDER_ID;term="";$("#cprSearch").value="";clearFiltersForCycle();foldersDraw();lessonsDraw();if(isPhoneLayout())openFolderDialog({id:CYCLE_FOLDER_ID,name:"Writing Cycle"});}};
+ setupPresentationAccess();window.addEventListener("copeak-storage-ready",refresh);var oldList=$("#savedLessonsList");if(oldList)new MutationObserver(()=>{if(!reader.hidden)refresh()}).observe(oldList,{childList:true});window.CopeakReaderV2={refresh,openWritingCycle(){selected=CYCLE_FOLDER_ID;term="";$("#cprSearch").value="";clearFiltersForCycle();foldersDraw();lessonsDraw();if(isPhoneLayout())openFolderDialog({id:CYCLE_FOLDER_ID,name:"Writing Cycle"});}};
  function clearFiltersForCycle(){categoryFilters={source:"all",grade:"all",cert:"all",cefr:"all"};syncFilters();}
  if(new URLSearchParams(location.search).get("writing-cycle")==="1"){window.CopeakHomePages?.open("read");window.CopeakReaderV2.openWritingCycle();history.replaceState(null,"",location.pathname+location.hash);}
  refresh();
