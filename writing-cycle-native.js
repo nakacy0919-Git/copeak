@@ -17,7 +17,9 @@ const roles={
 };
 
 const PASS=80,key='copeak-writing-cycle-article-completed-v2',skipKey='copeak-writing-cycle-skip-confirm-v1';
-let completed=new Set(),active=null,skipped=0,resultHome=null,skipQuiet=false,animateOnce=false;
+let completed=new Set(),active=null,skipped=0,resultHome=null,skipQuiet=false,animateOnce=false,showJapanese=true;
+const jpKey='copeak-writing-cycle-japanese-v1';
+try{showJapanese=localStorage.getItem(jpKey)!=='0';}catch(_){}
 try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))completed=new Set(saved);skipQuiet=localStorage.getItem(skipKey)==='1';}catch(_){}
 const $=id=>document.getElementById(id);
 const words=s=>s.trim().split(/\s+/).filter(Boolean);
@@ -27,6 +29,20 @@ function article(m,s){return m.articles[s===3?1:0];}
 function parts(p,s){return s===0?[p.base,'']:s===1?[p.base,p.notice]:s===2?[p.base+p.notice,p.expand]:[p.base,p.notice+p.expand];}
 function textAt(p,s,i,count){const [base,add]=parts(p,s);return base+(i<count?add:'')+'.';}
 function roleAt(p,s){return roles[s===1||s===3?p.noticeRole:p.expandRole]||roles.detail;}
+function translationAt(p,s,i,count){
+ const t=p.ja;if(!t)return '';
+ const stage=s===0?0:s===1?(i<count?1:0):s===2?(i<count?2:1):(i<count?2:0);
+ return t[['base','notice','expand'][stage]]||'';
+}
+const invitations={reason:'理由を加えましょう',method:'手段・方法を加えましょう',parallel:'利点を並列して示しましょう',concession:'譲歩を加えましょう',condition:'条件を加えましょう',example:'具体例を加えましょう',effect:'効果を説明しましょう',detail:'補足情報を加えましょう',risk:'懸念点を具体化しましょう',consideration:'留意点を加えましょう'};
+function invitation(p,s){return invitations[s===1||s===3?p.noticeRole:p.expandRole]||'情報を具体化しましょう';}
+function syncJapanese(){
+ document.body.classList.toggle('wc-hide-japanese',!showJapanese);
+ document.querySelectorAll('.wc-jp-toggle').forEach(b=>{b.textContent=showJapanese?'和訳 ON':'和訳 OFF';b.setAttribute('aria-pressed',String(showJapanese));});
+}
+function japaneseToggle(){const b=button('wc-native-link wc-jp-toggle',showJapanese?'和訳 ON':'和訳 OFF',()=>{showJapanese=!showJapanese;try{localStorage.setItem(jpKey,showJapanese?'1':'0');}catch(_){}syncJapanese();});b.setAttribute('aria-pressed',String(showJapanese));return b;}
+function addJapanese(box,p,s,i,count){const ja=translationAt(p,s,i,count);if(ja){const line=node('p','wc-paragraph-ja',ja);line.lang='ja';box.append(line);}}
+
 function nativeLesson(m,s,count){
  const a=article(m,s);
  return {id:'wc-essay-'+m.id+'-'+s+'-'+count,title:a.title+' · '+names[s],type:'text',eng:a.paragraphs.map((p,i)=>textAt(p,s,i,count)).join('\n\n'),jpn:'',lang:'en-US',langName:'English',cefr:m.level,history:[],skipLocalHistory:true,writingCycle:true};
@@ -39,7 +55,7 @@ function renderBar(){
  document.body.classList.add('wc-native-active');
  document.body.classList.toggle('wc-await-add',active.pending);
  const {m,stage:s,count,pending}=active,a=article(m,s),bar=node('section','wc-native-bar');bar.id='wcNativeBar';
- const top=node('div','wc-native-top');top.append(node('strong','','Writing Cycle'),node('span','wc-native-level',m.level+' · '+(s+1)+' / 4'));
+ const top=node('div','wc-native-top');const tools=node('div','wc-top-tools');tools.append(japaneseToggle(),node('span','wc-native-level',m.level+' · '+(s+1)+' / 4'));top.append(node('strong','','Writing Cycle'),tools);
  const stages=node('div','wc-native-stages');names.forEach((n,i)=>{const el=node('span','wc-native-step'+(i<s?' done':i===s?' current':''),(i+1)+' '+n);if(i===s)el.setAttribute('aria-current','step');stages.append(el);});
  bar.append(top,stages);
  if(s===3)bar.append(node('p','wc-native-transfer',m.articles[0].title+' → '+a.title));
@@ -51,13 +67,13 @@ function renderBar(){
  else{
   detail.append(node('strong','',role[0]+' · Paragraph '+(pending?count+1:count)+' / '+a.paragraphs.length),
    node('p','wc-native-caption',pending?role[1]+' · '+m.pattern:role[2]+' 全文を読んでみましょう。'));
-  if(pending){const add=button('wc-native-primary wc-add-action','＋ '+role[0],()=>{if(activeLesson()&&!busy()&&active.pending)openStage(m,s,count+1,false,true);});info.append(add);}
+  if(pending){const add=button('wc-native-primary wc-add-action','＋ '+invitation(p,s),()=>{if(activeLesson()&&!busy()&&active.pending)openStage(m,s,count+1,false,true);});info.append(add);}
  }
  info.prepend(detail);
  if(!pending){const actions=node('div','wc-essay-secondary');if(s>0)actions.append(button('wc-native-link','↻ 追加表現を再表示',()=>{if(!busy()){animateOnce=true;renderTargetText();}}));actions.append(button('wc-native-link wc-skip','音読をスキップ',requestSkip));info.append(actions);}
  if(skipQuiet){const reset=button('wc-skip-reset','スキップ確認を再表示',()=>{skipQuiet=false;try{localStorage.removeItem(skipKey);}catch(_){}renderBar();});info.append(reset);}
  bar.append(info);
- $('learningTabs')?.after(bar);
+ $('learningTabs')?.after(bar);syncJapanese();
 }
 function decorate(container){
  if(!activeLesson()||!container)return;
@@ -67,21 +83,42 @@ function decorate(container){
  const frag=document.createDocumentFragment();let offset=0;
  const animate=animateOnce&&!pending;animateOnce=false;
  ps.forEach((p,i)=>{
-  const box=node('section','wc-native-paragraph');box.dataset.paragraph=String(i+1);
+  const box=node('section','wc-native-paragraph');box.dataset.paragraph=String(i+1);const english=node('div','wc-paragraph-en');english.lang='en';box.append(english);
   const n=words(textAt(p,s,i,count)).length,boundary=words(parts(p,s)[0]).length;
   const added=s>0&&i<count&&n>boundary;
   let mark=null;
   for(let j=0;j<n;j++){
    const w=list[offset++];w.classList.remove('wc-native-added');
    if(added&&j>=boundary){
-    if(!mark){if(j)box.append(document.createTextNode(' '));mark=node('span','wc-essay-added'+(animate&&i===count-1?' wc-essay-reveal':''));box.append(mark);}
+    if(!mark){if(j)english.append(document.createTextNode(' '));mark=node('span','wc-essay-added'+(animate&&i===count-1?' wc-essay-reveal':''));english.append(mark);}
     else mark.append(document.createTextNode(' '));
     mark.append(w);
-   }else{if(j)box.append(document.createTextNode(' '));box.append(w);}
+   }else{if(j)english.append(document.createTextNode(' '));english.append(w);}
   }
-  frag.append(box);
+  addJapanese(box,p,s,i,count);frag.append(box);
  });
  container.replaceChildren(frag);container.classList.add('wc-native-text');
+}
+function decorateFullscreen(){
+ if(!activeLesson())return;
+ const overlay=$('fullscreenPreviewOverlay'),container=$('fsEngContainer');if(!overlay||!container)return;
+ const {m,stage:s,count}=active,ps=article(m,s).paragraphs;
+ const frag=document.createDocumentFragment();
+ ps.forEach((p,i)=>{
+  const box=node('section','wc-native-paragraph');box.dataset.paragraph=String(i+1);
+  const english=node('div','wc-paragraph-en');english.lang='en';
+  const [base,add]=parts(p,s);
+  english.append(document.createTextNode(base));
+  if(s>0&&i<count&&add){const mark=node('span','wc-essay-added',add+'.');english.append(mark);}
+  else english.append(document.createTextNode('.'));
+  box.append(english);
+  if(typeof enableFullscreenTapPronunciation==='function')enableFullscreenTapPronunciation(english);
+  addJapanese(box,p,s,i,count);frag.append(box);
+ });
+ container.replaceChildren(frag);container.classList.add('wc-native-text');
+ overlay.classList.add('wc-fullscreen-preview');
+ const header=$('fsTitleDisplay');if(header&&!$('wcFsJpToggle')){const toggle=japaneseToggle();toggle.id='wcFsJpToggle';header.after(toggle);}
+ syncJapanese();
 }
 function closeResult(){
  const d=$('wcScoreDialog'),board=$('resultScoreBoard');if(d?.open)d.close();
@@ -136,6 +173,7 @@ function finish(m){
  d.addEventListener('cancel',e=>{e.preventDefault();closeFinish();backToHome();});d.append(h,body,foot);document.body.append(d);d.showModal();
 }
 if(typeof renderTargetText==='function'){const original=renderTargetText;renderTargetText=function(){const r=original.apply(this,arguments);const el=$('engContainer');if(activeLesson())decorate(el);else el?.classList.remove('wc-native-text');return r;};}
+if(typeof openFullscreenPreview==='function'){const original=openFullscreenPreview;openFullscreenPreview=function(){const r=original.apply(this,arguments);if(activeLesson())decorateFullscreen();return r;};}
 if(typeof toggleRecording==='function'){const original=toggleRecording;toggleRecording=function(){if(activeLesson()&&active.pending)return;return original.apply(this,arguments);};}
 if(typeof showResultState==='function'){const original=showResultState;showResultState=function(){const canceled=window.isCopeakCanceling===true;const r=original.apply(this,arguments);if(!canceled)result();return r;};}
 if(typeof showPreReadingState==='function'){const original=showPreReadingState;showPreReadingState=function(){closeResult();return original.apply(this,arguments);};}
