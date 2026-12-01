@@ -35,10 +35,11 @@ const roleInfo={
  recommendation:['提案を加えましょう','Final recommendation','新しい論点ではなく、主張に沿った提案で締めくくる。']
 };
 function slotAt(p,s){return s===1?p.notice:p.expand;}
-function selected(p,slot,i,transfer=false){const n=transfer?0:choices[slot][i];return p[slot].options[Number.isInteger(n)?n:0];}
-function segments(p,s,i,revealed){
+function available(p,slot,i,transfer=false){if(slot==='expand'&&p.expandByNotice){const n=transfer?0:(choices.notice[i]??0);return p.expandByNotice[n]||p.expandByNotice[0];}return p[slot].options;}
+function selected(p,slot,i,transfer=false,override=null){const n=override?.slot===slot?override.index:transfer?0:choices[slot][i];const opts=available(p,slot,i,transfer);return opts[Number.isInteger(n)?n:0]||opts[0];}
+function segments(p,s,i,revealed,override=null){
  const transfer=s===3, n=s>=2||s===1&&revealed[i], e=transfer||s===2&&revealed[i], seg=[];
- const notice=n?selected(p,'notice',i,transfer):null, expand=e?selected(p,'expand',i,transfer):null;
+ const notice=n?selected(p,'notice',i,transfer,override):null, expand=e?selected(p,'expand',i,transfer,override):null;
  const add=(v,k)=>seg.push({en:v.en,ja:v.ja,newly:s===1&&k==='notice'||s===2&&k==='expand'||transfer&&k!=='base',kind:k});
  if(notice&&p.notice.position==='prefix')add(notice,'notice');
  if(expand&&p.expand.position==='prefix')add(expand,'expand');
@@ -111,16 +112,32 @@ function closeChoice(){const d=$('wcChoiceDialog');if(d?.open)d.close();d?.remov
 function chooseParagraph(i){
  if(!activeLesson()||busy()||!active.pending||active.revealed[i])return;
  closeChoice();
- const s=active.stage,p=article(active.m,s).paragraphs[i],slot=slotAt(p,s),info=roleInfo[slot.role];
- const d=node('dialog','wc-growth-dialog wc-choice-dialog');d.id='wcChoiceDialog';d.setAttribute('aria-labelledby','wcChoiceTitle');
- const head=node('header','wc-growth-head'),h=node('div');h.append(node('small','',p.section+' · '+info[1]),node('h2','',info[0]));h.lastChild.id='wcChoiceTitle';head.append(h);
- const body=node('div','wc-growth-content');body.append(node('p','wc-growth-description',info[2]),node('div','wc-choice-context',textAt(p,s,i,active.revealed)));
- if(slot.role==='example')body.append(node('p','wc-native-caption','具体例は学習用の想定例です。上の理由を最もよく支えるものを選びましょう。'));
- const list=node('div','wc-choice-list');
- slot.options.forEach((o,k)=>{const b=button('wc-choice-option','',()=>{closeChoice();revealParagraphs(i,k);});b.append(node('span','wc-choice-num',String(k+1)),node('span','wc-choice-copy'));b.lastChild.append(node('strong','',o.en),node('small','',o.ja));list.append(b);});
- body.append(list);
- const foot=node('footer','wc-growth-actions');foot.append(button('wc-native-link','キャンセル',closeChoice));
- d.addEventListener('cancel',e=>{e.preventDefault();closeChoice();});d.append(head,body,foot);document.body.append(d);d.showModal();
+ const s=active.stage,p=article(active.m,s).paragraphs[i],key=s===1?'notice':'expand',slot=slotAt(p,s),info=roleInfo[slot.role],opts=available(p,key,i);
+ const d=node('dialog','wc-growth-dialog wc-choice-dialog wc-choice-studio');d.id='wcChoiceDialog';d.setAttribute('aria-labelledby','wcChoiceTitle');
+ const head=node('header','wc-growth-head wc-choice-head'),h=node('div','wc-choice-heading');h.append(node('small','',p.section.toUpperCase()+'  /  '+info[1]),node('h2','',info[0]),node('p','',info[2]));h.children[1].id='wcChoiceTitle';head.append(h,node('span','wc-choice-level',active.m.level));
+ const body=node('div','wc-growth-content wc-choice-workspace'),left=node('section','wc-choice-options-pane'),right=node('section','wc-choice-preview-pane');
+ const title=node('div','wc-choice-pane-title');title.append(node('strong','','Choose your expression'),node('small','',opts.length+' 件の候補'));left.append(title);
+ if(slot.role==='example')left.append(node('p','wc-choice-note','選んだ理由に対応する具体例だけを表示しています。事例は学習用の想定例です。'));
+ const list=node('div','wc-choice-list'),preview=node('div','wc-choice-live'),state=node('p','wc-choice-status','候補を選ぶと、ここに追加後の段落が表示されます。');
+ const cards=[];let picked=-1;
+ const foot=node('footer','wc-growth-actions wc-choice-footer'),cancel=button('wc-native-link','キャンセル',closeChoice),apply=button('wc-native-primary','この表現を使う →',()=>{if(picked<0)return;const k=picked;closeChoice();revealParagraphs(i,k);});apply.disabled=true;
+ function draw(){
+  preview.replaceChildren();
+  const flags=active.revealed.slice();if(picked>=0)flags[i]=true;
+  const chunks=segments(p,s,i,flags,picked>=0?{slot:key,index:picked}:null);
+  const en=node('p','wc-choice-preview-en'),ja=node('p','wc-choice-preview-ja');
+  chunks.forEach((chunk,k)=>{if(k)en.append(document.createTextNode(' '));if(picked>=0&&chunk.kind===key)en.append(node('mark','',chunk.en));else en.append(document.createTextNode(chunk.en));});
+  ja.textContent=chunks.map(x=>x.ja).join('');preview.append(en,ja);
+  state.textContent=picked<0?'候補を選ぶと、ここに追加後の段落が表示されます。':'追加部分を黄色で表示しています。文のつながりを確認しましょう。';
+  cards.forEach((b,k)=>{b.setAttribute('aria-pressed',String(k===picked));b.classList.toggle('is-selected',k===picked);});apply.disabled=picked<0;
+ }
+ opts.forEach((o,k)=>{const b=button('wc-choice-option','',()=>{picked=k;draw();});b.setAttribute('aria-pressed','false');const copy=node('span','wc-choice-copy');if(o.label)copy.append(node('span','wc-choice-type',o.label));copy.append(node('strong','',o.en),node('small','',o.ja));b.append(node('span','wc-choice-num',String(k+1).padStart(2,'0')),copy,node('span','wc-choice-indicator','✓'));cards.push(b);list.append(b);});
+ left.append(list);
+ const previewTitle=node('div','wc-choice-pane-title');previewTitle.append(node('strong','','Paragraph preview'),node('small','',p.section));
+ right.append(previewTitle,preview,state);
+ const focus=node('div','wc-choice-focus');focus.append(node('strong','','Writing focus'),node('p','',slot.role==='example'?'具体例は直前の理由を具体化するものです。':info[2]));right.append(focus);
+ body.append(left,right);foot.append(cancel,apply);
+ d.addEventListener('cancel',e=>{e.preventDefault();closeChoice();});d.append(head,body,foot);document.body.append(d);draw();d.showModal();
 }
 function paragraphAction(box,p,s,i,revealed){
  if(s!==1&&s!==2)return;
