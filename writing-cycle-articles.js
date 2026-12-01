@@ -26,13 +26,13 @@ window.CopeakWritingCycleArticles = [
                   "label": "Question"
                 },
                 {
-                  "en": "Lunch is part of every school day.",
-                  "ja": "昼食は学校生活の一部です。",
+                  "en": "Many students eat lunch at school.",
+                  "ja": "多くの生徒は学校で昼食を食べます。",
                   "label": "Opening statement"
                 },
                 {
-                  "en": "Good food helps us every day.",
-                  "ja": "よい食事は毎日私たちを支えます。",
+                  "en": "Good food can help us learn.",
+                  "ja": "よい食事は学習の助けになります。",
                   "label": "Opening statement"
                 },
                 {
@@ -1573,6 +1573,10 @@ window.CopeakWritingCycleArticles = [
                 {
                   "en": "For example, frequent buses can make a car-free commute practical.",
                   "ja": "例えば、頻繁なバス運行で車を使わない通勤が現実的になります。"
+                },
+                {
+                  "en": "For instance, if buses run every ten minutes, a worker could commute without planning around a single departure.",
+                  "ja": "例えば、バスが10分間隔で運行すれば、会社員は特定の便に合わせて予定を立てずに通勤できます。"
                 }
               ],
               [
