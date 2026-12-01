@@ -125,9 +125,9 @@ function result(){
 }
 function openStage(m,s,count=0,pending=false,animate=false){
  closeResult();closeSkip();closeFinish();
- const lesson=nativeLesson(m,s,count);active={m,stage:s,count,pending,lessonId:lesson.id};animateOnce=animate;
+ const lesson=nativeLesson(m,s,count);active={m,stage:s,count,pending,lessonId:lesson.id};animateOnce=false;
  if(typeof startCustomLesson!=='function'){active=null;return;}
- startCustomLesson(lesson);renderBar();decorate($('engContainer'));
+ startCustomLesson(lesson);renderBar();animateOnce=animate;decorate($('engContainer'));
 }
 function finish(m){
  closeFinish();const d=node('dialog','wc-growth-dialog');d.id='wcFinishDialog';d.setAttribute('aria-labelledby','wcFinishTitle');
