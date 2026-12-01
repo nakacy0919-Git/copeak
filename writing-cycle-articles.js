@@ -1,554 +1,114 @@
-window.CopeakWritingCycleArticles = [
-  {
-    "id": "a2-01",
-    "level": "A2",
-    "skill": "理由を説明する",
-    "pattern": "because + S + V",
-    "articles": [
-      {
-        "title": "School uniforms",
-        "ja": "学校の制服",
-        "paragraphs": [
-          {
-            "base": "School uniforms can be useful",
-            "notice": " because they save time in the morning",
-            "expand": ". For example, students do not need to choose their clothes every day",
-            "noticeRole": "reason",
-            "expandRole": "example",
-            "ja": {
-              "base": "学校の制服は役に立つことがあります。",
-              "notice": "朝の時間を節約できるため、学校の制服は役に立つことがあります。",
-              "expand": "朝の時間を節約できるため、学校の制服は役に立つことがあります。例えば、生徒は毎日着ていく服を選ぶ必要がありません。"
-            }
-          },
-          {
-            "base": "Uniforms can help students feel equal",
-            "notice": " because everyone wears similar clothes",
-            "expand": ". This may reduce pressure to buy expensive clothes",
-            "noticeRole": "reason",
-            "expandRole": "effect",
-            "ja": {
-              "base": "制服は生徒が平等だと感じる助けになります。",
-              "notice": "全員が似た服を着るため、制服は生徒が平等だと感じる助けになります。",
-              "expand": "全員が似た服を着るため、制服は生徒が平等だと感じる助けになります。これにより、高価な服を買わなければならないというプレッシャーが軽くなるかもしれません。"
-            }
-          },
-          {
-            "base": "Schools should consider students' opinions",
-            "notice": " because uniforms affect their daily lives",
-            "expand": ". Comfortable uniforms can make school life easier",
-            "noticeRole": "reason",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校は生徒の意見を考慮すべきです。",
-              "notice": "制服は生徒の日常生活に影響するため、学校は生徒の意見を考慮すべきです。",
-              "expand": "制服は生徒の日常生活に影響するため、学校は生徒の意見を考慮すべきです。着心地のよい制服は学校生活をより快適にできます。"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Walking to school",
-        "ja": "徒歩通学",
-        "paragraphs": [
-          {
-            "base": "Walking to school can be useful",
-            "notice": " because it gives students time to exercise",
-            "expand": ". For example, a short walk can help them stay active",
-            "noticeRole": "reason",
-            "expandRole": "example",
-            "ja": {
-              "base": "徒歩通学は役に立つことがあります。",
-              "notice": "運動する時間が得られるため、徒歩通学は役に立つことがあります。",
-              "expand": "運動する時間が得られるため、徒歩通学は役に立つことがあります。例えば、短い散歩でも活動的に過ごす助けになります。"
-            }
-          },
-          {
-            "base": "Walking can help students feel relaxed",
-            "notice": " because they spend time outdoors",
-            "expand": ". They can also talk with friends on the way",
-            "noticeRole": "reason",
-            "expandRole": "detail",
-            "ja": {
-              "base": "歩くことは生徒がリラックスする助けになります。",
-              "notice": "屋外で時間を過ごすため、歩くことは生徒がリラックスする助けになります。",
-              "expand": "屋外で時間を過ごすため、歩くことは生徒がリラックスする助けになります。途中で友達と話すこともできます。"
-            }
-          },
-          {
-            "base": "Schools should support safe walking routes",
-            "notice": " because safety affects students' choices",
-            "expand": ". Clear crossings can make walking easier",
-            "noticeRole": "reason",
-            "expandRole": "example",
-            "ja": {
-              "base": "学校は安全な通学路の整備を支援すべきです。",
-              "notice": "安全性は生徒の選択に影響するため、学校は安全な通学路の整備を支援すべきです。",
-              "expand": "安全性は生徒の選択に影響するため、学校は安全な通学路の整備を支援すべきです。分かりやすい横断箇所があれば、歩きやすくなります。"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "a2-02",
-    "level": "A2",
-    "skill": "手段・方法を説明する",
-    "pattern": "by + -ing",
-    "articles": [
-      {
-        "title": "Reducing food waste",
-        "ja": "食品ロス",
-        "paragraphs": [
-          {
-            "base": "We can reduce food waste",
-            "notice": " by planning our meals",
-            "expand": ". A shopping list can help us buy only what we need",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "私たちは食品ロスを減らすことができます。",
-              "notice": "食事の計画を立てることで、私たちは食品ロスを減らすことができます。",
-              "expand": "食事の計画を立てることで、私たちは食品ロスを減らすことができます。買い物リストは必要なものだけを買う助けになります。"
-            }
-          },
-          {
-            "base": "Families can save money",
-            "notice": " by using leftover food",
-            "expand": ". For example, they can make soup with extra vegetables",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "家庭ではお金を節約できます。",
-              "notice": "残った食べ物を活用することで、家庭ではお金を節約できます。",
-              "expand": "残った食べ物を活用することで、家庭ではお金を節約できます。例えば、余った野菜でスープを作ることができます。"
-            }
-          },
-          {
-            "base": "Schools can teach good habits",
-            "notice": " by showing students how to avoid waste",
-            "expand": ". Small daily actions can make a difference",
-            "noticeRole": "method",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校はよい習慣を教えることができます。",
-              "notice": "無駄を避ける方法を生徒に示すことで、学校はよい習慣を教えることができます。",
-              "expand": "無駄を避ける方法を生徒に示すことで、学校はよい習慣を教えることができます。日々の小さな行動が変化をもたらします。"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Staying healthy",
-        "ja": "健康的な生活",
-        "paragraphs": [
-          {
-            "base": "We can improve our health",
-            "notice": " by exercising regularly",
-            "expand": ". A daily walk is a simple way to start",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "私たちは健康を改善できます。",
-              "notice": "定期的に運動することで、私たちは健康を改善できます。",
-              "expand": "定期的に運動することで、私たちは健康を改善できます。毎日歩くことは手軽な第一歩です。"
-            }
-          },
-          {
-            "base": "People can feel better",
-            "notice": " by getting enough sleep",
-            "expand": ". For example, a regular bedtime can help them rest well",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "人々は体調をよくすることができます。",
-              "notice": "十分な睡眠をとることで、人々は体調をよくすることができます。",
-              "expand": "十分な睡眠をとることで、人々は体調をよくすることができます。例えば、決まった時間に寝ることは十分に休む助けになります。"
-            }
-          },
-          {
-            "base": "Schools can support healthy habits",
-            "notice": " by providing time for physical activity",
-            "expand": ". Small daily actions can improve well-being",
-            "noticeRole": "method",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校は健康的な習慣を支援できます。",
-              "notice": "体を動かす時間を設けることで、学校は健康的な習慣を支援できます。",
-              "expand": "体を動かす時間を設けることで、学校は健康的な習慣を支援できます。日々の小さな行動が心身の健康を向上させます。"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "b1-01",
-    "level": "B1",
-    "skill": "方法・効果を具体化する",
-    "pattern": "by + -ing",
-    "articles": [
-      {
-        "title": "Technology in education",
-        "ja": "教育とテクノロジー",
-        "paragraphs": [
-          {
-            "base": "Technology can improve education",
-            "notice": " by helping students learn at their own pace",
-            "expand": ". For example, recorded lessons allow students to review difficult topics whenever necessary",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "テクノロジーは教育を改善できます。",
-              "notice": "生徒が自分のペースで学べるよう支援することで、テクノロジーは教育を改善できます。",
-              "expand": "生徒が自分のペースで学べるよう支援することで、テクノロジーは教育を改善できます。例えば、録画された授業を使えば、生徒は必要なときに難しい内容を復習できます。"
-            }
-          },
-          {
-            "base": "Digital tools can support collaboration",
-            "notice": " by allowing students to share their ideas more easily",
-            "expand": ". Students working on a group project can exchange feedback even outside the classroom",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "デジタルツールは協働を支援できます。",
-              "notice": "生徒がより簡単に考えを共有できるようにすることで、デジタルツールは協働を支援できます。",
-              "expand": "生徒がより簡単に考えを共有できるようにすることで、デジタルツールは協働を支援できます。グループ課題に取り組む生徒は、教室の外でも意見を交換できます。"
-            }
-          },
-          {
-            "base": "Teachers can make learning more accessible",
-            "notice": " by providing materials in different formats",
-            "expand": ". When used thoughtfully, technology can help students with different learning needs",
-            "noticeRole": "method",
-            "expandRole": "effect",
-            "ja": {
-              "base": "教師は学習をより利用しやすいものにできます。",
-              "notice": "さまざまな形式で教材を提供することで、教師は学習をより利用しやすいものにできます。",
-              "expand": "さまざまな形式で教材を提供することで、教師は学習をより利用しやすいものにできます。適切に活用すれば、テクノロジーは異なる学習上のニーズを持つ生徒を支援できます。"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Public transport",
-        "ja": "公共交通と環境",
-        "paragraphs": [
-          {
-            "base": "Public transport can reduce air pollution",
-            "notice": " by encouraging people to drive less",
-            "expand": ". For example, reliable bus services can give commuters an alternative to private cars",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "公共交通機関は大気汚染を減らすことができます。",
-              "notice": "人々に自動車の利用を減らすよう促すことで、公共交通機関は大気汚染を減らすことができます。",
-              "expand": "人々に自動車の利用を減らすよう促すことで、公共交通機関は大気汚染を減らすことができます。例えば、信頼できるバスサービスは通勤・通学者に自家用車以外の選択肢を提供できます。"
-            }
-          },
-          {
-            "base": "Public transport can support local communities",
-            "notice": " by connecting residents with essential services",
-            "expand": ". People without a car can reach schools, hospitals and workplaces more easily",
-            "noticeRole": "method",
-            "expandRole": "example",
-            "ja": {
-              "base": "公共交通機関は地域社会を支援できます。",
-              "notice": "住民が必要不可欠なサービスを利用できるようにすることで、公共交通機関は地域社会を支援できます。",
-              "expand": "住民が必要不可欠なサービスを利用できるようにすることで、公共交通機関は地域社会を支援できます。車を持たない人も学校や病院、職場へより容易に行けるようになります。"
-            }
-          },
-          {
-            "base": "Cities can make travel more accessible",
-            "notice": " by providing affordable and frequent services",
-            "expand": ". When planned thoughtfully, these systems can benefit people with different needs",
-            "noticeRole": "method",
-            "expandRole": "effect",
-            "ja": {
-              "base": "都市は移動をより便利にできます。",
-              "notice": "手頃な料金で頻繁に運行するサービスを提供することで、都市は移動をより便利にできます。",
-              "expand": "手頃な料金で頻繁に運行するサービスを提供することで、都市は移動をより便利にできます。十分に検討して計画すれば、こうした仕組みはさまざまなニーズを持つ人々の役に立ちます。"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "b1-02",
-    "level": "B1",
-    "skill": "利点を並列して説明する",
-    "pattern": "by A-ing and B-ing",
-    "articles": [
-      {
-        "title": "International exchange",
-        "ja": "国際交流",
-        "paragraphs": [
-          {
-            "base": "International exchange benefits students",
-            "notice": " by broadening their perspectives and developing their communication skills",
-            "expand": ". Such experiences can challenge their assumptions about the world",
-            "noticeRole": "parallel",
-            "expandRole": "effect",
-            "ja": {
-              "base": "国際交流は生徒に利益をもたらします。",
-              "notice": "視野を広げ、コミュニケーション能力を伸ばすことで、国際交流は生徒に利益をもたらします。",
-              "expand": "視野を広げ、コミュニケーション能力を伸ばすことで、国際交流は生徒に利益をもたらします。こうした経験は、世界についての思い込みを見直すきっかけになります。"
-            }
-          },
-          {
-            "base": "Exchange programs can strengthen friendships",
-            "notice": " by encouraging cooperation and creating opportunities for shared experiences",
-            "expand": ". For example, students can work together on a project with partners abroad",
-            "noticeRole": "parallel",
-            "expandRole": "example",
-            "ja": {
-              "base": "交流プログラムは友情を深めることができます。",
-              "notice": "協力を促し、経験を共有する機会を作ることで、交流プログラムは友情を深めることができます。",
-              "expand": "協力を促し、経験を共有する機会を作ることで、交流プログラムは友情を深めることができます。例えば、生徒は海外の交流相手と共同で課題に取り組めます。"
-            }
-          },
-          {
-            "base": "Schools can support global awareness",
-            "notice": " by preparing students for cultural differences and helping them reflect on their experiences",
-            "expand": ". These activities make international exchange more meaningful",
-            "noticeRole": "parallel",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校は国際的な意識を育むことができます。",
-              "notice": "文化の違いに備えさせ、経験を振り返るよう支援することで、学校は国際的な意識を育むことができます。",
-              "expand": "文化の違いに備えさせ、経験を振り返るよう支援することで、学校は国際的な意識を育むことができます。こうした活動は国際交流をより意義深いものにします。"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Community volunteering",
-        "ja": "地域ボランティア",
-        "paragraphs": [
-          {
-            "base": "Volunteering benefits young people",
-            "notice": " by developing practical skills and strengthening their sense of responsibility",
-            "expand": ". Such experiences can help them understand the needs of others",
-            "noticeRole": "parallel",
-            "expandRole": "effect",
-            "ja": {
-              "base": "ボランティア活動は若者に利益をもたらします。",
-              "notice": "実践的な技能を伸ばし、責任感を高めることで、ボランティア活動は若者に利益をもたらします。",
-              "expand": "実践的な技能を伸ばし、責任感を高めることで、ボランティア活動は若者に利益をもたらします。こうした経験は、他の人々のニーズを理解する助けになります。"
-            }
-          },
-          {
-            "base": "Community projects can strengthen relationships",
-            "notice": " by encouraging cooperation and creating opportunities for shared experiences",
-            "expand": ". For example, residents can work together to improve a local park",
-            "noticeRole": "parallel",
-            "expandRole": "example",
-            "ja": {
-              "base": "地域の活動は人間関係を深めることができます。",
-              "notice": "協力を促し、経験を共有する機会を作ることで、地域の活動は人間関係を深めることができます。",
-              "expand": "協力を促し、経験を共有する機会を作ることで、地域の活動は人間関係を深めることができます。例えば、住民は協力して地域の公園を改善できます。"
-            }
-          },
-          {
-            "base": "Schools can support civic awareness",
-            "notice": " by introducing community issues and helping students reflect on their experiences",
-            "expand": ". These activities make volunteering more meaningful",
-            "noticeRole": "parallel",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校は市民としての意識を育むことができます。",
-              "notice": "地域の課題を紹介し、経験を振り返るよう生徒を支援することで、学校は市民としての意識を育むことができます。",
-              "expand": "地域の課題を紹介し、経験を振り返るよう生徒を支援することで、学校は市民としての意識を育むことができます。こうした活動はボランティアをより意義深いものにします。"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "b2-01",
-    "level": "B2",
-    "skill": "譲歩を使い主張を正確にする",
-    "pattern": "although + S + V",
-    "articles": [
-      {
-        "title": "Social media and young people",
-        "ja": "SNSと若者",
-        "paragraphs": [
-          {
-            "base": "Social media requires careful use",
-            "notice": " although it offers valuable opportunities for communication",
-            "expand": ". Excessive use may interfere with sleep and concentration",
-            "noticeRole": "concession",
-            "expandRole": "risk",
-            "ja": {
-              "base": "SNSは慎重に利用する必要があります。",
-              "notice": "SNSは貴重なコミュニケーションの機会を提供するものの、慎重に利用する必要があります。",
-              "expand": "SNSは貴重なコミュニケーションの機会を提供するものの、慎重に利用する必要があります。過度な利用は睡眠や集中力を妨げる可能性があります。"
-            }
-          },
-          {
-            "base": "Online information should be evaluated critically",
-            "notice": " although social platforms provide rapid access to news",
-            "expand": ". Users need to distinguish reliable evidence from unsupported claims",
-            "noticeRole": "concession",
-            "expandRole": "detail",
-            "ja": {
-              "base": "オンライン上の情報は批判的に評価すべきです。",
-              "notice": "SNSはニュースをすばやく入手できるものの、オンライン上の情報は批判的に評価すべきです。",
-              "expand": "SNSはニュースをすばやく入手できるものの、オンライン上の情報は批判的に評価すべきです。利用者は信頼できる根拠と裏付けのない主張を区別する必要があります。"
-            }
-          },
-          {
-            "base": "Schools should promote digital literacy",
-            "notice": " although restrictions alone may appear easier to enforce",
-            "expand": ". Education can help students develop habits that remain useful outside school",
-            "noticeRole": "concession",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校はデジタルリテラシーを育むべきです。",
-              "notice": "制限だけを設ける方が実行しやすく見えるかもしれませんが、学校はデジタルリテラシーを育むべきです。",
-              "expand": "制限だけを設ける方が実行しやすく見えるかもしれませんが、学校はデジタルリテラシーを育むべきです。教育は、生徒が学校外でも役立つ習慣を身につける助けになります。"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Online shopping",
-        "ja": "オンラインショッピング",
-        "paragraphs": [
-          {
-            "base": "Online shopping requires careful decisions",
-            "notice": " although it offers considerable convenience",
-            "expand": ". Impulsive purchases may increase household spending",
-            "noticeRole": "concession",
-            "expandRole": "risk",
-            "ja": {
-              "base": "オンラインショッピングでは慎重な判断が必要です。",
-              "notice": "オンラインショッピングは非常に便利ですが、慎重な判断が必要です。",
-              "expand": "オンラインショッピングは非常に便利ですが、慎重な判断が必要です。衝動買いは家計の支出を増やす可能性があります。"
-            }
-          },
-          {
-            "base": "Product information should be evaluated critically",
-            "notice": " although online stores provide access to numerous reviews",
-            "expand": ". Consumers need to distinguish reliable descriptions from misleading claims",
-            "noticeRole": "concession",
-            "expandRole": "detail",
-            "ja": {
-              "base": "商品情報は批判的に評価すべきです。",
-              "notice": "オンラインストアでは多くのレビューを閲覧できますが、商品情報は批判的に評価すべきです。",
-              "expand": "オンラインストアでは多くのレビューを閲覧できますが、商品情報は批判的に評価すべきです。消費者は信頼できる説明と誤解を招く主張を区別する必要があります。"
-            }
-          },
-          {
-            "base": "Schools should promote financial literacy",
-            "notice": " although spending limits alone may appear easier to enforce",
-            "expand": ". Education can help young people make informed decisions as adults",
-            "noticeRole": "concession",
-            "expandRole": "effect",
-            "ja": {
-              "base": "学校は金融リテラシーを育むべきです。",
-              "notice": "支出制限だけを設ける方が実行しやすく見えるかもしれませんが、学校は金融リテラシーを育むべきです。",
-              "expand": "支出制限だけを設ける方が実行しやすく見えるかもしれませんが、学校は金融リテラシーを育むべきです。教育は、若者が成人後に十分な情報に基づいて判断する助けになります。"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "b2-02",
-    "level": "B2",
-    "skill": "条件を示し政策の効果を述べる",
-    "pattern": "if + S + V",
-    "articles": [
-      {
-        "title": "Sustainable cities",
-        "ja": "持続可能な都市",
-        "paragraphs": [
-          {
-            "base": "Urban policies can improve public health",
-            "notice": " if cities invest in safe cycling routes",
-            "expand": ". Such infrastructure can encourage regular physical activity while reducing dependence on cars",
-            "noticeRole": "condition",
-            "expandRole": "effect",
-            "ja": {
-              "base": "都市政策は公衆衛生を改善できます。",
-              "notice": "都市が安全な自転車通行路の整備に投資すれば、都市政策は公衆衛生を改善できます。",
-              "expand": "都市が安全な自転車通行路の整備に投資すれば、都市政策は公衆衛生を改善できます。こうしたインフラは、自動車への依存を減らしながら定期的な運動を促すことができます。"
-            }
-          },
-          {
-            "base": "Public spaces can strengthen communities",
-            "notice": " if local authorities make them accessible to all residents",
-            "expand": ". Design decisions should take account of people with disabilities and different age groups",
-            "noticeRole": "condition",
-            "expandRole": "consideration",
-            "ja": {
-              "base": "公共空間は地域社会のつながりを強めることができます。",
-              "notice": "地方自治体がすべての住民に利用しやすい環境を整えれば、公共空間は地域社会のつながりを強めることができます。",
-              "expand": "地方自治体がすべての住民に利用しやすい環境を整えれば、公共空間は地域社会のつながりを強めることができます。設計の際には、障害のある人やさまざまな年齢層の人を考慮すべきです。"
-            }
-          },
-          {
-            "base": "Environmental policies can achieve lasting results",
-            "notice": " if citizens are involved in the planning process",
-            "expand": ". Consultation can reveal practical barriers that might otherwise be overlooked",
-            "noticeRole": "condition",
-            "expandRole": "effect",
-            "ja": {
-              "base": "環境政策は長期的な成果を上げることができます。",
-              "notice": "市民が計画過程に参加すれば、環境政策は長期的な成果を上げることができます。",
-              "expand": "市民が計画過程に参加すれば、環境政策は長期的な成果を上げることができます。意見を聞くことで、そうしなければ見過ごされかねない実際の障壁が明らかになることがあります。"
-            }
-          }
-        ]
-      },
-      {
-        "title": "Inclusive workplaces",
-        "ja": "包摂的な職場",
-        "paragraphs": [
-          {
-            "base": "Workplace policies can improve employee well-being",
-            "notice": " if companies provide flexible working arrangements",
-            "expand": ". Such arrangements can help employees balance professional and family responsibilities",
-            "noticeRole": "condition",
-            "expandRole": "effect",
-            "ja": {
-              "base": "職場の方針は従業員の心身の健康を改善できます。",
-              "notice": "企業が柔軟な勤務形態を提供すれば、職場の方針は従業員の心身の健康を改善できます。",
-              "expand": "企業が柔軟な勤務形態を提供すれば、職場の方針は従業員の心身の健康を改善できます。こうした勤務形態は、仕事と家庭での責任を両立する助けになります。"
-            }
-          },
-          {
-            "base": "Training programs can strengthen organizations",
-            "notice": " if employers make them accessible to all staff",
-            "expand": ". Design decisions should take account of employees with different schedules and backgrounds",
-            "noticeRole": "condition",
-            "expandRole": "consideration",
-            "ja": {
-              "base": "研修プログラムは組織を強化できます。",
-              "notice": "雇用主がすべての職員に参加しやすい環境を整えれば、研修プログラムは組織を強化できます。",
-              "expand": "雇用主がすべての職員に参加しやすい環境を整えれば、研修プログラムは組織を強化できます。設計の際には、異なる勤務時間や背景を持つ従業員を考慮すべきです。"
-            }
-          },
-          {
-            "base": "Organizational policies can achieve lasting results",
-            "notice": " if employees are involved in the planning process",
-            "expand": ". Consultation can reveal practical barriers that might otherwise be overlooked",
-            "noticeRole": "condition",
-            "expandRole": "effect",
-            "ja": {
-              "base": "組織の方針は長期的な成果を上げることができます。",
-              "notice": "従業員が計画過程に参加すれば、組織の方針は長期的な成果を上げることができます。",
-              "expand": "従業員が計画過程に参加すれば、組織の方針は長期的な成果を上げることができます。意見を聞くことで、そうしなければ見過ごされかねない実際の障壁が明らかになることがあります。"
-            }
-          }
-        ]
-      }
-    ]
-  }
+/* Authored, selectable essay models. Examples are illustrative, not research findings. */
+(function(){
+const pair=(en,ja)=>({en,ja});
+const options=rows=>rows.map(([en,ja])=>pair(en,ja));
+const slot=(role,position,rows)=>({role,position,options:options(rows)});
+function intro(base, hooks, context){
+ return {section:'Introduction',base:pair(...base),notice:slot('hook','prefix',hooks),expand:slot('background','prefix',[context])};
+}
+function body(section,base,reasons,examples){
+ return {section,base:pair(...base),notice:slot('reason','suffix',reasons),expand:slot('example','suffix',examples)};
+}
+function conclusion(base,action){
+ return {section:'Conclusion',base:pair(...base),notice:slot('summary','prefix',[['In conclusion,','結論として、'],['To sum up,','まとめると、']]),expand:slot('recommendation','suffix',[action])};
+}
+function simpleConclusion(base,action){
+ return {section:'Conclusion',base:pair(...base),notice:slot('summary','prefix',[['So,','したがって、'],['In short,','要するに、']]),expand:slot('recommendation','suffix',[action])};
+}
+const article=(title,ja,paragraphs)=>({title,ja,paragraphs});
+const mission=(id,level,skill,pattern,articles)=>({id,level,skill,pattern,articles});
+const lunch=article('Healthy school lunches','健康的な学校給食',[
+intro(['Healthy school lunches are important.','健康的な学校給食は大切です。'],[
+['What do you eat at school?','学校では何を食べますか。'],['Lunch is part of every school day.','昼食は学校生活の一部です。'],['Good food helps us every day.','よい食事は毎日私たちを支えます。'],['Are you ready for your next class?','次の授業の準備はできていますか。'],['Food can make a difference at school.','食事は学校生活を変えることができます。']],['Students need energy at school.','生徒は学校でエネルギーを必要とします。']),
+body('Body',['Healthy food helps students learn.','健康的な食事は生徒の学習を助けます。'],[
+['It gives them energy.','エネルギーを与えるからです。'],['It helps them feel ready for class.','授業に臨む準備を助けるからです。'],['It helps them avoid feeling hungry.','空腹を避ける助けになるからです。'],['It helps them stay active.','元気に活動する助けになるからです。'],['It supports their daily health.','日々の健康を支えるからです。']],[
+['For example, students can eat rice and vegetables at lunch.','例えば、生徒は昼食に米と野菜を食べられます。'],['For example, they can eat fruit with their lunch.','例えば、昼食と一緒に果物を食べられます。'],['For example, a student can eat a balanced lunch before math class.','例えば、数学の授業前にバランスのよい昼食をとれます。'],['For example, students can choose a meal with fish and vegetables.','例えば、魚と野菜のある食事を選べます。'],['For example, they can bring a healthy lunch from home.','例えば、家から健康的な弁当を持参できます。']]),
+simpleConclusion(['Schools should offer healthy lunches.','学校は健康的な昼食を提供すべきです。'],['Students can make good food choices, too.','生徒もよい食事を選ぶことができます。'])
+]);
+const water=article('Drinking water at school','学校で水を飲むこと',[
+intro(['Drinking water at school is important.','学校で水を飲むことは大切です。'],[
+['Do you drink water during the day?','日中、水を飲みますか。'],['School days can be busy.','学校での一日は忙しくなることがあります。'],['Water is part of a healthy day.','水は健康的な一日の一部です。'],['What do you drink after sports?','運動の後に何を飲みますか。'],['Small habits can help students.','小さな習慣は生徒の助けになります。']],['Students need water during the day.','生徒は日中に水を必要とします。']),
+body('Body',['Water helps students feel well.','水は生徒が元気に過ごす助けになります。'],[
+['It helps them stay hydrated.','水分を保つ助けになるからです。'],['It helps them feel ready for sports.','運動の準備を助けるからです。'],['It helps them avoid feeling thirsty.','喉の渇きを避ける助けになるからです。'],['It supports their daily health.','日々の健康を支えるからです。'],['It is a simple healthy choice.','手軽で健康的な選択だからです。']],[
+['For example, students can drink water after gym class.','例えば、体育の後に水を飲めます。'],['For example, they can carry a water bottle.','例えば、水筒を持ち歩けます。'],['For example, they can drink water at lunch.','例えば、昼食時に水を飲めます。'],['For example, students can fill their bottles at a water station.','例えば、給水所で水筒に水を入れられます。'],['For example, they can drink water during a break.','例えば、休み時間に水を飲めます。']]),
+simpleConclusion(['Schools should help students drink enough water.','学校は生徒が十分に水を飲めるよう支援すべきです。'],['Students can bring water every day.','生徒は毎日水を持参できます。'])
+]);
+const uniforms=article('School uniforms','学校の制服',[
+intro(['I think schools should keep school uniforms.','私は学校が制服を維持すべきだと思います。'],[
+['What should students wear to school?','生徒は学校に何を着ていくべきでしょうか。'],['Choosing clothes is part of many students’ mornings.','服を選ぶことは多くの生徒の朝の日課です。'],['School clothes can affect daily life.','学校で着る服は日常生活に影響することがあります。'],['Imagine getting ready for school in a hurry.','急いで登校の準備をする場面を想像してください。'],['Students have different opinions about school clothes.','生徒は学校で着る服についてさまざまな意見を持っています。']],['A school clothing policy should make daily life easier for students.','学校の服装方針は生徒の日常生活をより楽にするべきです。']),
+body('Body',['Uniforms can make school mornings easier.','制服は登校前の朝を楽にすることができます。'],[
+['This is because students have fewer clothing decisions to make.','これは、服装について決めることが少なくなるためです。'],['This is because students can prepare their clothes in advance.','これは、事前に服を準備できるためです。'],['This is because a regular outfit can simplify a daily routine.','これは、決まった服装が日課を簡単にするためです。'],['This is because students can spend less time choosing an outfit.','これは、服装を選ぶ時間を減らせるためです。'],['This is because a clear clothing rule can reduce morning stress.','これは、明確な服装の規則が朝のストレスを減らし得るためです。']],[
+['For example, a student can lay out the uniform the night before.','例えば、生徒は前日の夜に制服を用意できます。'],['For example, a student in a hurry can put on the usual uniform.','例えば、急いでいる生徒はいつもの制服を着られます。'],['For example, students can use extra time to eat breakfast.','例えば、生徒は余った時間を朝食に使えます。'],['For example, a family can prepare clean uniforms for the week.','例えば、家庭で一週間分の清潔な制服を準備できます。'],['For example, students can follow the same simple routine each morning.','例えば、生徒は毎朝同じ簡単な日課を続けられます。']]),
+conclusion(['School uniforms can make daily school life simpler.','制服は日々の学校生活をより簡単にできます。'],['Schools should make sure uniforms are comfortable and practical.','学校は制服が快適で実用的になるよう配慮すべきです。'])
+]);
+const walking=article('Walking to school','徒歩通学',[
+intro(['I think students should walk to school when it is safe.','安全な場合、生徒は徒歩で通学すべきだと思います。'],[
+['How do you get to school?','どのように通学していますか。'],['The journey to school is part of everyday life.','通学は日常生活の一部です。'],['A short walk can be a useful daily habit.','短い徒歩移動は有益な日々の習慣になり得ます。'],['Imagine starting your school day outdoors.','屋外で学校生活の一日を始める場面を想像してください。'],['Students travel to school in different ways.','生徒はさまざまな方法で通学します。']],['Travel choices should take both health and safety into account.','移動手段の選択では健康と安全の両方を考慮すべきです。']),
+body('Body',['Walking can make the school journey healthier.','徒歩は通学をより健康的にできます。'],[
+['This is because students can exercise on the way.','これは、途中で運動できるためです。'],['This is because walking can become a regular activity.','これは、歩くことが日常的な活動になり得るためです。'],['This is because students spend more time moving.','これは、生徒が体を動かす時間を増やせるためです。'],['This is because walking gives students a chance to be active outdoors.','これは、屋外で活動する機会が得られるためです。'],['This is because a short walk can fit into a daily routine.','これは、短い徒歩移動を日課に取り入れられるためです。']],[
+['For example, a student can walk with a friend along a safe route.','例えば、生徒は安全な道を友人と歩けます。'],['For example, a family can walk part of the way to school together.','例えば、家族で通学路の一部を一緒に歩けます。'],['For example, students who live nearby can walk instead of taking a car.','例えば、近くに住む生徒は車の代わりに歩けます。'],['For example, a student could walk for ten minutes each morning.','例えば、毎朝10分歩くこともできます。'],['For example, a school can organize a supervised walking group.','例えば、学校は見守り付きの徒歩通学グループを作れます。']]),
+conclusion(['Walking to school can support students’ health.','徒歩通学は生徒の健康を支えることができます。'],['Schools and families should work together to provide safe routes.','学校と家庭は協力して安全な通学路を確保すべきです。'])
+]);
+const technology=article('Technology in education','教育とテクノロジー',[
+intro(['Schools should use digital technology to improve learning.','学校は学習を改善するためにデジタル技術を活用すべきです。'],[
+['What makes a digital tool valuable in a classroom?','教室でデジタルツールを価値あるものにするのは何でしょうか。'],['A screen alone does not guarantee better learning.','画面があるだけでは、よりよい学習は保証されません。'],['Imagine a class where every student can review a difficult lesson.','全員が難しい授業を復習できる教室を想像してください。'],['Students do not all learn in the same way.','生徒は全員が同じ方法で学ぶわけではありません。'],['The challenge is to use technology with a clear educational purpose.','課題は明確な教育目的を持って技術を使うことです。']],['Digital tools can support individual learning, collaboration and access to materials.','デジタルツールは個別学習、協働、教材へのアクセスを支援できます。']),
+body('Body 1',['First, technology can support individual learning.','第一に、技術は個別学習を支援できます。'],[
+['It allows students to review material at their own pace.','自分のペースで教材を復習できます。'],['It gives learners more control over the timing of practice.','練習のタイミングをより自分で決められます。'],['It makes repeated practice easier.','繰り返し練習しやすくなります。'],['It can help students revisit difficult concepts.','難しい概念を見直す助けになります。'],['It can offer flexible opportunities for independent study.','自主学習の柔軟な機会を提供できます。']],[
+['For example, a student can replay a recorded explanation before a test.','例えば、試験前に録画された説明を再生できます。'],['For example, a learner can pause a video to take notes.','例えば、動画を一時停止してメモを取れます。'],['For instance, students can repeat a vocabulary exercise after class.','例えば、授業後に語彙練習を繰り返せます。'],['For example, a student can review a difficult math problem at home.','例えば、自宅で難しい数学の問題を復習できます。'],['For instance, a learner can return to an online lesson when needed.','例えば、必要なときにオンライン授業に戻れます。']]),
+body('Body 2',['Second, digital tools can improve collaboration.','第二に、デジタルツールは協働を改善できます。'],[
+['They make it easier to share ideas.','考えを共有しやすくなります。'],['They provide a space for joint work.','共同作業の場を提供します。'],['They can support feedback between classmates.','クラスメート同士のフィードバックを支援できます。'],['They help groups organize shared tasks.','グループが共同課題を整理する助けになります。'],['They allow students to contribute beyond class time.','授業時間外にも貢献できます。']],[
+['For example, a group can edit a shared presentation.','例えば、グループで共有プレゼンを編集できます。'],['For instance, students can comment on a shared draft.','例えば、共有された下書きにコメントできます。'],['For example, classmates can collect ideas in an online document.','例えば、オンライン文書に考えを集められます。'],['For instance, partners can plan a project after school.','例えば、放課後に共同課題の計画を立てられます。'],['For example, students can review each other’s slides.','例えば、互いのスライドを確認できます。']]),
+body('Body 3',['Finally, technology can make learning materials more accessible.','最後に、技術は教材をより利用しやすくできます。'],[
+['Different formats can meet different learning needs.','異なる形式が異なる学習ニーズに対応できます。'],['Digital materials can offer flexible ways to access information.','デジタル教材は情報への柔軟なアクセス方法を提供できます。'],['Teachers can provide more than one way to review content.','教師は内容を復習する方法を複数提供できます。'],['Accessible materials can reduce some barriers to learning.','利用しやすい教材は学習上の障壁を減らせます。'],['Learners can use formats that suit their circumstances.','学習者は自分の状況に合う形式を利用できます。']],[
+['For example, a teacher can provide captions for a recorded lesson.','例えば、教師は録画授業に字幕を付けられます。'],['For instance, a worksheet can be offered as both text and audio.','例えば、ワークシートを文字と音声で提供できます。'],['For example, students can enlarge digital text.','例えば、生徒はデジタル文字を拡大できます。'],['For instance, a teacher can share a written transcript.','例えば、教師は書き起こしを共有できます。'],['For example, students can download materials before going offline.','例えば、オフラインになる前に教材を保存できます。']]),
+conclusion(['Digital technology can improve learning when it serves clear educational goals.','デジタル技術は明確な教育目標に役立つとき学習を改善できます。'],['Schools should choose tools that support students rather than use technology for its own sake.','学校は技術の使用自体を目的にせず、生徒を支えるツールを選ぶべきです。'])
+]);
+const transport=article('Public transport','公共交通',[
+intro(['Cities should invest in public transport.','都市は公共交通に投資すべきです。'],[
+['What makes a city easy to live in?','住みやすい都市を作るものは何でしょうか。'],['Imagine a city where owning a car is not necessary.','車を持つ必要のない都市を想像してください。'],['Travel affects almost every part of city life.','移動は都市生活のほぼすべてに影響します。'],['A transport network is more than roads and vehicles.','交通網は道路と車両だけではありません。'],['Cities face difficult choices about how people travel.','都市は人々の移動方法について難しい選択に直面しています。']],['Public transport can support the environment, access to services and everyday travel.','公共交通は環境、サービスへのアクセス、日々の移動を支えられます。']),
+body('Body 1',['First, public transport can reduce dependence on cars.','第一に、公共交通は車への依存を減らせます。'],[
+['Reliable services give people another travel option.','信頼できる運行は別の移動手段を提供します。'],['Shared journeys can replace some individual car trips.','共同の移動は一部の個人の車移動に代われます。'],['Convenient routes can encourage people to drive less.','便利な路線は車の利用を減らすよう促せます。'],['Frequent services make leaving a car at home easier.','頻繁な運行は車を家に置いていくことを容易にします。'],['A connected network can offer practical alternatives to driving.','接続された交通網は運転以外の実用的な選択肢を提供できます。']],[
+['For example, commuters can take a bus instead of driving to work.','例えば、通勤者は車の代わりにバスを利用できます。'],['For instance, students can use a train for a regular journey.','例えば、生徒は日々の移動に電車を利用できます。'],['For example, a reliable bus route could replace some short car trips.','例えば、信頼できるバス路線は短い車移動の一部に代われます。'],['For instance, a family can use a tram to visit the city center.','例えば、家族は路面電車で中心街に行けます。'],['For example, frequent buses can make a car-free commute practical.','例えば、頻繁なバス運行で車を使わない通勤が現実的になります。']]),
+body('Body 2',['Second, public transport can improve access to services.','第二に、公共交通はサービスへのアクセスを改善できます。'],[
+['It helps people who do not own a car.','車を持たない人を支えます。'],['It can connect residential areas with important destinations.','住宅地と重要な目的地を結べます。'],['It gives residents more opportunities to travel independently.','住民が自立して移動する機会を増やします。'],['It can make essential facilities easier to reach.','必要不可欠な施設へ行きやすくできます。'],['It can reduce barriers created by distance.','距離による障壁を減らせます。']],[
+['For example, a bus route can connect a neighborhood to a hospital.','例えば、バス路線は住宅地と病院を結べます。'],['For instance, students can reach a library by train.','例えば、生徒は電車で図書館に行けます。'],['For example, a person without a car can travel to a workplace.','例えば、車を持たない人が職場へ行けます。'],['For instance, a local shuttle can serve a residential area.','例えば、地域シャトルが住宅地を運行できます。'],['For example, a bus stop near a school can help students travel.','例えば、学校近くのバス停は生徒の移動を助けます。']]),
+body('Body 3',['Finally, well-planned public transport can make everyday journeys easier.','最後に、よく計画された公共交通は日々の移動を楽にできます。'],[
+['Clear information helps passengers plan their trips.','明確な情報が乗客の移動計画を助けます。'],['Coordinated services can reduce unnecessary waiting.','連携した運行は不要な待ち時間を減らせます。'],['Accessible vehicles can make travel easier for more people.','利用しやすい車両はより多くの人の移動を容易にします。'],['Affordable fares can make regular travel more practical.','手頃な運賃は日常的な移動を現実的にします。'],['A predictable timetable can help people organize their day.','予測しやすい時刻表は一日の計画を助けます。']],[
+['For example, a clear timetable can help passengers choose a departure.','例えば、分かりやすい時刻表は出発便の選択を助けます。'],['For instance, a low-floor bus can make boarding easier.','例えば、低床バスは乗車を容易にできます。'],['For example, a travel pass can simplify regular trips.','例えば、定期券は日常的な移動を簡単にできます。'],['For instance, a coordinated bus and train timetable can support transfers.','例えば、連携したバスと電車の時刻表は乗り換えを助けます。'],['For example, a route map can help a first-time passenger find the way.','例えば、路線図は初めての乗客が道を見つける助けになります。']]),
+conclusion(['Investment in public transport can make cities more accessible and reduce dependence on cars.','公共交通への投資は都市を利用しやすくし、車への依存を減らせます。'],['Cities should design services around the needs of residents.','都市は住民のニーズを中心にサービスを設計すべきです。'])
+]);
+const social=article('Responsible social media use','責任あるSNS利用',[
+intro(['Schools should promote responsible social media use rather than rely solely on restrictions.','学校は制限だけに頼らず、責任あるSNS利用を促すべきです。'],[
+['Can a rule alone teach young people to make responsible decisions online?','規則だけで若者にオンラインで責任ある判断を教えられるでしょうか。'],['Social media offers opportunities as well as challenges.','SNSは機会と課題の両方をもたらします。'],['Digital communication has become part of many young people’s lives.','デジタルコミュニケーションは多くの若者の生活の一部です。'],['Imagine a student confronted with a misleading post.','誤解を招く投稿に直面する生徒を想像してください。'],['Effective digital education requires more than a list of prohibited behaviors.','効果的なデジタル教育には禁止事項の一覧以上のものが必要です。']],['A balanced approach should protect well-being, strengthen critical thinking and encourage responsible choices.','バランスの取れた方法は心身の健康を守り、批判的思考を育み、責任ある選択を促すべきです。']),
+body('Body 1',['To begin with, education can help students manage their online habits.','まず、教育は生徒がオンラインでの習慣を管理する助けになります。'],[
+['Students need to recognize how their own habits affect their well-being.','自分の習慣が心身の健康にどう影響するか認識する必要があります。'],['Self-monitoring can make patterns of excessive use more visible.','自己観察は過度な利用の傾向を見えやすくします。'],['Practical strategies can support healthier boundaries.','実践的な方法は健全な利用の境界を支えます。'],['Guided reflection can help learners identify avoidable distractions.','指導付きの振り返りは避けられる気散じを特定する助けになります。'],['Students benefit from opportunities to plan their own routines.','自分の日課を計画する機会は生徒の役に立ちます。']],[
+['For example, students could compare their study routines with and without notifications.','例えば、通知の有無による学習習慣を比較できます。'],['For instance, a class could design a plan for phone-free study periods.','例えば、携帯電話を使わない学習時間の計画を作れます。'],['For example, learners could keep a private record of their screen habits for a week.','例えば、一週間の画面利用習慣を個人的に記録できます。'],['For instance, students could discuss practical ways to protect their sleep.','例えば、睡眠を守る実践的な方法を話し合えます。'],['For example, a student could set a time limit before beginning homework.','例えば、宿題前に利用時間の上限を設定できます。']]),
+body('Body 2',['Furthermore, digital literacy can strengthen critical thinking.','さらに、デジタルリテラシーは批判的思考を強化できます。'],[
+['Students need to distinguish evidence from unsupported assertions.','根拠と裏付けのない主張を区別する必要があります。'],['Source evaluation helps learners assess the reliability of information.','情報源の評価は情報の信頼性を判断する助けになります。'],['Critical reading can reduce unthinking acceptance of online claims.','批判的読解はネット上の主張を無批判に受け入れることを減らせます。'],['Comparing sources encourages more careful judgments.','情報源の比較はより慎重な判断を促します。'],['Understanding context can help students interpret online messages.','文脈の理解はオンラインのメッセージを解釈する助けになります。']],[
+['For example, a class could compare a viral claim with its original source.','例えば、拡散された主張と元の情報源を比較できます。'],['For instance, students could check the author and date of an online article.','例えば、記事の著者と日付を確認できます。'],['For example, learners could identify the difference between an opinion and supporting evidence.','例えば、意見と裏付ける根拠の違いを特定できます。'],['For instance, students could examine whether a headline accurately reflects an article.','例えば、見出しが記事を正確に反映しているか調べられます。'],['For example, a group could compare two reports on the same issue.','例えば、同じ問題に関する二つの報道を比較できます。']]),
+body('Body 3',['Admittedly, restrictions can play a useful role, but they cannot replace education.','確かに、制限は有用な役割を果たせますが、教育に取って代わることはできません。'],[
+['Young people must eventually make decisions beyond school supervision.','若者はいずれ学校の監督外で判断しなければなりません。'],['Rules alone may not explain the reasoning behind responsible behavior.','規則だけでは責任ある行動の理由を説明できないことがあります。'],['A lasting approach requires skills that transfer to new situations.','持続的な方法には新しい状況に応用できる技能が必要です。'],['Students need practice applying principles to unfamiliar situations.','慣れない状況に原則を適用する練習が必要です。'],['Clear boundaries are more meaningful when learners understand their purpose.','境界線は学習者が目的を理解するとより意味を持ちます。']],[
+['For example, a class could discuss how to respond to an insulting message.','例えば、侮辱的なメッセージへの対応を話し合えます。'],['For instance, learners could practice deciding whether to share a photograph.','例えば、写真を共有するか判断する練習ができます。'],['For example, students could explain why personal information should be protected.','例えば、個人情報を守るべき理由を説明できます。'],['For instance, a group could evaluate different responses to online disagreement.','例えば、ネット上の意見の対立へのさまざまな対応を評価できます。'],['For example, students could develop guidelines for a class discussion forum.','例えば、クラスの討論掲示板の指針を作れます。']]),
+conclusion(['A combination of reasonable boundaries and digital education is more constructive than restrictions alone.','適切な境界とデジタル教育の組み合わせは、制限だけより建設的です。'],['Schools should help students develop judgment that they can apply independently.','学校は生徒が自立して応用できる判断力を育むべきです。'])
+]);
+const shopping=article('Responsible online shopping','責任あるオンラインショッピング',[
+intro(['Financial education should help young people make responsible online shopping decisions rather than rely solely on spending limits.','金融教育は支出制限だけに頼らず、若者が責任あるオンライン購買の判断をできるよう支援すべきです。'],[
+['Can a spending limit alone teach someone to make informed purchases?','支出制限だけで十分な情報に基づく購入を教えられるでしょうか。'],['Online shopping offers convenience as well as risks.','オンラインショッピングは便利さとリスクの両方をもたらします。'],['A purchase can be completed in seconds, but its consequences may last much longer.','購入は数秒で完了しても、その結果は長く続くことがあります。'],['Imagine finding a product advertised as a limited-time offer.','期間限定と宣伝された商品を見つける場面を想像してください。'],['Responsible consumption requires more than knowing how to place an order.','責任ある消費には注文方法を知る以上のことが必要です。']],['A balanced approach should support budgeting, critical evaluation and independent judgment.','バランスの取れた方法は予算管理、批判的評価、自立した判断を支えるべきです。']),
+body('Body 1',['To begin with, education can help young people manage their spending habits.','まず、教育は若者が支出習慣を管理する助けになります。'],[
+['A clear budget can help consumers distinguish needs from wants.','明確な予算は必要なものと欲しいものを区別する助けになります。'],['Tracking purchases can make spending patterns more visible.','購入を記録すると支出傾向が見えやすくなります。'],['Planning ahead can reduce impulsive decisions.','事前の計画は衝動的な判断を減らせます。'],['Reflection can help consumers identify unnecessary spending.','振り返りは不要な支出を特定する助けになります。'],['Setting priorities can support more deliberate purchases.','優先順位を決めることは慎重な購入を支えます。']],[
+['For example, students could make a sample monthly budget.','例えば、月ごとの予算の例を作れます。'],['For instance, a learner could list needs before browsing a shop.','例えば、ショップを見る前に必要なものを一覧にできます。'],['For example, students could compare planned and unplanned purchases in a fictional scenario.','例えば、架空の場面で計画的な購入と予定外の購入を比較できます。'],['For instance, a consumer could wait a day before making a nonessential purchase.','例えば、不要不急の購入をする前に一日待てます。'],['For example, a class could discuss ways to prioritize spending.','例えば、支出の優先順位を決める方法を話し合えます。']]),
+body('Body 2',['Furthermore, consumer education can strengthen critical thinking.','さらに、消費者教育は批判的思考を強化できます。'],[
+['Consumers need to evaluate advertising claims rather than accept them automatically.','広告の主張をそのまま受け入れず評価する必要があります。'],['Comparing information can reveal important differences between products.','情報の比較は商品の重要な違いを明らかにできます。'],['Critical reading can help consumers recognize misleading descriptions.','批判的読解は誤解を招く説明を認識する助けになります。'],['Checking the reliability of reviews can support informed choices.','レビューの信頼性確認は情報に基づく選択を支えます。'],['Understanding total costs can prevent incomplete comparisons.','総費用の理解は不完全な比較を防げます。']],[
+['For example, students could compare the specifications of two fictional products.','例えば、架空の二商品の仕様を比較できます。'],['For instance, learners could identify missing information in a sample advertisement.','例えば、広告例に欠けている情報を特定できます。'],['For example, a class could compare a product price with its shipping costs included.','例えば、送料を含めた商品価格を比較できます。'],['For instance, students could examine whether a review contains specific evidence.','例えば、レビューに具体的な根拠があるか調べられます。'],['For example, learners could distinguish a promotional slogan from a factual description.','例えば、宣伝文句と事実の説明を区別できます。']]),
+body('Body 3',['Admittedly, spending limits can be useful, but they cannot replace independent judgment.','確かに、支出制限は有用ですが、自立した判断に取って代わることはできません。'],[
+['Young consumers will eventually make decisions without direct supervision.','若い消費者はいずれ直接の監督なしに判断します。'],['A rule alone does not explain why a purchase is worthwhile.','規則だけではなぜ購入に価値があるか説明できません。'],['Financial skills must transfer to unfamiliar situations.','金融の技能は慣れない状況にも応用できる必要があります。'],['Consumers need practice weighing competing priorities.','競合する優先事項を比較検討する練習が必要です。'],['Boundaries are more useful when consumers understand their purpose.','境界線は消費者が目的を理解するとより有用です。']],[
+['For example, students could decide whether a fictional purchase fits a budget.','例えば、架空の購入が予算に合うか判断できます。'],['For instance, a class could discuss a choice between saving and buying.','例えば、貯蓄と購入の選択を話し合えます。'],['For example, learners could explain why an attractive discount is not always a reason to buy.','例えば、魅力的な割引が必ずしも購入理由にならないことを説明できます。'],['For instance, students could evaluate different responses to a limited-time offer.','例えば、期間限定商品へのさまざまな対応を評価できます。'],['For example, a group could design a checklist for responsible purchases.','例えば、責任ある購入のチェックリストを作れます。']]),
+conclusion(['Financial education and reasonable limits together can support responsible online shopping.','金融教育と適切な制限の組み合わせは責任あるオンライン購買を支えられます。'],['Schools should help young people develop judgment they can use throughout life.','学校は若者が生涯にわたって使える判断力を育むべきです。'])
+]);
+window.CopeakWritingCycleArticles=[
+mission('essay-a1-01','A1','主張・理由・具体例・まとめ','Opinion → Reason → Example → Conclusion',[lunch,water]),
+mission('essay-a2-01','A2','Hook・理由・具体例・結論','Hook → Thesis → Reason → Example → Conclusion',[uniforms,walking]),
+mission('essay-b1-01','B1','3つの論点を論理的に展開する','Hook → Thesis → First / Second / Finally → Conclusion',[technology,transport]),
+mission('essay-b2-01','B2','譲歩・反論を含む論理展開','Hook → Thesis → Support → Concession / Response → Conclusion',[social,shopping])
 ];
+})();
