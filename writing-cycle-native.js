@@ -17,7 +17,7 @@ const roles={
 };
 
 const PASS=80,key='copeak-writing-cycle-article-completed-v2',skipKey='copeak-writing-cycle-skip-confirm-v1';
-let completed=new Set(),active=null,skipped=0,resultHome=null,skipQuiet=false,animatedIndices=new Set(),showJapanese=true,choices={notice:[],expand:[]},scores=[];
+let completed=new Set(),active=null,skipped=0,resultHome=null,skipQuiet=false,animatedIndices=new Set(),showJapanese=true,choices={notice:[],expand:[]},rewordings={notice:[],expand:[]},scores=[];
 const jpKey='copeak-writing-cycle-japanese-v1';
 try{showJapanese=localStorage.getItem(jpKey)!=='0';}catch(_){}
 try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))completed=new Set(saved);skipQuiet=localStorage.getItem(skipKey)==='1';}catch(_){}
@@ -36,7 +36,39 @@ const roleInfo={
 };
 function slotAt(p,s){return s===1?p.notice:p.expand;}
 function available(p,slot,i,transfer=false){if(slot==='expand'&&p.expandByNotice){const n=transfer?0:(choices.notice[i]??0);return p.expandByNotice[n]||p.expandByNotice[0];}return p[slot].options;}
-function selected(p,slot,i,transfer=false,override=null){const n=override?.slot===slot?override.index:transfer?0:choices[slot][i];const opts=available(p,slot,i,transfer);return opts[Number.isInteger(n)?n:0]||opts[0];}
+const lexicon=window.CopeakWritingLexicon||{entries:[],variants:[]};
+function variantsFor(o){
+ const out=[{...o,variantLabel:'元の表現'}];
+ for(const [pattern,replacement,label,ja] of lexicon.variants){
+  const re=new RegExp(pattern);if(!re.test(o.en))continue;
+  const en=o.en.replace(re,replacement);if(!out.some(v=>v.en===en))out.push({...o,en,ja:ja||o.ja,variantLabel:label});
+ }
+ return out;
+}
+function selected(p,slot,i,transfer=false,override=null){
+ const editing=override?.slot===slot,n=editing?override.index:transfer?0:choices[slot][i],opts=available(p,slot,i,transfer),o=opts[Number.isInteger(n)?n:0]||opts[0];
+ const variant=editing?override.variant:transfer?0:rewordings[slot][i];
+ const options=variantsFor(o);return options[Number.isInteger(variant)?variant:0]||options[0];
+}
+function lexMatches(text){
+ const normalize=s=>' '+s.toLowerCase().replace(/[^a-z0-9']+/g,' ').trim()+' ';
+ const hay=normalize(text);
+ return lexicon.entries.filter(e=>e.forms.some(form=>form.endsWith(',')?new RegExp('\\b'+form.slice(0,-1)+'\\s*,','i').test(text):hay.includes(normalize(form))));
+}
+function vocabContent(holder,text){
+ holder.replaceChildren();
+ const title=node('h3','wc-vocab-title','表現・語彙ノート');holder.append(title,node('p','wc-vocab-note','類義表現は意味・用法の参考です。文脈によりそのまま置換できない場合があります。'));
+ const entries=lexMatches(text);
+ if(!entries.length){holder.append(node('p','wc-vocab-note','この段落には登録済みの語彙ノートがありません。'));return;}
+ entries.forEach(e=>{const card=node('details','wc-vocab-entry'),summary=node('summary');summary.append(node('strong','',e.head),node('span','',e.meaning));card.append(summary,node('p','',e.alternatives),node('p','wc-vocab-note',e.note));holder.append(card);});
+}
+function closeVocab(){const d=$('wcVocabDialog');if(d?.open)d.close();d?.remove();}
+function openVocab(p,s,i,revealed){
+ if(!activeLesson()||busy())return;closeVocab();
+ const d=node('dialog','wc-growth-dialog wc-vocab-dialog');d.id='wcVocabDialog';d.dataset.section=p.section;d.setAttribute('aria-label','表現・語彙ノート');
+ const head=node('header','wc-growth-head');head.append(node('h2','','表現・語彙ノート'),button('wc-native-link','閉じる',closeVocab));
+ const body=node('div','wc-growth-content');vocabContent(body,textAt(p,s,i,revealed));d.append(head,body);d.addEventListener('cancel',e=>{e.preventDefault();closeVocab();});document.body.append(d);d.showModal();
+}
 function segments(p,s,i,revealed,override=null){
  const transfer=s===3, n=s>=2||s===1&&revealed[i], e=transfer||s===2&&revealed[i], seg=[];
  const notice=n?selected(p,'notice',i,transfer,override):null, expand=e?selected(p,'expand',i,transfer,override):null;
@@ -66,7 +98,7 @@ function nativeLesson(m,s,revealed){
 }
 function activeLesson(){return active&&typeof currentCustomLesson!=='undefined'&&currentCustomLesson?.writingCycle===true&&currentCustomLesson.id===active.lessonId;}
 function busy(){return (typeof isMainRecording!=='undefined'&&isMainRecording)||(typeof recognitionFinishing!=='undefined'&&recognitionFinishing);}
-function clearBar(){$('wcNativeBar')?.remove();closeChoice();closeResult();closeSkip();closeFinish();document.body.classList.remove('wc-native-active','wc-await-add');}
+function clearBar(){$('wcNativeBar')?.remove();closeChoice();closeVocab();closeResult();closeSkip();closeFinish();document.body.classList.remove('wc-native-active','wc-await-add');}
 function renderBar(){
  $('wcNativeBar')?.remove();if(!activeLesson())return;
  document.body.classList.add('wc-native-active');
@@ -95,13 +127,13 @@ function renderBar(){
  bar.append(info);
  $('learningTabs')?.after(bar);syncJapanese();
 }
-function revealParagraphs(index,option){
- if(!activeLesson()||busy()||!active.pending)return;
- const indices=active.revealed.map((v,i)=>!v&&(index===undefined||index===i)?i:-1).filter(i=>i>=0);
+function revealParagraphs(index,option,variant=0){
+ if(!activeLesson()||busy()||![1,2].includes(active.stage))return;
+ const indices=active.revealed.map((v,i)=>(index===undefined?!v:index===i)?i:-1).filter(i=>i>=0);
  if(!indices.length)return;
  if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)window.speechSynthesis.cancel();
  const slot=active.stage===1?'notice':'expand';
- indices.forEach(i=>{choices[slot][i]=index===undefined?0:option;active.revealed[i]=true;});
+ indices.forEach(i=>{choices[slot][i]=index===undefined?0:option;rewordings[slot][i]=index===undefined?0:variant;active.revealed[i]=true;});
  active.pending=active.revealed.some(v=>!v);
  currentCustomLesson.eng=nativeLesson(active.m,active.stage,active.revealed).eng;
  if(typeof buildMultilingualTargetTextArray==='function'&&typeof targetTextArray!=='undefined')targetTextArray=buildMultilingualTargetTextArray(currentCustomLesson);
@@ -110,40 +142,49 @@ function revealParagraphs(index,option){
 }
 function closeChoice(){const d=$('wcChoiceDialog');if(d?.open)d.close();d?.remove();}
 function chooseParagraph(i){
- if(!activeLesson()||busy()||!active.pending||active.revealed[i])return;
+ if(!activeLesson()||busy()||![1,2].includes(active.stage))return;
  closeChoice();
  const s=active.stage,p=article(active.m,s).paragraphs[i],key=s===1?'notice':'expand',slot=slotAt(p,s),info=roleInfo[slot.role],opts=available(p,key,i);
- const d=node('dialog','wc-growth-dialog wc-choice-dialog wc-choice-studio');d.id='wcChoiceDialog';d.setAttribute('aria-labelledby','wcChoiceTitle');
+ const d=node('dialog','wc-growth-dialog wc-choice-dialog wc-choice-studio');d.id='wcChoiceDialog';d.dataset.section=p.section;d.setAttribute('aria-labelledby','wcChoiceTitle');
  const head=node('header','wc-growth-head wc-choice-head'),h=node('div','wc-choice-heading');h.append(node('small','',p.section.toUpperCase()+'  /  '+info[1]),node('h2','',info[0]),node('p','',info[2]));h.children[1].id='wcChoiceTitle';head.append(h,node('span','wc-choice-level',active.m.level));
  const body=node('div','wc-growth-content wc-choice-workspace'),left=node('section','wc-choice-options-pane'),right=node('section','wc-choice-preview-pane');
  const title=node('div','wc-choice-pane-title');title.append(node('strong','','Choose your expression'),node('small','',opts.length+' 件の候補'));left.append(title);
  if(slot.role==='example')left.append(node('p','wc-choice-note','選んだ理由に対応する具体例だけを表示しています。事例は学習用の想定例です。'));
  const list=node('div','wc-choice-list'),preview=node('div','wc-choice-live'),state=node('p','wc-choice-status','候補を選ぶと、ここに追加後の段落が表示されます。');
- const cards=[];let picked=-1;
- const foot=node('footer','wc-growth-actions wc-choice-footer'),cancel=button('wc-native-link','キャンセル',closeChoice),apply=button('wc-native-primary','この表現を使う →',()=>{if(picked<0)return;const k=picked;closeChoice();revealParagraphs(i,k);});apply.disabled=true;
+ const cards=[];let picked=active.revealed[i]?(choices[key][i]??0):-1,pickedVariant=active.revealed[i]?(rewordings[key][i]??0):0;
+ const variantsBox=node('div','wc-variant-box'),vocabBox=node('section','wc-vocab-box');
+ const foot=node('footer','wc-growth-actions wc-choice-footer'),cancel=button('wc-native-link','キャンセル',closeChoice),apply=button('wc-native-primary','この表現を使う →',()=>{if(picked<0)return;const k=picked,v=pickedVariant;closeChoice();revealParagraphs(i,k,v);});apply.disabled=true;
  function draw(){
   preview.replaceChildren();
   const flags=active.revealed.slice();if(picked>=0)flags[i]=true;
-  const chunks=segments(p,s,i,flags,picked>=0?{slot:key,index:picked}:null);
+  const chunks=segments(p,s,i,flags,picked>=0?{slot:key,index:picked,variant:pickedVariant}:null);
   const en=node('p','wc-choice-preview-en'),ja=node('p','wc-choice-preview-ja');
   chunks.forEach((chunk,k)=>{if(k)en.append(document.createTextNode(' '));if(picked>=0&&chunk.kind===key)en.append(node('mark','',chunk.en));else en.append(document.createTextNode(chunk.en));});
   ja.textContent=chunks.map(x=>x.ja).join('');preview.append(en,ja);
   state.textContent=picked<0?'候補を選ぶと、ここに追加後の段落が表示されます。':'追加部分を黄色で表示しています。文のつながりを確認しましょう。';
   cards.forEach((b,k)=>{b.setAttribute('aria-pressed',String(k===picked));b.classList.toggle('is-selected',k===picked);});apply.disabled=picked<0;
+  variantsBox.replaceChildren();
+  const variants=picked>=0?variantsFor(opts[picked]):[];
+  variantsBox.hidden=variants.length<=1;
+  if(variants.length>1){
+   variantsBox.append(node('h3','wc-vocab-title','文脈に合う言い換え'));
+   variants.forEach((v,i)=>{const b=button('wc-variant-option'+(i===pickedVariant?' is-selected':''),'',()=>{pickedVariant=i;draw();});b.setAttribute('aria-pressed',String(i===pickedVariant));b.append(node('strong','',v.en),node('small','',v.variantLabel));variantsBox.append(b);});
+  }
+  vocabContent(vocabBox,chunks.map(x=>x.en).join(' '));
  }
- opts.forEach((o,k)=>{const b=button('wc-choice-option','',()=>{picked=k;draw();});b.setAttribute('aria-pressed','false');const copy=node('span','wc-choice-copy');if(o.label)copy.append(node('span','wc-choice-type',o.label));copy.append(node('strong','',o.en),node('small','',o.ja));b.append(node('span','wc-choice-num',String(k+1).padStart(2,'0')),copy,node('span','wc-choice-indicator','✓'));cards.push(b);list.append(b);});
+ opts.forEach((o,k)=>{const b=button('wc-choice-option','',()=>{picked=k;pickedVariant=0;draw();});b.setAttribute('aria-pressed','false');const copy=node('span','wc-choice-copy');if(o.label)copy.append(node('span','wc-choice-type',o.label));copy.append(node('strong','',o.en),node('small','',o.ja));b.append(node('span','wc-choice-num',String(k+1).padStart(2,'0')),copy,node('span','wc-choice-indicator','✓'));cards.push(b);list.append(b);});
  left.append(list);
  const previewTitle=node('div','wc-choice-pane-title');previewTitle.append(node('strong','','Paragraph preview'),node('small','',p.section));
  right.append(previewTitle,preview,state);
- const focus=node('div','wc-choice-focus');focus.append(node('strong','','Writing focus'),node('p','',slot.role==='example'?'具体例は直前の理由を具体化するものです。':info[2]));right.append(focus);
+ const focus=node('div','wc-choice-focus');focus.append(node('strong','','Writing focus'),node('p','',slot.role==='example'?'具体例は直前の理由を具体化するものです。':info[2]));right.append(focus,variantsBox,vocabBox);
  body.append(left,right);foot.append(cancel,apply);
  d.addEventListener('cancel',e=>{e.preventDefault();closeChoice();});d.append(head,body,foot);document.body.append(d);draw();d.showModal();
 }
 function paragraphAction(box,p,s,i,revealed){
- if(s!==1&&s!==2)return;
  const controls=node('div','wc-paragraph-actions');
- if(revealed[i])controls.append(node('span','wc-paragraph-done','✓ 選択済み'));
- else{const add=button('wc-native-primary wc-paragraph-add','＋ '+invitation(p,s),()=>chooseParagraph(i));controls.append(add);}
+ if(s===1||s===2){if(revealed[i])controls.append(button('wc-native-link wc-paragraph-reselect','✓ 選択済み · 変更する',()=>chooseParagraph(i)));
+ else controls.append(button('wc-native-primary wc-paragraph-add','＋ '+invitation(p,s),()=>chooseParagraph(i)));}
+ controls.append(button('wc-native-link wc-paragraph-vocab','表現・語彙',()=>openVocab(p,s,i,revealed)));
  box.append(controls);
 }
 function paragraphBox(p,i){const box=node('section','wc-native-paragraph');box.dataset.paragraph=String(i+1);box.dataset.section=p.section;return box;}
@@ -236,15 +277,15 @@ function result(){
  d.addEventListener('cancel',e=>{e.preventDefault();retry.click();});d.append(head,content,foot);$('learningScreen').append(d);d.showModal();
 }
 function openStage(m,s){
- closeChoice();closeResult();closeSkip();closeFinish();
- if(s===0){choices={notice:[],expand:[]};scores=[];}
+ closeChoice();closeVocab();closeResult();closeSkip();closeFinish();
+ if(s===0){choices={notice:[],expand:[]};rewordings={notice:[],expand:[]};scores=[];}
  const revealed=article(m,s).paragraphs.map(()=>s===3),pending=s===1||s===2;
  const lesson=nativeLesson(m,s,revealed);active={m,stage:s,revealed,pending,lessonId:lesson.id};animatedIndices.clear();
  if(typeof startCustomLesson!=='function'){active=null;return;}
  try{startCustomLesson(lesson);renderBar();decorate($('engContainer'));}catch(e){console.error('[Copeak Writing Cycle] Could not open lesson',e);active=null;clearBar();if(typeof showMsg==='function')showMsg('教材を開始できません。通常タブで開くか、ページを再読み込みしてください。');}
 }
 const markers=[
- ['This is because','理由を説明する'],['For example,','具体例を示す'],['For instance,','具体例を示す'],['First,','第一の論点'],['Second,','第二の論点'],['Finally,','最後の論点'],['To begin with,','最初の論点'],['Furthermore,','論点を追加する'],['Admittedly,','譲歩を示す'],['but','対照・反論'],['rather than','対比・選択'],['In conclusion,','結論を示す'],['To sum up,','要点をまとめる'],['So,','結論・結果'],['In short,','要点をまとめる']
+ ['This is because','理由を説明する'],['For example,','具体例を示す'],['For instance,','具体例を示す'],['First,','第一の論点'],['Second,','第二の論点'],['Finally,','最後の論点'],['To begin with,','最初の論点'],['Furthermore,','論点を追加する'],['Admittedly,','譲歩を示す'],['but','対照・反論'],['rather than','対比・選択'],['In conclusion,','結論を示す'],['To sum up,','要点をまとめる'],['So,','結論・結果'],['Therefore,','論理的な帰結'],['Thus,','論理的な帰結'],['In summary,','要点をまとめる'],['To conclude,','結論を示す'],['In short,','要点をまとめる']
 ];
 const phrases=[
  ['at their own pace','自分のペースで'],['in advance','前もって'],['take both health and safety into account','健康と安全の両方を考慮する'],['take into account','考慮する'],['on the way','途中で'],['rather than','～ではなく'],['at home','自宅で'],['make a difference','違いを生む'],['for its own sake','それ自体を目的として'],['dependence on cars','車への依存'],['informed choices','情報に基づく選択'],['critical thinking','批判的思考'],['as well as','～に加えて'],['instead of','～の代わりに'],['rely solely on','～だけに頼る'],['play a useful role','有用な役割を果たす'],['in the same way','同じ方法で'],['throughout life','生涯にわたって'],['in a hurry','急いで'],['get ready','準備する'],['stay active','元気に活動する'],['stay hydrated','水分を保つ'],['feel ready for','～の準備ができていると感じる'],['every day','毎日'],['during the day','日中'],['daily routine','日課'],['for the week','一週間分'],['work together','協力する'],['make sure','確実にする'],['have a chance to','～する機会がある'],['when needed','必要なとき'],['after class','授業後'],['in seconds','数秒で'],['take notes','メモを取る'],['make it easier to','～しやすくする'],['distinguish needs from wants','必要なものと欲しいものを区別する'],['plan ahead','事前に計画する']
@@ -273,7 +314,7 @@ function reviewPage(m,body,page){
   const vocab=node('section','wc-review-panel');vocab.append(node('h4','','Useful Expressions'));
   const used=phrases.filter(([t])=>matches(combined,t));used.forEach(([t,j])=>{const line=node('div','wc-review-expression');line.append(node('strong','',t),node('span','',j));vocab.append(line);});
   if(!used.length)vocab.append(node('p','','次の欄で選んだ表現を振り返りましょう。'));
-  grid.append(dm,vocab);body.append(grid);
+  grid.append(dm,vocab);body.append(grid);const notes=node('section','wc-review-panel wc-vocab-box');vocabContent(notes,combined);body.append(notes);
   const selections=node('section','wc-review-panel');selections.append(node('h4','','Your Choices · 選んだ表現'));
   a.paragraphs.forEach((p,i)=>{['notice','expand'].forEach(k=>{const o=selected(p,k,i);const row=node('div','wc-review-expression');row.append(node('strong','',p.section+' · '+roleInfo[p[k].role][1]),node('span','',o.en+' — '+o.ja));selections.append(row);});});body.append(selections);
  }
