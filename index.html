@@ -6,6 +6,48 @@
     <meta name="google-adsense-account" content="ca-pub-2212278850521165">
     <title data-i18n="head_title">Copeak - 英語音読・シャドーイング練習ツール</title>
     <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preload" as="image" href="/logo.png" fetchpriority="high">
+    <script>
+      document.documentElement.classList.add('cp-home-booting');
+      try { if (localStorage.getItem('copeak_opening_seen_v1') === '1') document.documentElement.classList.add('cp-opening-seen'); } catch (_) {}
+      window.addEventListener('DOMContentLoaded', function () {
+        // A direct lesson/assignment route can intentionally bypass the dashboard.
+        var home = document.getElementById('homeScreen');
+        if (home && (!home.classList.contains('active') || home.style.display === 'none')) {
+          document.documentElement.classList.remove('cp-home-booting');
+        }
+      });
+      window.setTimeout(function () {
+        // Never expose the unfinished legacy home on a slow or failed startup.
+        if (!document.documentElement.classList.contains('cp-home-booting')) return;
+        var recovery = document.getElementById('cpStartupRecovery');
+        if (recovery) recovery.hidden = false;
+      }, 15000);
+    </script>
+    <style id="cp-startup-critical">
+      html.cp-home-booting { background: #f3f8ff; }
+      html.cp-home-booting #homeScreen { visibility: hidden !important; pointer-events: none !important; }
+      #cpStartupLoader { display: none; }
+      html.cp-home-booting #cpStartupLoader {
+        display: grid !important; position: fixed; inset: 0; z-index: 2147483647;
+        place-items: center; background: #f3f8ff; isolation: isolate;
+      }
+      #cpStartupLoader img { display: block; width: clamp(112px, 18vw, 208px); max-height: 32vh; height: auto; object-fit: contain; }
+      #cpStartupRecovery { position: absolute; top: calc(50% + 120px); left: 50%; transform: translateX(-50%); width: min(90%, 320px); text-align: center; color: #244e76; font: 14px/1.5 system-ui, sans-serif; }
+      #cpStartupRecovery[hidden] { display: none !important; }
+      #cpStartupRecovery button { margin-top: 8px; padding: 8px 18px; border: 1px solid #244e76; border-radius: 8px; background: white; cursor: pointer; }
+      .cp-opening-seen #dynamicSplashScreen { display: none !important; }
+      #dynamicSplashScreen { background: radial-gradient(circle at center, #0f172a 0%, #020617 100%) !important; }
+      #dynamicSplashScreen:not(.copeak-final-visible):not(.cp-opening-fallback)::before {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: url('/logo.png') center / clamp(112px, 18vw, 208px) auto no-repeat;
+      }
+      #dynamicSplashScreen:not(.cp-opening-fallback) > :not(#copeakOpeningFinal) { visibility: hidden !important; pointer-events: none !important; }
+      #dynamicSplashScreen.cp-opening-fallback #splashContent { opacity: 1 !important; visibility: visible !important; animation: none !important; transform: none !important; filter: none !important; }
+      #dynamicSplashScreen.cp-opening-fallback #splashContent .mach-anim-text,
+      #dynamicSplashScreen.cp-opening-fallback #splashContent p { display: none !important; }
+      #dynamicSplashScreen.cp-opening-fallback #splashContent #enterCopeakBtn { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+    </style>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-86CYZ2RWGX"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -7479,35 +7521,13 @@ body.result-layout-active
     <link rel="stylesheet" href="copeak-warp.css?v=20261120-warp1">
 <link rel="stylesheet" href="copeak-home-record.css?v=20261103">
     <link rel="stylesheet" href="copeak-info-menu.css">
-    <script>
-      try { if(localStorage.getItem('copeak_opening_seen_v1')==='1') document.documentElement.classList.add('cp-opening-seen'); }catch(_){}
-    </script>
-    <style>.cp-opening-seen #dynamicSplashScreen{display:none!important}</style>
-    <!-- Copeak dashboard: hide the legacy HTML on first paint until the modern home is ready. -->
-    <script>
-      (function () {
-        if (!document.documentElement.classList.contains('cp-opening-seen')) return;
-        document.documentElement.classList.add('cp-home-booting');
-        window.setTimeout(function () {
-          if (document.documentElement.classList.contains('cp-home-booting')) {
-            console.warn('[Copeak] Dashboard not ready; releasing startup guard for recovery.');
-            document.documentElement.classList.remove('cp-home-booting');
-          }
-        }, 8000);
-      })();
-    </script>
-    <style>
-      html.cp-home-booting #homeScreen { visibility: hidden !important; pointer-events: none !important; }
-      html.cp-home-booting body::after {
-        content: 'Copeak'; position: fixed; inset: 0; z-index: 99999;
-        display: grid; place-items: center; background: #f3f8ff;
-        color: #244e76; font: 700 31px/1.3 Georgia, serif;
-        letter-spacing: 0.01em;
-      }
-    </style>
 
 </head>
 <body class="text-stone-800 pb-10 relative transition-colors duration-500">
+    <div id="cpStartupLoader" role="status" aria-label="Copeak loading">
+        <img src="/logo.png" alt="Copeak" fetchpriority="high">
+        <div id="cpStartupRecovery" hidden>読み込みに時間がかかっています。<br><button type="button" onclick="location.reload()">再読み込み</button></div>
+    </div>
     <div id="toast">メッセージ</div>
 
     <div id="homeScreen" class="screen active max-w-[1400px] w-[95%] mx-auto mt-6 md:mt-10 p-6 md:p-12 bg-[#faf8f5] rounded-sm iron-border min-h-[80vh] flex flex-col">
@@ -8955,7 +8975,7 @@ function loadDeferredImage(container) {
 <script src="score-gauges.js?v=20261122-koaccuracy1" defer></script>
 <script src="review-comparison.js?v=20261103" defer></script>
 <script src="speech-debug.js"></script>
-<script src="opening-final.js"></script>
+<script src="opening-final.js?v=20261203-startup-logo"></script>
 <script src="profile-lock.js"></script>
 <script src="classroom-bridge.js?v=20261122-koaccuracy1"></script>
 <script src="classroom-sync.js?v=20261122-koaccuracy1"></script>
