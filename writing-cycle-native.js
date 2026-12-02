@@ -297,7 +297,8 @@ function closeResult(){
  d?.remove();
 }
 function closeSkip(){const d=$('wcSkipDialog');if(d?.open)d.close();d?.remove();}
-function closeFinish(){const d=$('wcFinishDialog');if(d?.open)d.close();d?.remove();}
+function closeEssaySave(){const d=$('wcEssaySaveDialog');if(d?.open)d.close();d?.remove();}
+function closeFinish(){closeEssaySave();const d=$('wcFinishDialog');if(d?.open)d.close();d?.remove();}
 function requestSkip(){
  if(!activeLesson()||busy()||active.pending)return;
  if(skipQuiet){advance(true);return;}
@@ -372,17 +373,128 @@ function reviewPage(m,body,page){
   a.paragraphs.forEach((p,i)=>{['notice','expand'].forEach(k=>{const o=selected(p,k,i);const row=node('div','wc-review-expression');row.append(node('strong','',p.section+' · '+roleInfo[p[k].role][1]),node('span','',o.en+' — '+o.ja));selections.append(row);});});body.append(selections);
  }
 }
+
+/* Store the chosen, fully expanded text as a normal personal-library lesson.
+   Offsets match the exact UTF-16 text used by native Focus Mode. */
+function essaySnapshot(m,transfer){
+ const s=transfer?3:2,a=article(m,s),flags=a.paragraphs.map(()=>true),paragraphs=[],focusRanges=[];
+ let eng='';
+ a.paragraphs.forEach((p,i)=>{
+  if(i)eng+='\n\n';
+  const start=eng.length;
+  segments(p,s,i,flags).forEach((chunk,k)=>{
+   if(k)eng+=' ';
+   const from=eng.length;eng+=chunk.en;
+   if(chunk.kind!=='base'&&eng.length>from)focusRanges.push([from,eng.length,-1,0,0]);
+  });
+  paragraphs.push({section:p.section,start,end:eng.length,ja:translationAt(p,s,i,flags)});
+ });
+ return {title:a.title,eng,jpn:paragraphs.map(p=>p.ja).join('\n\n'),focusRanges,writingEssay:{version:1,sourceId:m.id,article:transfer?'transfer':'completed',paragraphs},cefr:m.level};
+}
+function personalFolders(){
+ return (typeof getLibraryFolders==='function'?getLibraryFolders():[]).filter(f=>f&&f.id!=null&&!f.system&&!String(f.id).startsWith('__'));
+}
+function saveEssayLesson(snapshot,title,folderId){
+ return new Promise((resolve,reject)=>{
+  try{
+   if(typeof db==='undefined'||!db)throw Error('教材の保存領域が利用できません。');
+   const tx=db.transaction(['CustomLessons'],'readwrite'),store=tx.objectStore('CustomLessons');
+   const lesson={...snapshot,title,folderId:folderId||null,type:'standard',lang:'en-US',langName:'English',history:[],createdAt:Date.now(),dialogue:[],audioBlob:null,thumbnail:null,memoImage:null,formUrl:null,scoreExclusions:[]};
+   const request=store.add(lesson);
+   tx.oncomplete=()=>resolve({...lesson,id:request.result});
+   tx.onerror=tx.onabort=()=>reject(tx.error||request.error||Error('教材を保存できませんでした。'));
+  }catch(e){reject(e);}
+ });
+}
+function openEssaySave(m,transfer){
+ closeEssaySave();const snapshot=essaySnapshot(m,transfer),d=node('dialog','wc-growth-dialog wc-essay-save-dialog');d.id='wcEssaySaveDialog';d.setAttribute('aria-labelledby','wcEssaySaveTitle');
+ const head=node('header','wc-growth-head'),h=node('h2','','音読教材として登録');h.id='wcEssaySaveTitle';head.append(h);
+ const form=node('form','wc-essay-save-form'),body=node('div','wc-growth-content');
+ const nameLabel=node('label','wc-save-label','教材名'),title=node('input');title.type='text';title.required=true;title.maxLength=120;title.value=snapshot.title;nameLabel.append(title);
+ const folderLabel=node('label','wc-save-label','保存先フォルダ'),folder=node('select');const add=(value,label)=>{const o=node('option','',label);o.value=value;folder.append(o);};
+ add('','フォルダ未設定（自分の教材）');personalFolders().forEach(f=>add(String(f.id),f.name));folderLabel.append(folder);
+ const warning=node('p','wc-save-warning','保存先はこのブラウザの教材ライブラリです。Safariのプライベートブラウズなどでは保存が一時的になり、閉じると教材が消える場合があります。通常のブラウザタブで登録してください。');
+ const status=node('p','wc-save-status','');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ body.append(node('p','wc-native-caption',(transfer?'応用エッセイ':'完成エッセイ')+' · '+snapshot.writingEssay.paragraphs.length+'段落 · 黄色の追加表現も保存'),nameLabel,folderLabel,warning,status);
+ const foot=node('footer','wc-growth-actions wc-save-actions'),cancel=button('wc-native-link','キャンセル',closeEssaySave),save=node('button','wc-native-primary','教材を登録する');save.type='submit';foot.append(cancel,save);form.append(body,foot);d.append(head,form);
+ let saving=false;
+ d.addEventListener('cancel',e=>{e.preventDefault();if(!saving)closeEssaySave();});
+ form.onsubmit=async e=>{
+  e.preventDefault();if(saving)return;
+  const name=title.value.trim(),dest=folder.value;if(!name){status.textContent='教材名を入力してください。';title.focus();return;}
+  if(dest&&!personalFolders().some(f=>String(f.id)===dest)){status.textContent='保存先のフォルダが見つかりません。開き直して選択してください。';return;}
+  saving=true;save.disabled=cancel.disabled=title.disabled=folder.disabled=true;status.textContent='教材を保存中…';
+  try{
+   const lesson=await saveEssayLesson(snapshot,name,dest);
+   status.textContent='登録しました。教材フォルダからいつでも音読できます（通常タブでの保存を推奨）。';
+   save.remove();cancel.textContent='レビューに戻る';cancel.disabled=false;
+   foot.append(button('wc-native-primary','登録した教材を音読する →',()=>{closeEssaySave();closeFinish();startCustomLesson(lesson);}));
+   try{if(typeof loadSavedLessons==='function')loadSavedLessons();window.CopeakReaderV2?.refresh();}catch(err){console.warn('[Writing Cycle] library refresh',err);}
+  }catch(err){status.textContent='登録できませんでした。通常のブラウザタブ・空き容量を確認して、もう一度お試しください。';console.warn('[Writing Cycle] essay save',err);save.disabled=cancel.disabled=title.disabled=folder.disabled=false;}
+  finally{saving=false;}
+ };
+ document.body.append(d);d.showModal();
+}
+/* Only decorate saved essays whose original text still matches the stored structure.
+   Preserve native word nodes and scoring; edited text falls back to the normal reader. */
+function savedParagraphs(lesson){
+ const ps=lesson?.writingEssay?.version===1&&lesson.writingEssay.paragraphs,eng=lesson?.eng;
+ if(!Array.isArray(ps)||!ps.length||typeof eng!=='string')return null;
+ let cursor=0;
+ for(const [i,p] of ps.entries()){
+  if(!p||!['Introduction','Body','Body 1','Body 2','Body 3','Conclusion'].includes(p.section)||!Number.isInteger(p.start)||!Number.isInteger(p.end)||p.start!==cursor||p.end<=p.start||p.end>eng.length)return null;
+  cursor=p.end;if(i<ps.length-1){if(eng.slice(cursor,cursor+2)!=='\n\n')return null;cursor+=2;}
+ }
+ if(cursor!==eng.length||eng.split('\n\n').length!==ps.length)return null;
+ return ps;
+}
+function decorateSaved(container,lesson){
+ if(!container)return;
+ container.classList.remove('wc-saved-essay-text');
+ const ps=savedParagraphs(lesson);if(!ps)return;
+ const targets=ps.map(p=>lesson.eng.slice(p.start,p.end).replace(/\s/g,'')),groups=ps.map(()=>[]);let idx=0,pos=0;
+ // Native memo mode has punctuation outside word spans; retain those text nodes too.
+ for(const child of [...container.childNodes]){
+  if(child.nodeName==='BR'||!(child.textContent||'').trim()){if(pos>0&&idx<groups.length)groups[idx].push(child);continue;}
+  const token=child.textContent.replace(/\s/g,'');
+  if(pos===targets[idx]?.length){idx++;pos=0;}
+  if(!targets[idx]||targets[idx].slice(pos,pos+token.length)!==token)return;
+  groups[idx].push(child);pos+=token.length;
+ }
+ if(idx!==ps.length-1||pos!==targets[idx].length)return;
+ const frag=document.createDocumentFragment();
+ ps.forEach((p,i)=>{
+  const box=paragraphBox(p,i),english=node('div','wc-saved-english');english.lang='en';
+  groups[i].forEach(child=>{if(child.nodeName==='BR')english.append(document.createTextNode(' '));else english.append(child);});
+  box.append(english);frag.append(box);
+ });
+ container.replaceChildren(frag);container.classList.add('wc-saved-essay-text');
+}
+function decorateSavedFullscreen(lesson){
+ const ps=savedParagraphs(lesson),container=$('fsEngContainer');if(!ps||!container)return;
+ const focus=window.CopeakFocus?.clean(lesson.focusRanges,lesson.eng)||[],frag=document.createDocumentFragment();
+ ps.forEach((p,i)=>{
+  const box=paragraphBox(p,i),english=node('div','wc-saved-english');english.lang='en';let at=p.start;
+  focus.filter(r=>r[3]===0&&r[0]<p.end&&r[1]>p.start).forEach(r=>{const a=Math.max(at,r[0]),b=Math.min(p.end,r[1]);if(a>at)english.append(document.createTextNode(lesson.eng.slice(at,a)));if(b>a){english.append(node('mark','wc-essay-added',lesson.eng.slice(a,b)));at=b;}});
+  if(at<p.end)english.append(document.createTextNode(lesson.eng.slice(at,p.end)));
+  if(typeof enableFullscreenTapPronunciation==='function')enableFullscreenTapPronunciation(english);
+  box.append(english);frag.append(box);
+ });
+ container.replaceChildren(frag);container.classList.add('wc-saved-essay-text');
+}
+
 function finish(m){
  closeFinish();const d=node('dialog','wc-growth-dialog wc-review-dialog');d.id='wcFinishDialog';d.setAttribute('aria-labelledby','wcFinishTitle');
- const head=node('header','wc-growth-head wc-review-head'),h=node('div');h.append(node('small','','WRITING CYCLE · REVIEW'),node('h2','',skipped?'Cycle Finished!':'Cycle Clear!'),node('p','wc-native-caption',m.articles[0].title+' → '+m.articles[1].title+' · '+(skipped?'スキップ '+skipped+' 回':'全文音読80%以上を達成')));h.children[1].id='wcFinishTitle';head.append(h,node('span','wc-review-level',m.level));
- const nav=node('nav','wc-review-tabs'),body=node('div','wc-growth-content wc-review-body');let page=0;
+ const head=node('header','wc-growth-head wc-review-head'),h=node('div','wc-review-headline');h.append(node('h2','','Writing Cycle Review'),node('span','wc-review-status',skipped?'Cycle Finished! · Skip '+skipped:'Cycle Clear! · 80%+'));h.children[0].id='wcFinishTitle';head.append(h,node('span','wc-review-level',m.level));
+ const nav=node('nav','wc-review-tabs'),body=node('div','wc-growth-content wc-review-body');let page=1;
+ const save=button('wc-native-primary wc-review-save','＋ 音読教材として登録',()=>openEssaySave(m,page===2));
  const labels=['構成・ポイント','完成エッセイ','応用エッセイ','表現集'];
- function show(i){page=i;nav.replaceChildren(...labels.map((t,k)=>{const b=button('wc-native-link'+(i===k?' selected':''),t,()=>show(k));b.setAttribute('aria-pressed',String(i===k));return b;}));reviewPage(m,body,i);body.scrollTop=0;}
- const foot=node('footer','wc-growth-actions wc-review-footer');foot.append(button('wc-native-link','教材フォルダへ戻る',()=>{closeFinish();backToHome();}),button('wc-native-primary','次の教材へ →',()=>{skipped=0;openStage(data[(data.indexOf(m)+1)%data.length],0);}));
- d.addEventListener('cancel',e=>{e.preventDefault();closeFinish();backToHome();});d.append(head,nav,body,foot);document.body.append(d);show(0);d.showModal();
+ function show(i){page=i;nav.replaceChildren(...labels.map((t,k)=>{const b=button('wc-native-link'+(i===k?' selected':''),t,()=>show(k));b.setAttribute('aria-pressed',String(i===k));return b;}));reviewPage(m,body,i);save.hidden=i!==1&&i!==2;body.scrollTop=0;}
+ const foot=node('footer','wc-growth-actions wc-review-footer');foot.append(save,button('wc-native-link','教材フォルダへ戻る',()=>{closeFinish();backToHome();}),button('wc-native-primary','次の教材へ →',()=>{skipped=0;openStage(data[(data.indexOf(m)+1)%data.length],0);}));
+ d.addEventListener('cancel',e=>{e.preventDefault();closeFinish();backToHome();});d.append(head,nav,body,foot);document.body.append(d);show(1);d.showModal();
 }
-if(typeof renderTargetText==='function'){const original=renderTargetText;renderTargetText=function(){const r=original.apply(this,arguments);const el=$('engContainer');if(activeLesson())decorate(el);else el?.classList.remove('wc-native-text');return r;};}
-if(typeof openFullscreenPreview==='function'){const original=openFullscreenPreview;openFullscreenPreview=function(){const r=original.apply(this,arguments);if(activeLesson())decorateFullscreen();return r;};}
+if(typeof renderTargetText==='function'){const original=renderTargetText;renderTargetText=function(){const r=original.apply(this,arguments);const el=$('engContainer');if(activeLesson()){el?.classList.remove('wc-saved-essay-text');decorate(el);}else{el?.classList.remove('wc-native-text');decorateSaved(el,typeof currentCustomLesson==='undefined'?null:currentCustomLesson);}return r;};}
+if(typeof openFullscreenPreview==='function'){const original=openFullscreenPreview;openFullscreenPreview=function(){const r=original.apply(this,arguments);if(activeLesson())decorateFullscreen();else if(typeof currentCustomLesson!=='undefined')decorateSavedFullscreen(currentCustomLesson);return r;};}
 if(typeof toggleRecording==='function'){const original=toggleRecording;toggleRecording=function(){if(activeLesson()&&active.pending)return;return original.apply(this,arguments);};}
 if(typeof showResultState==='function'){const original=showResultState;showResultState=function(){const canceled=window.isCopeakCanceling===true;const r=original.apply(this,arguments);if(!canceled)result();return r;};}
 if(typeof showPreReadingState==='function'){const original=showPreReadingState;showPreReadingState=function(){closeResult();return original.apply(this,arguments);};}
