@@ -2358,14 +2358,13 @@
       "original": true,
       "sourceNote": "Original educational biography, not a quotation or endorsement. References: Masao Kunihiro, 英語の話しかた (1970), https://ndlsearch.ndl.go.jp/books/R100000002-I000001272623 ; 國弘流英語の話しかた (1999), https://www.hanmoto.com/bd/isbn/9784813311843 ; 國弘正雄の英語の学びかた (2006), https://books.rakuten.co.jp/rb/3734355/ .",
       "audioPath": "./audio/library/bio-033.mp3",
-      "audioReady": false,
+      "audioReady": true,
       "scoreExclusions": [
         "Masao Kunihiro",
         "shikan rodoku",
         "Japan"
       ],
-      "thumbnail": "./assets/famous-people/masao-kunihiro.webp",
-      "mediaPending": true
+      "thumbnail": "./assets/famous-people/masao-kunihiro.webp"
     },
     {
       "sourceId": "writing-ai-school",
