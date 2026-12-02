@@ -55,20 +55,60 @@ function lexMatches(text){
  const hay=normalize(text);
  return lexicon.entries.filter(e=>e.forms.some(form=>form.endsWith(',')?new RegExp('\\b'+form.slice(0,-1)+'\\s*,','i').test(text):hay.includes(normalize(form))));
 }
-function vocabContent(holder,text){
+const vocaOrigin='https://vocadash.pic-speak-story.com';
+function bookUrl(query){const url=new URL('/',vocaOrigin);url.searchParams.set('vocasheet','1');if(query)url.searchParams.set('q',query);return url.href;}
+function vocabularyTerms(text){
+ const priority=lexMatches(text).map(e=>e.head);
+ const tokens=String(text).match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)||[];
+ const normalized=tokens.map(t=>t.toLowerCase().replace(/’/g,"'")).map(t=>lexicon.entries.find(e=>e.forms.includes(t))?.head||t);
+ return [...new Set([...priority,...normalized])];
+}
+function vocabContent(holder,text,section='',embedded=false){
  holder.replaceChildren();
- const title=node('h3','wc-vocab-title','表現・語彙ノート');holder.append(title,node('p','wc-vocab-note','類義表現は意味・用法の参考です。文脈によりそのまま置換できない場合があります。'));
+ if(!embedded){holder.append(node('h3','wc-vocab-title','表現・語彙ノート'),button('wc-native-link wc-voca-launch','▤ VocaDash 見開き単語帳',()=>openVocabText(text,section)));}
  const entries=lexMatches(text);
- if(!entries.length){holder.append(node('p','wc-vocab-note','この段落には登録済みの語彙ノートがありません。'));return;}
- entries.forEach(e=>{const card=node('details','wc-vocab-entry'),summary=node('summary');summary.append(node('strong','',e.head),node('span','',e.meaning));card.append(summary,node('p','',e.alternatives),node('p','wc-vocab-note',e.note));holder.append(card);});
+ if(!entries.length){holder.append(node('p','wc-vocab-note','登録済みのWriting Noteはありません。VocaDashで単語を検索できます。'));return;}
+ entries.forEach(e=>{
+  const card=node('article','wc-vocab-entry'),heading=node('div','wc-vocab-entry-head');
+  heading.append(node('strong','',e.head),node('span','',e.meaning));
+  card.append(heading,node('small','wc-vocab-kicker','RELATED EXPRESSIONS'),node('p','wc-vocab-relations',e.alternatives),node('p','wc-vocab-note',e.note));
+  holder.append(card);
+ });
 }
-function closeVocab(){const d=$('wcVocabDialog');if(d?.open)d.close();d?.remove();}
-function openVocab(p,s,i,revealed){
+let vocaListener=null;
+function closeVocab(){if(vocaListener){window.removeEventListener('message',vocaListener);vocaListener=null;}const d=$('wcVocabDialog');if(d?.open)d.close();d?.remove();}
+function openVocabText(text,section=''){
  if(!activeLesson()||busy())return;closeVocab();
- const d=node('dialog','wc-growth-dialog wc-vocab-dialog');d.id='wcVocabDialog';d.dataset.section=p.section;d.setAttribute('aria-label','表現・語彙ノート');
- const head=node('header','wc-growth-head');head.append(node('h2','','表現・語彙ノート'),button('wc-native-link','閉じる',closeVocab));
- const body=node('div','wc-growth-content');vocabContent(body,textAt(p,s,i,revealed));d.append(head,body);d.addEventListener('cancel',e=>{e.preventDefault();closeVocab();});document.body.append(d);d.showModal();
+ const terms=vocabularyTerms(text),entries=lexMatches(text);
+ const ignore=new Set(['a','an','the','i','it','is','are','was','were','to','of','in','on','at','and','or','for','that','this','they','we','you','he','she','can','could','should','would','will','may','with','as','be','by']);
+ let query=entries[0]?.head||terms.find(t=>!ignore.has(t))||terms[0]||'',ready=false;
+ const d=node('dialog','wc-growth-dialog wc-vocab-dialog wc-voca-studio');d.id='wcVocabDialog';d.dataset.section=section;d.setAttribute('aria-labelledby','wcVocaTitle');
+ const head=node('header','wc-growth-head wc-voca-head'),heading=node('div','wc-voca-heading');
+ heading.append(node('small','wc-vocab-kicker','COPEAK × VOCADASH'),node('h2','','表現・語彙ライブラリ'),node('p','','文章の中の表現から、見開き単語帳へ。'));heading.children[1].id='wcVocaTitle';
+ const tools=node('div','wc-voca-tools'),external=node('a','wc-native-primary','VocaDashを開く ↗');external.href=vocaOrigin+'/';external.target='_blank';external.rel='noopener noreferrer';
+ const externalBook=node('a','wc-native-link','単語帳を別タブで開く ↗');externalBook.target='_blank';externalBook.rel='noopener noreferrer';
+ tools.append(externalBook,external,button('wc-native-link','閉じる ×',closeVocab));head.append(heading,tools);
+ const body=node('div','wc-voca-body'),side=node('aside','wc-voca-side'),main=node('section','wc-voca-main');
+ const form=node('form','wc-voca-search'),input=node('input');input.type='search';input.maxLength=100;input.placeholder='英単語・日本語を検索';input.value=query;input.setAttribute('aria-label','VocaDashの単語を検索');
+ const search=node('button','wc-native-primary','検索');search.type='submit';form.append(input,search);
+ const list=node('div','wc-voca-terms'),chips=[];
+ const note=node('div','wc-voca-notes');vocabContent(note,text,section,true);
+ const status=node('p','wc-voca-status','VocaSheetを読み込んでいます…');
+ const frame=node('iframe','wc-voca-frame');frame.title='VocaDash 見開き単語帳';frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=bookUrl(query);
+ function select(value){query=String(value||'').trim().slice(0,100);input.value=query;externalBook.href=bookUrl(query);chips.forEach(([t,b])=>{b.setAttribute('aria-pressed',String(t===query));});
+  if(ready){frame.contentWindow?.postMessage({type:'copeak:vocasheet:search',query},vocaOrigin);status.textContent=query?'検索：'+query:'すべての語彙';}
+  else{frame.src=bookUrl(query);status.textContent='VocaSheetを読み込んでいます…';}
+ }
+ form.onsubmit=e=>{e.preventDefault();select(input.value);};
+ terms.forEach(t=>{const b=button('wc-voca-chip',t,()=>select(t));b.setAttribute('aria-pressed',String(t===query));chips.push([t,b]);list.append(b);});
+ vocaListener=e=>{if(e.origin!==vocaOrigin||e.source!==frame.contentWindow||e.data?.type!=='vocadash:vocasheet:ready')return;ready=true;status.textContent=query?'検索：'+query:'すべての語彙';};window.addEventListener('message',vocaListener);
+ frame.addEventListener('load',()=>{if(!ready)status.textContent='単語帳が表示されない場合は、別タブで開いてください。';});
+ externalBook.href=bookUrl(query);
+ side.append(node('h3','wc-voca-section-title','この文章の単語・表現'),form,list,node('h3','wc-voca-section-title','Writing Notes'),note);
+ main.append(status,frame);body.append(side,main);d.append(head,body);d.addEventListener('cancel',e=>{e.preventDefault();closeVocab();});document.body.append(d);d.showModal();
 }
+function openVocab(p,s,i,revealed){openVocabText(textAt(p,s,i,revealed),p.section);}
+
 function segments(p,s,i,revealed,override=null){
  const transfer=s===3, n=s>=2||s===1&&revealed[i], e=transfer||s===2&&revealed[i], seg=[];
  const notice=n?selected(p,'notice',i,transfer,override):null, expand=e?selected(p,'expand',i,transfer,override):null;
@@ -170,7 +210,7 @@ function chooseParagraph(i){
    variantsBox.append(node('h3','wc-vocab-title','文脈に合う言い換え'));
    variants.forEach((v,i)=>{const b=button('wc-variant-option'+(i===pickedVariant?' is-selected':''),'',()=>{pickedVariant=i;draw();});b.setAttribute('aria-pressed',String(i===pickedVariant));b.append(node('strong','',v.en),node('small','',v.variantLabel));variantsBox.append(b);});
   }
-  vocabContent(vocabBox,chunks.map(x=>x.en).join(' '));
+  vocabContent(vocabBox,chunks.map(x=>x.en).join(' '),p.section);
  }
  opts.forEach((o,k)=>{const b=button('wc-choice-option','',()=>{picked=k;pickedVariant=0;draw();});b.setAttribute('aria-pressed','false');const copy=node('span','wc-choice-copy');if(o.label)copy.append(node('span','wc-choice-type',o.label));copy.append(node('strong','',o.en),node('small','',o.ja));b.append(node('span','wc-choice-num',String(k+1).padStart(2,'0')),copy,node('span','wc-choice-indicator','✓'));cards.push(b);list.append(b);});
  left.append(list);
