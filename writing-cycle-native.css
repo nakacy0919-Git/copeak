@@ -218,3 +218,33 @@
 .wc-variant-option strong{font:500 15px/1.5 Georgia,serif}.wc-variant-option small{font-size:11px;color:#617083}
 .wc-vocab-dialog{width:min(650px,calc(100% - 28px))}.wc-vocab-dialog .wc-growth-head{align-items:center}.wc-vocab-dialog .wc-growth-content{gap:8px}
 @media(max-width:600px){.wc-paragraph-actions{width:100%;align-items:stretch}.wc-paragraph-actions button{width:100%}}
+
+/* Vocabulary library: strong type hierarchy, original VocaSheet on the right. */
+.wc-vocab-entry{padding:13px 14px;border-radius:12px;line-height:1.65;font-size:14px}
+.wc-vocab-entry-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
+.wc-vocab-entry-head strong{font:700 clamp(21px,2vw,27px)/1.25 Georgia,serif;color:#183d60}
+.wc-vocab-entry-head span{font:650 13px/1.6 system-ui,sans-serif;color:#36566b}
+.wc-vocab-kicker{font:750 10px/1.5 system-ui,sans-serif;letter-spacing:.13em;color:var(--wc-role-ink,#35698e)}
+.wc-vocab-entry .wc-vocab-relations{font:650 14px/1.7 system-ui,sans-serif;color:#183d60}
+.wc-vocab-entry .wc-vocab-note{font:500 12px/1.7 system-ui,sans-serif;color:#526778}
+.wc-voca-launch{font-weight:750;text-align:center;padding:10px 14px}
+.wc-voca-studio{width:min(1500px,calc(100vw - 24px));height:min(94dvh,1080px);max-height:calc(100dvh - 24px);overflow:hidden;padding:0;border-radius:20px;background:#fff;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+.wc-voca-studio[open]{display:flex;flex-direction:column}
+.wc-voca-studio .wc-voca-head{flex-shrink:0;gap:16px;align-items:center;padding:18px 24px;background:var(--wc-role-bg);border-bottom:1px solid var(--wc-role-border)}
+.wc-voca-heading h2{font:800 clamp(21px,2.2vw,30px)/1.3 system-ui,sans-serif;color:#173e61;margin:4px 0}
+.wc-voca-heading p{font:500 13px/1.6 system-ui,sans-serif;color:#476278;margin:0}
+.wc-voca-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+.wc-voca-tools a{text-decoration:none;white-space:nowrap;font-weight:700}
+.wc-voca-tools .wc-native-primary{background:var(--wc-role-accent);border-color:var(--wc-role-accent)}
+.wc-voca-body{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+.wc-voca-side{overflow:auto;padding:18px;background:#f6f9fc;border-right:1px solid #dce7f0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.wc-voca-section-title{font:750 16px/1.4 system-ui,sans-serif;color:#173e61;margin:0}
+.wc-voca-search{display:flex;gap:6px}.wc-voca-search input{width:100%;min-width:0;flex:1;border:1px solid #bdd0df;border-radius:8px;padding:9px;font:600 14px system-ui;color:#173e61;background:white}.wc-voca-search button{flex-shrink:0}
+.wc-voca-terms{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;align-content:flex-start}
+.wc-voca-chip{border:1px solid #cbdce8;border-radius:8px;background:white;padding:7px 10px;font:650 14px/1.3 system-ui;color:#244c68;cursor:pointer}
+.wc-voca-chip[aria-pressed=true]{background:var(--wc-role-accent);color:white;border-color:var(--wc-role-accent)}
+.wc-voca-notes{display:grid;gap:10px}
+.wc-voca-main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.wc-voca-status{font:650 12px/1.5 system-ui,sans-serif;color:#405d72;margin:0;padding:7px 12px;background:#f5f8fb;flex-shrink:0}
+.wc-voca-frame{border:0;display:block;flex:1;width:100%;min-height:0;background:#fffaf0}
+@media(max-width:760px){.wc-voca-studio{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:13px}.wc-voca-studio .wc-voca-head{padding:10px 12px;flex-wrap:wrap;gap:8px}.wc-voca-tools{justify-content:flex-start}.wc-voca-tools a,.wc-voca-tools button{font-size:11px;padding:7px 9px}.wc-voca-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.wc-voca-side{max-height:28dvh;padding:10px 12px;border-right:0;border-bottom:1px solid #dce7f0;gap:7px}.wc-voca-terms{max-height:65px;flex-shrink:0}.wc-voca-heading p{display:none}.wc-voca-section-title{font-size:14px}.wc-voca-chip{font-size:13px}}
