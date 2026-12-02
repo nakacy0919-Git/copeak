@@ -341,6 +341,82 @@ window.CopeakWritingLexicon = {
       "meaning": "さらに",
       "alternatives": "Moreover, / In addition,",
       "note": "関連する論点を追加する。"
+    },
+    {
+      "head": "promote",
+      "forms": [
+        "promote",
+        "promotes",
+        "promoting"
+      ],
+      "meaning": "促進する・推進する",
+      "alternatives": "encourage（促す） / foster（育む）",
+      "note": "promote good health は健康を促進する。"
+    },
+    {
+      "head": "enable",
+      "forms": [
+        "enable",
+        "enables",
+        "enabling"
+      ],
+      "meaning": "可能にする",
+      "alternatives": "allow（可能にする・許可する）",
+      "note": "enable + 人 + to 不定詞。"
+    },
+    {
+      "head": "facilitate",
+      "forms": [
+        "facilitate",
+        "facilitates",
+        "facilitating"
+      ],
+      "meaning": "容易にする・促進する",
+      "alternatives": "make ... easier（～を容易にする）",
+      "note": "後ろには活動・過程などを表す名詞が来る。"
+    },
+    {
+      "head": "ease",
+      "forms": [
+        "ease",
+        "eases",
+        "easing"
+      ],
+      "meaning": "和らげる",
+      "alternatives": "reduce（減らす） / alleviate（軽減する）",
+      "note": "ease stress はストレスを和らげる。"
+    },
+    {
+      "head": "cooperate",
+      "forms": [
+        "cooperate",
+        "cooperates",
+        "cooperating"
+      ],
+      "meaning": "協力する",
+      "alternatives": "work together（協力する） / collaborate（共同作業する）",
+      "note": "cooperate with 人、cooperate to do の形。"
+    },
+    {
+      "head": "offer",
+      "forms": [
+        "offer",
+        "offers",
+        "offering"
+      ],
+      "meaning": "提供する・申し出る",
+      "alternatives": "provide（提供する）",
+      "note": "offer + 名詞、offer to do など。"
+    },
+    {
+      "head": "have a positive impact",
+      "forms": [
+        "have a positive impact",
+        "has a positive impact"
+      ],
+      "meaning": "良い影響を与える",
+      "alternatives": "make a difference（変化をもたらす）",
+      "note": "have a positive impact on + 対象。"
     }
   ],
   "variants": [
