@@ -19382,6 +19382,19 @@ spokenComparisonUnits.forEach(
         ? segmentSpeechText(displaySpokenText, lang)
             .filter(segment => segment.isWord && segment.normalized).length
         : spokenWordSegments.length;
+    // Score-only guard: protect gross WPM from a repeated single-pass
+    // transcript without changing recognition, displayed text or Accuracy.
+    let wpmWordCount = rateWordCount;
+    if (hasEnglishMetrics && window.CopeakWpmGuard && currentCustomLesson) {
+        const referenceText = getLessonTranscriptChunks().join(' ');
+        const referenceWords = segmentSpeechText(
+            normalizeEnglishCurrencyText(referenceText, lang), lang
+        ).filter(segment => segment.isWord && segment.normalized)
+            .map(segment => segment.normalized);
+        wpmWordCount = window.CopeakWpmGuard.count(
+            spokenWordSegments.map(segment => segment.normalized), referenceWords
+        );
+    }
     let currentWpm =
         0;
 
@@ -19414,7 +19427,7 @@ spokenComparisonUnits.forEach(
 
         currentWpm =
             Math.round(
-                rateWordCount /
+                wpmWordCount /
                 elapsedMinutes
             );
     }
