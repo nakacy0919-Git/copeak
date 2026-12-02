@@ -387,7 +387,7 @@ function essaySnapshot(m,transfer){
    const from=eng.length;eng+=chunk.en;
    if(chunk.kind!=='base'&&eng.length>from)focusRanges.push([from,eng.length,-1,0,0]);
   });
-  paragraphs.push({section:p.section,start,end:eng.length,ja:translationAt(p,s,i,flags)});
+  paragraphs.push({section:p.section,start,end:eng.length,text:eng.slice(start),ja:translationAt(p,s,i,flags)});
  });
  return {title:a.title,eng,jpn:paragraphs.map(p=>p.ja).join('\n\n'),focusRanges,writingEssay:{version:1,sourceId:m.id,article:transfer?'transfer':'completed',paragraphs},cefr:m.level};
 }
@@ -442,7 +442,7 @@ function savedParagraphs(lesson){
  if(!Array.isArray(ps)||!ps.length||typeof eng!=='string')return null;
  let cursor=0;
  for(const [i,p] of ps.entries()){
-  if(!p||!['Introduction','Body','Body 1','Body 2','Body 3','Conclusion'].includes(p.section)||!Number.isInteger(p.start)||!Number.isInteger(p.end)||p.start!==cursor||p.end<=p.start||p.end>eng.length)return null;
+  if(!p||!['Introduction','Body','Body 1','Body 2','Body 3','Conclusion'].includes(p.section)||!Number.isInteger(p.start)||!Number.isInteger(p.end)||p.start!==cursor||p.end<=p.start||p.end>eng.length||p.text!==eng.slice(p.start,p.end))return null;
   cursor=p.end;if(i<ps.length-1){if(eng.slice(cursor,cursor+2)!=='\n\n')return null;cursor+=2;}
  }
  if(cursor!==eng.length||eng.split('\n\n').length!==ps.length)return null;
@@ -485,13 +485,13 @@ function decorateSavedFullscreen(lesson){
 
 function finish(m){
  closeFinish();const d=node('dialog','wc-growth-dialog wc-review-dialog');d.id='wcFinishDialog';d.setAttribute('aria-labelledby','wcFinishTitle');
- const head=node('header','wc-growth-head wc-review-head'),h=node('div','wc-review-headline');h.append(node('h2','','Writing Cycle Review'),node('span','wc-review-status',skipped?'Cycle Finished! · Skip '+skipped:'Cycle Clear! · 80%+'));h.children[0].id='wcFinishTitle';head.append(h,node('span','wc-review-level',m.level));
+ const head=node('header','wc-growth-head wc-review-head'),h=node('div','wc-review-headline');h.append(node('h2','','Writing Cycle Review'),node('span','wc-review-status',skipped?'Cycle Finished! · Skip '+skipped:'Cycle Clear! · 80%+'));h.children[0].id='wcFinishTitle';const tools=node('div','wc-review-head-tools');tools.append(japaneseToggle(),node('span','wc-review-level',m.level));head.append(h,tools);
  const nav=node('nav','wc-review-tabs'),body=node('div','wc-growth-content wc-review-body');let page=1;
  const save=button('wc-native-primary wc-review-save','＋ 音読教材として登録',()=>openEssaySave(m,page===2));
  const labels=['構成・ポイント','完成エッセイ','応用エッセイ','表現集'];
  function show(i){page=i;nav.replaceChildren(...labels.map((t,k)=>{const b=button('wc-native-link'+(i===k?' selected':''),t,()=>show(k));b.setAttribute('aria-pressed',String(i===k));return b;}));reviewPage(m,body,i);save.hidden=i!==1&&i!==2;body.scrollTop=0;}
  const foot=node('footer','wc-growth-actions wc-review-footer');foot.append(save,button('wc-native-link','教材フォルダへ戻る',()=>{closeFinish();backToHome();}),button('wc-native-primary','次の教材へ →',()=>{skipped=0;openStage(data[(data.indexOf(m)+1)%data.length],0);}));
- d.addEventListener('cancel',e=>{e.preventDefault();closeFinish();backToHome();});d.append(head,nav,body,foot);document.body.append(d);show(1);d.showModal();
+ d.addEventListener('cancel',e=>{e.preventDefault();closeFinish();backToHome();});d.append(head,nav,body,foot);document.body.append(d);show(1);syncJapanese();d.showModal();
 }
 if(typeof renderTargetText==='function'){const original=renderTargetText;renderTargetText=function(){const r=original.apply(this,arguments);const el=$('engContainer');if(activeLesson()){el?.classList.remove('wc-saved-essay-text');decorate(el);}else{el?.classList.remove('wc-native-text');decorateSaved(el,typeof currentCustomLesson==='undefined'?null:currentCustomLesson);}return r;};}
 if(typeof openFullscreenPreview==='function'){const original=openFullscreenPreview;openFullscreenPreview=function(){const r=original.apply(this,arguments);if(activeLesson())decorateFullscreen();else if(typeof currentCustomLesson!=='undefined')decorateSavedFullscreen(currentCustomLesson);return r;};}
