@@ -71,7 +71,8 @@ function vocabContent(holder,text,section='',embedded=false){
  entries.forEach(e=>{
   const card=node('article','wc-vocab-entry'),heading=node('div','wc-vocab-entry-head');
   heading.append(node('strong','',e.head),node('span','',e.meaning));
-  card.append(heading,node('small','wc-vocab-kicker','RELATED EXPRESSIONS'),node('p','wc-vocab-relations',e.alternatives),node('p','wc-vocab-note',e.note));
+  card.append(heading,node('small','wc-vocab-kicker','RELATED EXPRESSIONS'),node('p','wc-vocab-relations',e.alternatives),node('small','wc-vocab-kicker','USAGE & NUANCE'),node('p','wc-vocab-note',e.note));
+  if(e.example){const ex=node('div','wc-vocab-example');ex.append(node('small','wc-vocab-kicker','EXAMPLE'),node('p','wc-vocab-example-en',e.example),node('p','wc-vocab-example-ja',e.exampleJa||''));card.append(ex);}
   holder.append(card);
  });
 }
@@ -207,6 +208,8 @@ function chooseParagraph(i){
  const cards=[];let picked=active.revealed[i]?(choices[key][i]??0):-1,pickedVariant=active.revealed[i]?(rewordings[key][i]??0):0;
  const variantsBox=node('div','wc-variant-box'),vocabBox=node('section','wc-vocab-box');
  const foot=node('footer','wc-growth-actions wc-choice-footer'),cancel=button('wc-native-link','キャンセル',closeChoice),apply=button('wc-native-primary','この表現を使う →',()=>{if(picked<0)return;const k=picked,v=pickedVariant;closeChoice();revealParagraphs(i,k,v);});apply.disabled=true;
+ const explanation=node('div','wc-choice-focus wc-option-explanation');
+ explanation.hidden=true;
  function draw(){
   preview.replaceChildren();
   const flags=active.revealed.slice();if(picked>=0)flags[i]=true;
@@ -223,13 +226,27 @@ function chooseParagraph(i){
    variantsBox.append(node('h3','wc-vocab-title','文脈に合う言い換え'));
    variants.forEach((v,i)=>{const b=button('wc-variant-option'+(i===pickedVariant?' is-selected':''),'',()=>{pickedVariant=i;draw();});b.setAttribute('aria-pressed',String(i===pickedVariant));b.append(node('strong','',v.en),node('small','',v.variantLabel));variantsBox.append(b);});
   }
+  explanation.replaceChildren();
+  explanation.hidden=picked<0;
+  if(picked>=0){
+   const chosen=variants[pickedVariant]||opts[picked];
+   const role=slot.role;
+   const guide=role==='hook'?(chosen.en.endsWith('?')?'疑問文のHook：読み手に考えさせて論題に導入します。次の主張文で自分の立場を明確にします。':'事実・背景を示すHook：論題の身近さや重要性を伝え、主張へつなげます。'):
+    role==='background'?'背景・論点：なぜこのテーマを考える必要があるのかを補い、主張への流れを明確にします。':
+    role==='reason'?'理由：この段落のTopic sentenceを支える説明です。続くEXPANDでは、この理由に合う具体例だけが候補になります。':
+    role==='example'?'具体例：選択済みの理由を、行動・場面・比較などで具体化します。想定例は統計的な事実の証明とは区別します。':
+    role==='summary'?'結論の接続表現：帰結（Therefore / Thus）と要約（In summary / In conclusion）の違いに注意します。前の論点を踏まえて主張をまとめます。':
+    '提案：主張と理由を踏まえ、誰が何をすべきかを具体的に示します。新しい論点を突然加えないようにします。';
+   explanation.append(node('strong','','この表現の働き'),node('p','',guide));
+   if(chosen.variantLabel&&chosen.variantLabel!=='元の表現')explanation.append(node('p','',chosen.variantLabel));
+  }
   vocabContent(vocabBox,chunks.map(x=>x.en).join(' '),p.section);
  }
  opts.forEach((o,k)=>{const b=button('wc-choice-option','',()=>{picked=k;pickedVariant=0;draw();});b.setAttribute('aria-pressed','false');const copy=node('span','wc-choice-copy');if(o.label)copy.append(node('span','wc-choice-type',o.label));copy.append(node('strong','',o.en),node('small','',o.ja));b.append(node('span','wc-choice-num',String(k+1).padStart(2,'0')),copy,node('span','wc-choice-indicator','✓'));cards.push(b);list.append(b);});
  left.append(list);
  const previewTitle=node('div','wc-choice-pane-title');previewTitle.append(node('strong','','Paragraph preview'),node('small','',p.section));
  right.append(previewTitle,preview,state);
- const focus=node('div','wc-choice-focus');focus.append(node('strong','','Writing focus'),node('p','',slot.role==='example'?'具体例は直前の理由を具体化するものです。':info[2]));right.append(focus,variantsBox,vocabBox);
+ const focus=node('div','wc-choice-focus');focus.append(node('strong','','Writing focus'),node('p','',slot.role==='example'?'具体例は直前の理由を具体化するものです。':info[2]));right.append(focus,explanation,variantsBox,vocabBox);
  body.append(left,right);foot.append(cancel,apply);
  d.addEventListener('cancel',e=>{e.preventDefault();closeChoice();});d.append(head,body,foot);document.body.append(d);draw();d.showModal();
 }
