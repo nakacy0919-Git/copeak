@@ -130,7 +130,7 @@ function segments(p,s,i,revealed,override=null){
  if(notice&&p.notice.position==='prefix')add(notice,'notice');
  if(expand&&p.expand.position==='prefix')add(expand,'expand');
  let base=p.base;
- if(notice&&p.notice.role==='summary'){base={...base,en:base.en.replace(/^[A-Z](?=[a-z])/,x=>x.toLowerCase())};}
+ if(notice&&p.notice.role==='summary'){base={...base,en:base.en.replace(/^[A-Z](?=[a-z])|^A(?=\s)/,x=>x.toLowerCase())};}
  add(base,'base');
  if(notice&&p.notice.position==='suffix')add(notice,'notice');
  if(expand&&p.expand.position==='suffix')add(expand,'expand');
