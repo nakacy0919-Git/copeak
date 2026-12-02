@@ -3749,3 +3749,6 @@ window.CopeakWritingCycleArticles.push(...[
     ]
   }
 ]);
+
+/* Label original missions for genre search, preserving all original IDs and content. */
+(function(){const genres={'essay-a1-01':'健康・学校生活','essay-a2-01':'学校生活・通学','essay-b1-01':'教育・交通・技術','essay-b2-01':'情報・消費生活'};for(const m of window.CopeakWritingCycleArticles){if(genres[m.id])m.genre=genres[m.id];}})();
