@@ -256,9 +256,12 @@ function initCopeakDedicatedPages() {
       });
       list.appendChild(btn);
     });
+    const referenceCache=new WeakMap();
     function referenceWords(lesson,lang){
+      const cached=referenceCache.get(lesson);if(cached?.has(lang))return cached.get(lang);
       try{const text=lesson.type==='dialogue'&&Array.isArray(lesson.dialogue)?lesson.dialogue.map(x=>String(x?.text||'')).join(' '):String(lesson.eng||'');
-        return segmentSpeechText(normalizeEnglishCurrencyText(text,lang||'en-US'),lang||'en-US').filter(x=>x.isWord&&x.normalized).length;
+        const count=segmentSpeechText(normalizeEnglishCurrencyText(text,lang||'en-US'),lang||'en-US').filter(x=>x.isWord&&x.normalized).length;
+        const values=cached||new Map();values.set(lang,count);referenceCache.set(lesson,values);return count;
       }catch(_){return null;}
     }
     journeyLogs=lessons.flatMap(l=>Array.isArray(l.history)?l.history.filter(log=>log&&typeof log==='object').map(log=>{
