@@ -2300,3 +2300,904 @@
   }
 ];
 const map=new Map(lex.entries.map(e=>[e.head,e]));for(const item of additions){const old=map.get(item.head);map.set(item.head,{...old,...item,forms:[...new Set([...(old?.forms||[]),...item.forms])]});}lex.entries=[...map.values()];})();
+
+/* Complete legacy notes and add basic school-level expressions. */
+(function(){const lex=window.CopeakWritingLexicon;if(!lex)return;const map=new Map(lex.entries.map(e=>[e.head,e]));for(const item of [
+  {
+    "head": "reduce",
+    "meaning": "減らす・軽減する",
+    "alternatives": "decrease 減少する・させる／minimize 最小限にする／ease 和らげる",
+    "note": "reduce は量・程度を減らす。decrease は自動詞にも他動詞にもなる。minimize は最小限に抑える、ease は苦痛や負担を和らげる。reduce by 20% は20%分減らす。",
+    "example": "Planning meals can reduce food waste.",
+    "exampleJa": "食事の計画は食品ロスを減らせる。"
+  },
+  {
+    "head": "provide",
+    "meaning": "提供する・供給する",
+    "alternatives": "offer 提供する／supply 供給する",
+    "note": "provide 人 with 物 / provide 物 for 人。offer は選択の余地や申し出を含み、supply は必要な物資などの供給に向く。",
+    "example": "Libraries provide residents with access to information.",
+    "exampleJa": "図書館は住民に情報へのアクセスを提供する。"
+  },
+  {
+    "head": "allow",
+    "meaning": "許す・可能にする",
+    "alternatives": "enable 可能にする／permit 許可する",
+    "note": "allow 人 to do。permit は改まった許可、enable は能力や条件を整えて可能にすること。allow for は事情を考慮する。",
+    "example": "Recorded lessons allow students to review difficult topics.",
+    "exampleJa": "録画授業は生徒が難しい話題を復習できるようにする。"
+  },
+  {
+    "head": "encourage",
+    "meaning": "励ます・促す",
+    "alternatives": "motivate 動機づける／promote 促進する",
+    "note": "encourage 人 to do。motivate は行動への動機、promote は活動や状態を促進する。promote 人 to 職位は昇進の意味。",
+    "example": "Teachers can encourage students to express their opinions.",
+    "exampleJa": "先生は生徒が意見を表すよう促せる。"
+  },
+  {
+    "head": "develop",
+    "meaning": "発達させる・育成する・開発する",
+    "alternatives": "build 築く／cultivate 育む／strengthen 強化する",
+    "note": "develop skills は技能を育てる、build confidence は自信を築く、cultivate curiosity は好奇心を育む。strengthen は既存の能力や関係を強める。",
+    "example": "Group work can develop communication skills.",
+    "exampleJa": "グループ活動は意思疎通能力を育てられる。"
+  },
+  {
+    "head": "consider",
+    "meaning": "考慮する・検討する",
+    "alternatives": "take into account 考慮に入れる／examine 詳しく検討する",
+    "note": "consider 名詞または動名詞。consider to do とはしない。take A into account は決定時に事情を考慮する。",
+    "example": "Schools should consider students' needs before changing a rule.",
+    "exampleJa": "学校は規則を変更する前に生徒のニーズを考慮すべきだ。"
+  },
+  {
+    "head": "choose",
+    "meaning": "選ぶ",
+    "alternatives": "select 選択する／opt for ～を選ぶ",
+    "note": "choose は一般的。select は基準に従って選ぶ改まった語、opt for は複数の選択肢から選ぶ。choose to do は行動を選ぶ。",
+    "example": "Students can choose a topic that interests them.",
+    "exampleJa": "生徒は関心のある話題を選べる。"
+  },
+  {
+    "head": "protect",
+    "meaning": "守る・保護する",
+    "alternatives": "safeguard 守る／preserve 保全する",
+    "note": "protect A from B はAをBから守る。safeguard は権利・安全などを守る改まった語。preserve は価値あるものを損なわず維持する。",
+    "example": "Clear rules can protect students' privacy.",
+    "exampleJa": "明確な規則は生徒のプライバシーを守れる。"
+  },
+  {
+    "head": "strengthen",
+    "meaning": "強化する",
+    "alternatives": "reinforce 補強する／enhance 高める",
+    "note": "strengthen は力・能力・関係を強くする。reinforce は既存のものを補強、enhance は質や価値を高める。",
+    "example": "Shared activities can strengthen relationships.",
+    "exampleJa": "共同活動は人間関係を強化できる。"
+  },
+  {
+    "head": "benefit",
+    "meaning": "利益をもたらす・恩恵",
+    "alternatives": "be beneficial to ～に有益／gain 得る",
+    "note": "benefit 人 は人に利益を与える。benefit from 名詞は～から恩恵を受ける。benefit は名詞にもなる。",
+    "example": "Students can benefit from regular reading practice.",
+    "exampleJa": "生徒は定期的な音読練習から恩恵を受けられる。"
+  },
+  {
+    "head": "avoid",
+    "meaning": "避ける",
+    "alternatives": "prevent 防ぐ／refrain from ～を控える",
+    "note": "avoid 名詞・動名詞。prevent 人 from doing は人が～するのを防ぐ。refrain from doing は自分の行動を控える改まった表現。",
+    "example": "Families can avoid wasting food by planning meals.",
+    "exampleJa": "家庭は食事を計画して食品の浪費を避けられる。"
+  },
+  {
+    "head": "learn",
+    "meaning": "学ぶ・習得する",
+    "alternatives": "study 勉強する／acquire 習得する",
+    "note": "study は勉強・研究する過程、learn は知識や技能を得ること、acquire は習得・取得する改まった語。learn to do は～できるようになる。",
+    "example": "Students can learn to express ideas clearly.",
+    "exampleJa": "生徒は考えを明確に表すことを学べる。"
+  },
+  {
+    "head": "make a difference",
+    "meaning": "変化をもたらす・重要な効果がある",
+    "alternatives": "have an impact 影響を与える／bring about change 変化を引き起こす",
+    "note": "make a difference は何らかの意味ある違いを生むこと。良い変化の文脈が多いが常に肯定的とは限らない。",
+    "example": "Small acts of kindness can make a difference.",
+    "exampleJa": "小さな親切は意味ある変化をもたらせる。"
+  },
+  {
+    "head": "at their own pace",
+    "meaning": "自分のペースで",
+    "alternatives": "at a suitable pace 適したペースで／individually 個別に",
+    "note": "at one's own pace は速度を自分で調整すること。individually は個別に行うことで、速度の自己決定を必ずしも含まない。",
+    "example": "Students can review lessons at their own pace.",
+    "exampleJa": "生徒は自分のペースで授業を復習できる。"
+  },
+  {
+    "head": "stay active",
+    "meaning": "活動的な状態を保つ",
+    "alternatives": "remain active 活動的であり続ける／keep moving 動き続ける",
+    "note": "stay + 形容詞で状態の維持。remain は改まった文体にも合う。keep moving は身体を動かし続ける具体的な行動。",
+    "example": "Walking can help students stay active.",
+    "exampleJa": "歩くことは生徒が活動的でいる助けになる。"
+  },
+  {
+    "head": "work together",
+    "meaning": "協力する",
+    "alternatives": "collaborate 共同で取り組む／cooperate 協力する",
+    "note": "collaborate on a project は共同制作、cooperate with 人 は協力して行動する。work together は平易で自然。",
+    "example": "Schools and families should work together.",
+    "exampleJa": "学校と家庭は協力すべきだ。"
+  },
+  {
+    "head": "take into account",
+    "meaning": "考慮に入れる",
+    "alternatives": "consider 考慮する／factor in 要因として考慮する",
+    "note": "take A into account または take into account A。factor in は費用などを計算・判断に含める意味。",
+    "example": "Planners should take residents' needs into account.",
+    "exampleJa": "計画者は住民のニーズを考慮に入れるべきだ。"
+  },
+  {
+    "head": "informed choices",
+    "meaning": "十分な情報に基づく選択",
+    "alternatives": "informed decisions 情報に基づく判断／reasoned choices 根拠ある選択",
+    "note": "informed は必要な情報を知った上で判断すること。reasoned は論理的根拠に重点。",
+    "example": "Reliable information helps consumers make informed choices.",
+    "exampleJa": "信頼できる情報は消費者が情報に基づく選択をする助けになる。"
+  },
+  {
+    "head": "critical thinking",
+    "meaning": "批判的思考",
+    "alternatives": "reasoned judgment 根拠ある判断／critical analysis 批判的分析",
+    "note": "単に否定することではなく、根拠・前提・論理を吟味すること。analysis は分析過程、judgment は判断。",
+    "example": "Comparing sources can develop critical thinking.",
+    "exampleJa": "情報源の比較は批判的思考を育てられる。"
+  },
+  {
+    "head": "promote",
+    "meaning": "促進する・推進する",
+    "alternatives": "encourage 促す／foster 育む／advance 前進させる",
+    "note": "promote 名詞は活動・状態を促進する。encourage 人 to do は人の行動を促す。foster は能力・関係などを育む。",
+    "example": "Schools can promote healthy habits.",
+    "exampleJa": "学校は健康的な習慣を促進できる。"
+  },
+  {
+    "head": "enable",
+    "meaning": "可能にする",
+    "alternatives": "allow 許す・可能にする／empower 力を与える",
+    "note": "enable 人 to do は条件を整えて可能にする。allow は許可にも使う。empower は権限や能力を与えるニュアンス。",
+    "example": "Accessible design enables more people to use public facilities.",
+    "exampleJa": "利用しやすい設計はより多くの人が公共施設を使えるようにする。"
+  },
+  {
+    "head": "facilitate",
+    "meaning": "容易にする・円滑にする",
+    "alternatives": "make ... easier ～を容易にする／enable 可能にする",
+    "note": "facilitate 名詞は活動・過程を円滑にする改まった語。facilitate communication が自然。enable 人 to do は可能にする。",
+    "example": "Digital tools can facilitate collaboration.",
+    "exampleJa": "デジタルツールは協働を円滑にできる。"
+  },
+  {
+    "head": "ease",
+    "meaning": "和らげる・軽減する",
+    "alternatives": "reduce 減らす／alleviate 軽減する",
+    "note": "ease は苦痛・緊張・負担を和らげる。alleviate は苦痛や問題を軽減する改まった語。reduce は量や程度の減少全般。",
+    "example": "Better transport can ease pressure on families.",
+    "exampleJa": "交通の改善は家庭への負担を和らげられる。"
+  },
+  {
+    "head": "cooperate",
+    "meaning": "協力する",
+    "alternatives": "collaborate 共同で取り組む／coordinate 調整する",
+    "note": "cooperate with 人、cooperate to do。collaborate は共同作業、coordinate は役割・日程などを調整する。",
+    "example": "Communities can cooperate to improve road safety.",
+    "exampleJa": "地域は交通安全の改善に協力できる。"
+  },
+  {
+    "head": "offer",
+    "meaning": "提供する・申し出る",
+    "alternatives": "provide 提供する／present 示す",
+    "note": "offer 人 物、offer to do。offer は選択や申し出を含み、provide は必要なものを供給すること。",
+    "example": "Libraries can offer opportunities for lifelong learning.",
+    "exampleJa": "図書館は生涯学習の機会を提供できる。"
+  },
+  {
+    "head": "have a positive impact",
+    "meaning": "良い影響を与える",
+    "alternatives": "benefit 利益をもたらす／contribute to ～に寄与する",
+    "note": "have a positive impact on 名詞。impact は比較的大きな影響を示すことが多い。contribute to は結果への一因であること。",
+    "example": "Reading can have a positive impact on language learning.",
+    "exampleJa": "読書は語学学習に良い影響を与えられる。"
+  },
+  {
+    "head": "every day",
+    "forms": [
+      "every day"
+    ],
+    "meaning": "毎日",
+    "alternatives": "daily 毎日／regularly 定期的に",
+    "note": "every day は副詞句、everyday は日常のという形容詞。daily は形容詞・副詞の両方に使える。",
+    "example": "Students should read every day.",
+    "exampleJa": "生徒は毎日読むべきだ。"
+  },
+  {
+    "head": "eat lunch",
+    "forms": [
+      "eat lunch",
+      "have lunch",
+      "eat at school"
+    ],
+    "meaning": "昼食を食べる・学校で食事をする",
+    "alternatives": "have a meal 食事を取る／eat a meal 食事をする",
+    "note": "通常 lunch の前に冠詞を付けない。a healthy lunch のように修飾語があれば冠詞を使える。",
+    "example": "Many students have lunch at school.",
+    "exampleJa": "多くの生徒は学校で昼食を取る。"
+  },
+  {
+    "head": "drink water",
+    "forms": [
+      "drink water"
+    ],
+    "meaning": "水を飲む",
+    "alternatives": "stay hydrated 水分を保つ／have a drink 飲み物を飲む",
+    "note": "drink water は具体的な行動、stay hydrated は十分な水分を保った状態。water は通常不可算。",
+    "example": "Students can drink water during breaks.",
+    "exampleJa": "生徒は休憩中に水を飲める。"
+  },
+  {
+    "head": "during",
+    "forms": [
+      "during"
+    ],
+    "meaning": "～の間に",
+    "alternatives": "for ～の間ずっと／while ～する間に",
+    "note": "during + 名詞、for + 期間、while + 節。during the day と for two hours を区別する。",
+    "example": "Students can drink water during the day.",
+    "exampleJa": "生徒は日中に水を飲める。"
+  },
+  {
+    "head": "busy",
+    "forms": [
+      "busy"
+    ],
+    "meaning": "忙しい",
+    "alternatives": "occupied 手がふさがっている／hectic 慌ただしい",
+    "note": "busy with 名詞、busy doing。hectic は慌ただしさが強い。",
+    "example": "School days can be busy.",
+    "exampleJa": "学校での一日は忙しいことがある。"
+  },
+  {
+    "head": "wear",
+    "forms": [
+      "wear",
+      "wears",
+      "wearing"
+    ],
+    "meaning": "着ている・身につける",
+    "alternatives": "put on 着る動作／dress in ～を着る",
+    "note": "wear は身につけた状態、put on は着る動作。",
+    "example": "Students wear uniforms at school.",
+    "exampleJa": "生徒は学校で制服を着ている。"
+  },
+  {
+    "head": "I think",
+    "forms": [
+      "i think"
+    ],
+    "meaning": "私は～と思う",
+    "alternatives": "I believe ～と考える／In my view, 私の見解では",
+    "note": "I think は基本的で自然。I believe は確信や信念を示すことがあり、In my view は見解を提示する。論拠は別に述べる。",
+    "example": "I think students should read regularly.",
+    "exampleJa": "私は生徒が定期的に読むべきだと思う。"
+  },
+  {
+    "head": "in different ways",
+    "forms": [
+      "in different ways"
+    ],
+    "meaning": "さまざまな方法で",
+    "alternatives": "in various ways さまざまな方法で／by different means 異なる手段で",
+    "note": "ways は方法全般、means は目的を達成する手段。",
+    "example": "Students can learn in different ways.",
+    "exampleJa": "生徒はさまざまな方法で学べる。"
+  },
+  {
+    "head": "live in",
+    "forms": [
+      "live in",
+      "living in"
+    ],
+    "meaning": "～に住む",
+    "alternatives": "reside in ～に居住する／stay in ～に滞在する",
+    "note": "live in は居住、reside in は改まった表現、stay in は一時的滞在にも使う。",
+    "example": "A city should be easy to live in.",
+    "exampleJa": "都市は住みやすいものであるべきだ。"
+  },
+  {
+    "head": "imagine",
+    "forms": [
+      "imagine",
+      "imagining"
+    ],
+    "meaning": "想像する",
+    "alternatives": "picture 思い浮かべる／suppose 仮定する",
+    "note": "imagine 名詞・動名詞・that節。Hookで具体的な状況を想像させることができる。",
+    "example": "Imagine a school where everyone can participate.",
+    "exampleJa": "誰もが参加できる学校を想像しよう。"
+  },
+  {
+    "head": "necessary",
+    "forms": [
+      "necessary"
+    ],
+    "meaning": "必要な",
+    "alternatives": "essential 不可欠な／required 要求される",
+    "note": "required は規則や条件上の必要性、essential は欠かせないことを強調。",
+    "example": "Owning a car is not always necessary.",
+    "exampleJa": "車を所有することは必ずしも必要ではない。"
+  },
+  {
+    "head": "network",
+    "forms": [
+      "network",
+      "networks"
+    ],
+    "meaning": "網・ネットワーク",
+    "alternatives": "system 仕組み／connection つながり",
+    "note": "network は複数の要素がつながった構造。system は組織化された仕組み全体。",
+    "example": "A transport network connects different areas.",
+    "exampleJa": "交通網は異なる地域をつなぐ。"
+  },
+  {
+    "head": "read",
+    "forms": [
+      "read",
+      "reading"
+    ],
+    "meaning": "読むこと・読む",
+    "alternatives": "look through ざっと見る／study 詳しく学ぶ",
+    "note": "read は文字を読む。read aloud は声に出して読む。study は勉強する過程。",
+    "example": "Students can read a short story every day.",
+    "exampleJa": "生徒は毎日短い物語を読める。"
+  },
+  {
+    "head": "part of",
+    "forms": [
+      "part of"
+    ],
+    "meaning": "～の一部",
+    "alternatives": "an element of ～の要素／a component of ～の構成要素",
+    "note": "part of は基本的で広い表現。component は仕組みを構成する要素。",
+    "example": "Books are part of our lives.",
+    "exampleJa": "本は私たちの生活の一部だ。"
+  },
+  {
+    "head": "useful",
+    "forms": [
+      "useful"
+    ],
+    "meaning": "役に立つ",
+    "alternatives": "helpful 助けになる／practical 実用的な",
+    "note": "useful は役立つ、helpful は人の助けになる、practical は実際に使えること。",
+    "example": "A few minutes of reading can be useful.",
+    "exampleJa": "数分の読書でも役に立つことがある。"
+  },
+  {
+    "head": "start with",
+    "forms": [
+      "start with",
+      "start by"
+    ],
+    "meaning": "～から始める",
+    "alternatives": "begin with ～から始める／begin by ～することから始める",
+    "note": "start with + 名詞、start by + 動名詞。具体的な行動の提案に使える。",
+    "example": "Students can start by reading a short book.",
+    "exampleJa": "生徒は短い本を読むことから始められる。"
+  },
+  {
+    "head": "keep a diary",
+    "forms": [
+      "keep a diary",
+      "keeping a diary",
+      "write a diary",
+      "writing a diary"
+    ],
+    "meaning": "日記をつける",
+    "alternatives": "keep a journal 日誌をつける／record experiences 経験を記録する",
+    "note": "keep a diary は継続的な記録を表す自然な表現。journal は振り返りや研究記録にも使う。",
+    "example": "Keeping a diary can help students reflect on their experiences.",
+    "exampleJa": "日記をつけることは生徒が経験を振り返る助けになる。"
+  },
+  {
+    "head": "a few",
+    "forms": [
+      "a few"
+    ],
+    "meaning": "少数の・いくつかの",
+    "alternatives": "several いくつかの／few ほとんどない",
+    "note": "a few は肯定的にいくつかある。few はほとんどないという否定的な意味。可算名詞複数に使う。",
+    "example": "Students can write a few lines each night.",
+    "exampleJa": "生徒は毎晩数行書ける。"
+  },
+  {
+    "head": "tired",
+    "forms": [
+      "tired"
+    ],
+    "meaning": "疲れた",
+    "alternatives": "exhausted ひどく疲れた／sleepy 眠い",
+    "note": "tired は疲労、sleepy は眠気、exhausted は強い疲労。",
+    "example": "Students may feel tired after a busy day.",
+    "exampleJa": "生徒は忙しい一日の後に疲れを感じることがある。"
+  },
+  {
+    "head": "go to bed",
+    "forms": [
+      "go to bed",
+      "going to bed"
+    ],
+    "meaning": "寝る・就寝する",
+    "alternatives": "fall asleep 眠りにつく／get some rest 休息を取る",
+    "note": "go to bed は寝床に入ること、fall asleep は眠りに落ちること。",
+    "example": "Students can try going to bed earlier.",
+    "exampleJa": "生徒は早めに寝るよう試せる。"
+  },
+  {
+    "head": "plan",
+    "forms": [
+      "plan",
+      "plans",
+      "planning",
+      "planned"
+    ],
+    "meaning": "計画する・計画",
+    "alternatives": "prepare 準備する／schedule 日程を組む",
+    "note": "plan to do / plan 名詞。schedule は日時や順序を設定すること。",
+    "example": "Families can plan their meals in advance.",
+    "exampleJa": "家庭は事前に食事を計画できる。"
+  },
+  {
+    "head": "plastic",
+    "forms": [
+      "plastic"
+    ],
+    "meaning": "プラスチック",
+    "alternatives": "single-use plastic 使い捨てプラスチック／reusable materials 再利用可能な素材",
+    "note": "plastic は材料として通常不可算。single-use は一度の使用を想定したこと。",
+    "example": "We should reduce unnecessary plastic use.",
+    "exampleJa": "不要なプラスチック使用を減らすべきだ。"
+  },
+  {
+    "head": "less",
+    "forms": [
+      "less"
+    ],
+    "meaning": "より少ない",
+    "alternatives": "fewer より少ない／a smaller amount of より少量の",
+    "note": "less は不可算名詞や程度、fewer は可算名詞複数に使うのが基本。less plastic / fewer bags。",
+    "example": "We can use less paper and buy fewer notebooks.",
+    "exampleJa": "紙の使用を減らしノートを買う冊数を減らせる。"
+  },
+  {
+    "head": "only once",
+    "forms": [
+      "only once"
+    ],
+    "meaning": "一度だけ",
+    "alternatives": "a single time 一度だけ／repeatedly 繰り返し（対比）",
+    "note": "once は一回、only は限定。used only once は受動態で「一度だけ使われる」。",
+    "example": "Some items are used only once.",
+    "exampleJa": "一度だけ使われる製品もある。"
+  },
+  {
+    "head": "many times",
+    "forms": [
+      "many times"
+    ],
+    "meaning": "何度も",
+    "alternatives": "repeatedly 繰り返し／again and again 何度も",
+    "note": "many times は回数の多さ、repeatedly は反復を示す改まった副詞。",
+    "example": "We can use the same bag many times.",
+    "exampleJa": "同じ袋を何度も使える。"
+  },
+  {
+    "head": "paper",
+    "forms": [
+      "paper"
+    ],
+    "meaning": "紙",
+    "alternatives": "sheet 紙一枚／worksheet 学習プリント",
+    "note": "材料の paper は通常不可算。a sheet of paper は一枚の紙。a paper は論文なども意味する。",
+    "example": "We can save paper by using both sides.",
+    "exampleJa": "両面を使って紙を節約できる。"
+  },
+  {
+    "head": "both sides",
+    "forms": [
+      "both sides"
+    ],
+    "meaning": "両面・双方",
+    "alternatives": "each side それぞれの面／on both sides 両側で",
+    "note": "both + 複数名詞。both sides of a sheet は紙の両面。議論では対立する双方も表す。",
+    "example": "Students can use both sides of a sheet.",
+    "exampleJa": "生徒は紙の両面を使える。"
+  },
+  {
+    "head": "unfamiliar",
+    "forms": [
+      "unfamiliar"
+    ],
+    "meaning": "慣れない・よく知らない",
+    "alternatives": "unknown 未知の／new 新しい",
+    "note": "unfamiliar to 人 は人にとってなじみがない。be unfamiliar with は～をよく知らない。",
+    "example": "A new school can feel unfamiliar.",
+    "exampleJa": "新しい学校はなじみがないように感じられる。"
+  },
+  {
+    "head": "classmate",
+    "forms": [
+      "classmate",
+      "classmates"
+    ],
+    "meaning": "クラスメート",
+    "alternatives": "schoolmate 同じ学校の生徒／peer 同年代・同じ立場の人",
+    "note": "classmate は同じクラス、schoolmate は同じ学校、peer は同等の立場を含む。",
+    "example": "Students should welcome new classmates.",
+    "exampleJa": "生徒は新しいクラスメートを歓迎すべきだ。"
+  },
+  {
+    "head": "neighbor",
+    "forms": [
+      "neighbor",
+      "neighbors"
+    ],
+    "meaning": "近所の人",
+    "alternatives": "local resident 地域住民／community member 地域の一員",
+    "note": "neighbor は近隣に住む人。米綴り neighbor、英綴り neighbour。",
+    "example": "We can greet our neighbors.",
+    "exampleJa": "近所の人に挨拶できる。"
+  },
+  {
+    "head": "one another",
+    "forms": [
+      "one another",
+      "each other"
+    ],
+    "meaning": "互いに",
+    "alternatives": "mutually 相互に／together 一緒に",
+    "note": "each other と one another は一般に相互性を表す。together は一緒に行動すること。",
+    "example": "Students can learn from one another.",
+    "exampleJa": "生徒は互いに学べる。"
+  },
+  {
+    "head": "friendly",
+    "forms": [
+      "friendly",
+      "friendlier"
+    ],
+    "meaning": "親しみやすい・友好的な",
+    "alternatives": "welcoming 歓迎するような／kind 親切な",
+    "note": "friendly は接しやすい態度、welcoming は歓迎する気持ち、kind は親切な行為・性質。",
+    "example": "A friendly greeting can help new students feel welcome.",
+    "exampleJa": "親しみやすい挨拶は新しい生徒が歓迎を感じる助けになる。"
+  },
+  {
+    "head": "task",
+    "forms": [
+      "task",
+      "tasks"
+    ],
+    "meaning": "課題・作業",
+    "alternatives": "assignment 提出課題／activity 活動",
+    "note": "task は達成すべき作業、assignment は割り当てられた課題、activity は活動全般。",
+    "example": "Many tasks can be done in groups.",
+    "exampleJa": "多くの課題はグループで行える。"
+  },
+  {
+    "head": "role",
+    "forms": [
+      "role",
+      "roles"
+    ],
+    "meaning": "役割",
+    "alternatives": "duty 義務・担当／responsibility 責任",
+    "note": "role は集団内の役割、duty は果たすべき義務、responsibility は責任・担当。",
+    "example": "Every group member should have a clear role.",
+    "exampleJa": "各グループメンバーには明確な役割があるべきだ。"
+  },
+  {
+    "head": "make sure",
+    "forms": [
+      "make sure",
+      "makes sure"
+    ],
+    "meaning": "必ず～するようにする・確認する",
+    "alternatives": "ensure 確実にする／check 確認する",
+    "note": "make sure that節、make sure to do。ensure は論述で改まった表現。",
+    "example": "Teachers should make sure everyone has a role.",
+    "exampleJa": "先生は全員に役割があるようにすべきだ。"
+  },
+  {
+    "head": "skill",
+    "forms": [
+      "skill",
+      "skills"
+    ],
+    "meaning": "技能・能力",
+    "alternatives": "ability 能力／competence 適切に行う能力",
+    "note": "skill は練習で身につける具体的技能。ability は広い能力、competence は一定水準で行える能力。",
+    "example": "Club activities can develop teamwork skills.",
+    "exampleJa": "部活動は協働の技能を育てられる。"
+  },
+  {
+    "head": "foreign language",
+    "forms": [
+      "foreign language",
+      "foreign languages"
+    ],
+    "meaning": "外国語",
+    "alternatives": "additional language 追加で学ぶ言語／second language 第二言語",
+    "note": "foreign language は地域で日常的に使われない言語の意味にもなる。second language は母語以外の習得言語。",
+    "example": "Studying foreign languages can broaden our perspectives.",
+    "exampleJa": "外国語学習は視野を広げられる。"
+  },
+  {
+    "head": "around the world",
+    "forms": [
+      "around the world"
+    ],
+    "meaning": "世界中で・世界各地の",
+    "alternatives": "worldwide 世界中で／globally 世界規模で",
+    "note": "around the world は平易な表現。globally は規模・視点を示す論述にも使う。",
+    "example": "People around the world have different traditions.",
+    "exampleJa": "世界各地の人々には異なる伝統がある。"
+  },
+  {
+    "head": "discover",
+    "forms": [
+      "discover",
+      "discovers",
+      "discovering"
+    ],
+    "meaning": "発見する・知る",
+    "alternatives": "find out 知る／explore 探究する",
+    "note": "discover は未知だったものを見つける、find out は情報を知る、explore は詳しく探究する。",
+    "example": "Students can discover new ways of seeing the world.",
+    "exampleJa": "生徒は世界の新しい見方を発見できる。"
+  },
+  {
+    "head": "culture",
+    "forms": [
+      "culture",
+      "cultures",
+      "cultural"
+    ],
+    "meaning": "文化・文化の",
+    "alternatives": "tradition 伝統／custom 慣習",
+    "note": "culture は価値観・言語・生活様式などを含む広い概念。tradition/custom はその一部。",
+    "example": "Learning about other cultures can encourage respect.",
+    "exampleJa": "異文化学習は尊重を促せる。"
+  },
+  {
+    "head": "disaster",
+    "forms": [
+      "disaster",
+      "disasters"
+    ],
+    "meaning": "災害",
+    "alternatives": "emergency 緊急事態／hazard 危険要因",
+    "note": "disaster は大きな被害をもたらす事態、hazard は潜在的な危険、emergency は緊急対応が必要な事態。",
+    "example": "Schools should prepare for disasters.",
+    "exampleJa": "学校は災害に備えるべきだ。"
+  },
+  {
+    "head": "safety",
+    "forms": [
+      "safety",
+      "safe",
+      "safely"
+    ],
+    "meaning": "安全・安全な",
+    "alternatives": "security 安全保障・防犯／protection 保護",
+    "note": "safety は事故・危害からの安全、security は脅威・侵入からの保護にも使う。",
+    "example": "Schools should consider road safety.",
+    "exampleJa": "学校は交通安全を考慮すべきだ。"
+  },
+  {
+    "head": "travel to school",
+    "forms": [
+      "travel to school",
+      "walk to school",
+      "cycle to school"
+    ],
+    "meaning": "通学する・徒歩や自転車で通学する",
+    "alternatives": "commute to school 通学する／get to school 学校に着く",
+    "note": "travel to school は移動全般。walk/cycle は移動手段を具体化する。",
+    "example": "Students travel to school in different ways.",
+    "exampleJa": "生徒はさまざまな方法で通学する。"
+  },
+  {
+    "head": "throw away",
+    "forms": [
+      "throw away",
+      "thrown away"
+    ],
+    "meaning": "捨てる",
+    "alternatives": "discard 廃棄する／dispose of 処分する",
+    "note": "throw away は日常的、discard/dispose of は改まった表現。受動態は be thrown away。",
+    "example": "Usable food should not be thrown away unnecessarily.",
+    "exampleJa": "食べられる食品を不必要に捨てるべきではない。"
+  },
+  {
+    "head": "carefully",
+    "forms": [
+      "carefully",
+      "careful"
+    ],
+    "meaning": "慎重に・慎重な",
+    "alternatives": "thoughtfully よく考えて／deliberately 意図的に",
+    "note": "carefully は注意深さ、thoughtfully は配慮・熟考、deliberately は意図性を強調。",
+    "example": "People should think carefully before buying clothes.",
+    "exampleJa": "人々は服を買う前によく考えるべきだ。"
+  },
+  {
+    "head": "public spaces",
+    "forms": [
+      "public spaces",
+      "public space"
+    ],
+    "meaning": "公共空間",
+    "alternatives": "public facilities 公共施設／shared spaces 共有空間",
+    "note": "public space は公衆が利用する場所。facility は目的を持った施設・設備。",
+    "example": "Cities should make public spaces accessible.",
+    "exampleJa": "都市は公共空間を利用しやすくすべきだ。"
+  },
+  {
+    "head": "take part in",
+    "forms": [
+      "take part in"
+    ],
+    "meaning": "～に参加する",
+    "alternatives": "participate in ～に参加する／join ～に加わる",
+    "note": "take part in と participate in は活動への参加。join は団体や活動に加わる。",
+    "example": "All students should have a chance to take part in school events.",
+    "exampleJa": "全生徒に学校行事へ参加する機会があるべきだ。"
+  },
+  {
+    "head": "strength",
+    "forms": [
+      "strength",
+      "strengths"
+    ],
+    "meaning": "強み・力",
+    "alternatives": "ability 能力／advantage 利点",
+    "note": "strength は人の得意な点や力。advantage は有利な条件、ability は能力。",
+    "example": "Students can discover their own strengths.",
+    "exampleJa": "生徒は自分の強みを発見できる。"
+  },
+  {
+    "head": "local",
+    "forms": [
+      "local",
+      "locally"
+    ],
+    "meaning": "地元の・地域の",
+    "alternatives": "regional 地域の／community-based 地域主体の",
+    "note": "local は特定の地域に近いこと。regional はより広い地域、community-based は地域主体の活動。",
+    "example": "Tourism can support locally produced goods.",
+    "exampleJa": "観光は地元産の商品を支援できる。"
+  },
+  {
+    "head": "gather",
+    "forms": [
+      "gather",
+      "gathers",
+      "gathering"
+    ],
+    "meaning": "集まる・集める",
+    "alternatives": "assemble 集まる／collect 集める",
+    "note": "gather は人が集まる意味と情報などを集める意味。collect は集める行為。",
+    "example": "Visitors often gather at popular sites.",
+    "exampleJa": "旅行者は人気の場所に集まることが多い。"
+  },
+  {
+    "head": "reach",
+    "forms": [
+      "reach",
+      "reaches",
+      "reaching"
+    ],
+    "meaning": "届く・到達する",
+    "alternatives": "access 利用する／get to ～に着く",
+    "note": "reach は前置詞を使わず目的語を取る。情報やサービスが対象者に届く意味にも使う。",
+    "example": "Public services should reach people who need them.",
+    "exampleJa": "公共サービスは必要とする人に届くべきだ。"
+  },
+  {
+    "head": "crowd",
+    "forms": [
+      "crowd",
+      "crowds",
+      "crowded"
+    ],
+    "meaning": "群衆・混雑した",
+    "alternatives": "congestion 混雑／a large group 大きな集団",
+    "note": "crowd は人の集まり、congestion は交通や場所の混雑状態。crowded with 人・物。",
+    "example": "Large crowds can create pressure on public spaces.",
+    "exampleJa": "大勢の人は公共空間に負担をかけることがある。"
+  },
+  {
+    "head": "advice",
+    "forms": [
+      "advice"
+    ],
+    "meaning": "助言",
+    "alternatives": "guidance 指導・助言／recommendation 推奨",
+    "note": "advice は不可算名詞。a piece of advice は助言一つ。advise は動詞。",
+    "example": "People should seek reliable advice.",
+    "exampleJa": "人々は信頼できる助言を求めるべきだ。"
+  },
+  {
+    "head": "environmentally friendly",
+    "forms": [
+      "environmentally friendly"
+    ],
+    "meaning": "環境に配慮した",
+    "alternatives": "eco-friendly 環境に優しい／sustainable 持続可能な",
+    "note": "環境負荷が比較的小さいことを示すが、具体的な根拠が必要。sustainable は長期的維持可能性まで含み得る。",
+    "example": "Consumers should examine environmentally friendly claims carefully.",
+    "exampleJa": "消費者は環境に優しいという主張を慎重に調べるべきだ。"
+  },
+  {
+    "head": "predictable",
+    "forms": [
+      "predictable"
+    ],
+    "meaning": "予測可能な",
+    "alternatives": "foreseeable 予見できる／stable 安定した",
+    "note": "predictable は予測できること、stable は変化が少ないこと。",
+    "example": "Predictable costs make planning easier.",
+    "exampleJa": "予測可能な費用は計画を立てやすくする。"
+  },
+  {
+    "head": "what",
+    "forms": [
+      "what do you",
+      "what should",
+      "what makes",
+      "what happens",
+      "what can",
+      "what skills",
+      "what would"
+    ],
+    "meaning": "何を・どんな～を問う表現",
+    "alternatives": "Which 選択肢の中のどれ／How どのように",
+    "note": "疑問文は読み手に論題を考えさせるHookに使える。What makes ...? は何が主語かを問うので do を入れない。",
+    "example": "What makes a school welcoming?",
+    "exampleJa": "何が学校を歓迎される場所にするだろうか。"
+  },
+  {
+    "head": "do you",
+    "forms": [
+      "do you"
+    ],
+    "meaning": "～しますか",
+    "alternatives": "Have you ever ...? ～したことがありますか／How often ...? どのくらいの頻度で～しますか",
+    "note": "Yes/Noの疑問文は身近な経験に結び付けるHookに適する。問いかけの後に論題・主張を明示する。",
+    "example": "Do you read every day?",
+    "exampleJa": "毎日読書をしますか。"
+  },
+  {
+    "head": "how much",
+    "forms": [
+      "how much"
+    ],
+    "meaning": "どれだけの量・程度",
+    "alternatives": "how many いくつの／to what extent どの程度",
+    "note": "how much + 不可算名詞、how many + 可算名詞複数。to what extent は程度を問う論述的表現。",
+    "example": "How much paper do you use at school?",
+    "exampleJa": "学校でどれだけ紙を使いますか。"
+  }
+]){const old=map.get(item.head);map.set(item.head,{...old,...item,forms:[...new Set([...(old?.forms||[]),...(item.forms||[])])]});}const because=map.get('because');if(because)because.forms=['because','this is because'];lex.entries=[...map.values()];})();
