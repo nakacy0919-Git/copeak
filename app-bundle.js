@@ -19211,7 +19211,7 @@ const spokenWords =
     // from the Accuracy numerator and denominator. Full text remains visible.
     const exclusionPlan = globalThis.CopeakScoreExclusions.selectScoredTokens(
         scoringTargetArray,
-        currentCustomLesson?.scoreExclusions || [],
+        globalThis.CopeakScoreExclusions.lessonPhrases(currentCustomLesson),
         phrase => buildSpeechComparisonUnits(phrase, lang).map(unit => unit.token)
     );
     const alignment =
@@ -19222,8 +19222,10 @@ const spokenWords =
 
 
     const excludedTargetIndexes = new Set(exclusionPlan.excludedIndexes);
-    const matchCount = [...alignment.matchedTargetIndexes]
-        .filter(index => !excludedTargetIndexes.has(index)).length;
+    // Score only ordinary English. Preserve the full alignment for transcript display.
+    const matchCount = excludedTargetIndexes.size
+        ? alignSpeechTokens(spokenWords, exclusionPlan.tokens).matchCount
+        : alignment.matchCount;
 
 
     const transcriptLineBreaks = getTranscriptDisplayBreaks(
@@ -19421,8 +19423,10 @@ spokenComparisonUnits.forEach(
     // Reading Performance (0-100): WCPM against the target, capped by
     // Accuracy. It is NOT a reading comprehension measurement.
     const rawTargetWcpm = typeof targetWpm !== 'undefined' ? Number(targetWpm) : 130;
-    const targetWcpm = Number.isFinite(rawTargetWcpm) && rawTargetWcpm > 0
+    const fullTargetWcpm = Number.isFinite(rawTargetWcpm) && rawTargetWcpm > 0
         ? rawTargetWcpm : 130;
+    // A lesson's excluded words must not lower its attainable performance score.
+    const targetWcpm = fullTargetWcpm * (validTargetWordCount / scoringTargetArray.length);
     const elapsedReadingMinutes = recordStartTime > 0
         ? Math.max((Date.now() - recordStartTime) / 60000, 0.01) : 0;
     // Character-based Accuracy must not be mistaken for correct *words*
@@ -19921,6 +19925,14 @@ function getMicCheckTargetText() {
     }
 
 
+    const lang = getCurrentLessonLang();
+    const exclusions = globalThis.CopeakScoreExclusions.lessonPhrases(currentCustomLesson);
+    if (/^en(?:-|$)/i.test(lang) && exclusions.length) {
+        const safeText = globalThis.CopeakScoreExclusions.pickMicCheckText(
+            source, exclusions, value => segmentSpeechText(value, lang),
+            value => buildSpeechComparisonUnits(value, lang), MIC_CHECK_WORDS);
+        if (safeText !== null) return safeText;
+    }
     const segments =
         segmentSpeechText(
             source.trim(),

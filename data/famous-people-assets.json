@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "purpose": "Maps user-supplied biography thumbnails and narration to the 32 original scripts.",
-  "totalScripts": 32,
+  "purpose": "Maps biography thumbnails and narration to original scripts; pending media is activated only when files exist.",
+  "totalScripts": 33,
   "entries": [
     {
       "sourceId": "bio-001",
@@ -258,6 +258,14 @@
       "audioPath": "./audio/library/bio-032.mp3",
       "thumbnailStatus": "registered",
       "audioStatus": "registered"
+    },
+    {
+      "sourceId": "bio-033",
+      "title": "Masao Kunihiro: The Power of Reading Aloud",
+      "thumbnail": "./assets/famous-people/masao-kunihiro.webp",
+      "audioPath": "./audio/library/bio-033.mp3",
+      "thumbnailStatus": "pending-upload",
+      "audioStatus": "pending-upload"
     }
   ]
 }

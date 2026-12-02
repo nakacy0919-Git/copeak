@@ -81,7 +81,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Mika"
+      ]
     },
     {
       "sourceId": "cert-3-02",
@@ -105,7 +108,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Ken"
+      ]
     },
     {
       "sourceId": "cert-pre2-01",
@@ -297,7 +303,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Rina"
+      ]
     },
     {
       "sourceId": "exam-03",
@@ -321,7 +330,11 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Aya",
+        "Leo"
+      ]
     },
     {
       "sourceId": "exam-04",
@@ -369,7 +382,12 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "University A",
+        "University B",
+        "University C"
+      ]
     },
     {
       "sourceId": "exam-06",
@@ -633,7 +651,12 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Liam",
+        "Australia",
+        "Japan"
+      ]
     },
     {
       "sourceId": "school-03",
@@ -897,7 +920,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Singapore"
+      ]
     },
     {
       "sourceId": "real-02",
@@ -921,7 +947,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Riverside Hotel"
+      ]
     },
     {
       "sourceId": "real-03",
@@ -945,7 +974,11 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Central Station",
+        "West Junction"
+      ]
     },
     {
       "sourceId": "real-04",
@@ -969,7 +1002,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Green Street Clinic"
+      ]
     },
     {
       "sourceId": "real-05",
@@ -1209,7 +1245,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Hana"
+      ]
     },
     {
       "sourceId": "story-02",
@@ -1233,7 +1272,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Jun"
+      ]
     },
     {
       "sourceId": "story-03",
@@ -1257,7 +1299,10 @@
       ],
       "isPreset": true,
       "copeakLibrary": true,
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Aiko"
+      ]
     },
     {
       "sourceId": "bio-001",
@@ -1284,7 +1329,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/shohei-ohtani.webp",
       "audioPath": "./audio/library/bio-001.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Shohei Ohtani",
+        "Japan",
+        "United States"
+      ]
     },
     {
       "sourceId": "bio-002",
@@ -1311,7 +1361,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/naomi-osaka.webp",
       "audioPath": "./audio/library/bio-002.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Naomi Osaka",
+        "Japan",
+        "United States"
+      ]
     },
     {
       "sourceId": "bio-003",
@@ -1338,7 +1393,10 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/taylor-swift.webp",
       "audioPath": "./audio/library/bio-003.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Taylor Swift"
+      ]
     },
     {
       "sourceId": "bio-004",
@@ -1365,7 +1423,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/lionel-messi.webp",
       "audioPath": "./audio/library/bio-004.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Lionel Messi",
+        "Argentina",
+        "Messi",
+        "Messi's"
+      ]
     },
     {
       "sourceId": "bio-005",
@@ -1392,7 +1456,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/jackie-chan.webp",
       "audioPath": "./audio/library/bio-005.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Jackie Chan",
+        "Hong Kong"
+      ]
     },
     {
       "sourceId": "bio-006",
@@ -1419,7 +1487,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/yuzuru-hanyu.webp",
       "audioReady": true,
-      "audioPath": "./audio/library/bio-006.mp3"
+      "audioPath": "./audio/library/bio-006.mp3",
+      "scoreExclusions": [
+        "Yuzuru Hanyu",
+        "Japan",
+        "Hanyu",
+        "Olympic"
+      ]
     },
     {
       "sourceId": "bio-007",
@@ -1446,7 +1520,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/simone-biles.webp",
       "audioPath": "./audio/library/bio-007.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Simone Biles",
+        "Biles"
+      ]
     },
     {
       "sourceId": "bio-008",
@@ -1473,7 +1551,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/emma-watson.webp",
       "audioPath": "./audio/library/bio-008.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Emma Watson",
+        "Harry Potter"
+      ]
     },
     {
       "sourceId": "bio-009",
@@ -1500,7 +1582,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/steve-jobs.webp",
       "audioPath": "./audio/library/bio-009.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Steve Jobs",
+        "Apple",
+        "California",
+        "Jobs"
+      ]
     },
     {
       "sourceId": "bio-010",
@@ -1527,7 +1615,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/malala-yousafzai.webp",
       "audioPath": "./audio/library/bio-010.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Malala Yousafzai",
+        "Pakistan",
+        "Nobel Peace Prize",
+        "Malala"
+      ]
     },
     {
       "sourceId": "bio-011",
@@ -1554,7 +1648,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-011.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/hayao-miyazaki.webp"
+      "thumbnail": "./assets/famous-people/hayao-miyazaki.webp",
+      "scoreExclusions": [
+        "Hayao Miyazaki",
+        "Studio Ghibli",
+        "Miyazaki's",
+        "Japan"
+      ]
     },
     {
       "sourceId": "bio-012",
@@ -1581,7 +1681,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-012.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/jane-goodall.webp"
+      "thumbnail": "./assets/famous-people/jane-goodall.webp",
+      "scoreExclusions": [
+        "Jane Goodall",
+        "Tanzania",
+        "Goodall's"
+      ]
     },
     {
       "sourceId": "bio-013",
@@ -1608,7 +1713,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-013.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/mark-rober.webp"
+      "thumbnail": "./assets/famous-people/mark-rober.webp",
+      "scoreExclusions": [
+        "Mark Rober",
+        "Rober's"
+      ]
     },
     {
       "sourceId": "bio-014",
@@ -1635,7 +1744,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/mrbeast.webp",
       "audioPath": "./audio/library/bio-014.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "MrBeast",
+        "Jimmy Donaldson"
+      ]
     },
     {
       "sourceId": "bio-015",
@@ -1662,7 +1775,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-015.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/keanu-reeves.webp"
+      "thumbnail": "./assets/famous-people/keanu-reeves.webp",
+      "scoreExclusions": [
+        "Keanu Reeves",
+        "Canada",
+        "Reeves"
+      ]
     },
     {
       "sourceId": "bio-016",
@@ -1689,7 +1807,14 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-016.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/marie-curie.webp"
+      "thumbnail": "./assets/famous-people/marie-curie.webp",
+      "scoreExclusions": [
+        "Marie Curie",
+        "Poland",
+        "France",
+        "Nobel Prizes",
+        "Curie's"
+      ]
     },
     {
       "sourceId": "bio-017",
@@ -1716,7 +1841,14 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-017.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/barack-obama.webp"
+      "thumbnail": "./assets/famous-people/barack-obama.webp",
+      "scoreExclusions": [
+        "Barack Obama",
+        "United States",
+        "White House",
+        "Chicago",
+        "Obama"
+      ]
     },
     {
       "sourceId": "bio-018",
@@ -1743,7 +1875,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/michelle-obama.webp",
       "audioPath": "./audio/library/bio-018.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Michelle Obama",
+        "Chicago"
+      ]
     },
     {
       "sourceId": "bio-019",
@@ -1770,7 +1906,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/tom-hanks.webp",
       "audioPath": "./audio/library/bio-019.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Tom Hanks",
+        "Hanks"
+      ]
     },
     {
       "sourceId": "bio-020",
@@ -1797,7 +1937,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-020.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/ken-watanabe.webp"
+      "thumbnail": "./assets/famous-people/ken-watanabe.webp",
+      "scoreExclusions": [
+        "Ken Watanabe",
+        "Watanabe's"
+      ]
     },
     {
       "sourceId": "bio-021",
@@ -1824,7 +1968,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-021.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/greta-thunberg.webp"
+      "thumbnail": "./assets/famous-people/greta-thunberg.webp",
+      "scoreExclusions": [
+        "Greta Thunberg",
+        "Sweden",
+        "Thunberg's"
+      ]
     },
     {
       "sourceId": "bio-022",
@@ -1851,7 +2000,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/mkbhd.webp",
       "audioPath": "./audio/library/bio-022.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Marques Brownlee",
+        "MKBHD",
+        "Brownlee's"
+      ]
     },
     {
       "sourceId": "bio-023",
@@ -1878,7 +2032,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-023.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/katalin-kariko.webp"
+      "thumbnail": "./assets/famous-people/katalin-kariko.webp",
+      "scoreExclusions": [
+        "Katalin Kariko",
+        "Kariko",
+        "Nobel Prize in Physiology or Medicine"
+      ]
     },
     {
       "sourceId": "bio-024",
@@ -1905,7 +2064,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-024.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/akira-yoshino.webp"
+      "thumbnail": "./assets/famous-people/akira-yoshino.webp",
+      "scoreExclusions": [
+        "Akira Yoshino",
+        "Yoshino's",
+        "Nobel Prize in Chemistry"
+      ]
     },
     {
       "sourceId": "bio-025",
@@ -1932,7 +2096,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/nelson-mandela.webp",
       "audioPath": "./audio/library/bio-025.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Nelson Mandela",
+        "South Africa's",
+        "Mandela's"
+      ]
     },
     {
       "sourceId": "bio-026",
@@ -1959,7 +2128,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/wangari-maathai.webp",
       "audioPath": "./audio/library/bio-026.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Wangari Maathai",
+        "Green Belt Movement",
+        "Nobel Peace Prize",
+        "Maathai's"
+      ]
     },
     {
       "sourceId": "bio-027",
@@ -1986,7 +2161,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/shinya-yamanaka.webp",
       "audioPath": "./audio/library/bio-027.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Shinya Yamanaka",
+        "Yamanaka",
+        "Nobel Prize in Physiology or Medicine"
+      ]
     },
     {
       "sourceId": "bio-028",
@@ -2013,7 +2193,14 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/satya-nadella.webp",
       "audioPath": "./audio/library/bio-028.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Satya Nadella",
+        "India",
+        "United States",
+        "Microsoft",
+        "Nadella's"
+      ]
     },
     {
       "sourceId": "bio-029",
@@ -2040,7 +2227,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-029.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/katherine-johnson.webp"
+      "thumbnail": "./assets/famous-people/katherine-johnson.webp",
+      "scoreExclusions": [
+        "Katherine Johnson",
+        "United States",
+        "NASA",
+        "Johnson's"
+      ]
     },
     {
       "sourceId": "bio-030",
@@ -2067,7 +2260,13 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/tim-berners-lee.webp",
       "audioPath": "./audio/library/bio-030.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Tim Berners-Lee",
+        "World Wide Web",
+        "CERN",
+        "Berners-Lee"
+      ]
     },
     {
       "sourceId": "bio-031",
@@ -2094,7 +2293,11 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "thumbnail": "./assets/famous-people/meryl-streep.webp",
       "audioPath": "./audio/library/bio-031.mp3",
-      "audioReady": true
+      "audioReady": true,
+      "scoreExclusions": [
+        "Meryl Streep",
+        "Streep's"
+      ]
     },
     {
       "sourceId": "bio-032",
@@ -2121,7 +2324,12 @@
       "sourceNote": "Original factual biography; not a speech transcript or authorized endorsement.",
       "audioPath": "./audio/library/bio-032.mp3",
       "audioReady": true,
-      "thumbnail": "./assets/famous-people/hideki-yukawa.webp"
+      "thumbnail": "./assets/famous-people/hideki-yukawa.webp",
+      "scoreExclusions": [
+        "Hideki Yukawa",
+        "Nobel Prize",
+        "Yukawa's"
+      ]
     },
     {
       "sourceId": "bio-033",
@@ -2149,8 +2357,15 @@
       "copeakLibrary": true,
       "original": true,
       "sourceNote": "Original educational biography, not a quotation or endorsement. References: Masao Kunihiro, 英語の話しかた (1970), https://ndlsearch.ndl.go.jp/books/R100000002-I000001272623 ; 國弘流英語の話しかた (1999), https://www.hanmoto.com/bd/isbn/9784813311843 ; 國弘正雄の英語の学びかた (2006), https://books.rakuten.co.jp/rb/3734355/ .",
-      "audioPath": "",
-      "audioReady": false
+      "audioPath": "./audio/library/bio-033.mp3",
+      "audioReady": false,
+      "scoreExclusions": [
+        "Masao Kunihiro",
+        "shikan rodoku",
+        "Japan"
+      ],
+      "thumbnail": "./assets/famous-people/masao-kunihiro.webp",
+      "mediaPending": true
     },
     {
       "sourceId": "writing-ai-school",

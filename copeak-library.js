@@ -1120,6 +1120,22 @@
             // JSON教材 → Copeak教材形式
             // ==================================
 
+            // Pending bundled media is activated only after an actual asset is available.
+            // Missing media must never create broken thumbnail/player URLs.
+            const pendingMedia = new Map();
+            await Promise.all((library.items || []).filter(item => item.mediaPending).map(async item => {
+                const exists = async (path, prefix) => {
+                    if (!path) return false;
+                    try {
+                        const response = await fetch(path, { method: 'HEAD', cache: 'no-store' });
+                        return response.ok && (response.headers.get('content-type') || '').startsWith(prefix);
+                    } catch (_) { return false; }
+                };
+                const [thumbnail, audio] = await Promise.all([
+                    exists(item.thumbnail, 'image/'), exists(item.audioPath, 'audio/')
+                ]);
+                pendingMedia.set(item.sourceId, { thumbnail, audio });
+            }));
             const prepared =
                 (
                     library.items || []
@@ -1222,7 +1238,8 @@
                                         library.audioEnabled ===
                                             true ||
                                         item.audioReady ===
-                                            true
+                                            true ||
+                                        pendingMedia.get(item.sourceId)?.audio === true
                                     ) &&
                                     item.audioPath
                                 )
@@ -1242,10 +1259,12 @@
                             // New bundled image supersedes the placeholder, but
                             // keeps any existing local thumbnail for other lessons.
                             thumbnail:
-                                item.thumbnail ||
+                                ((!item.mediaPending || pendingMedia.get(item.sourceId)?.thumbnail) ? item.thumbnail : null) ||
                                 existing?.thumbnail ||
                                 null,
 
+
+                            scoreExclusions: globalThis.CopeakScoreExclusions.safeList(item.scoreExclusions || existing?.scoreExclusions || []),
 
                             // ----------------------
                             // 学習履歴

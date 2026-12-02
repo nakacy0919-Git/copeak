@@ -93,7 +93,48 @@
     return { tokens: scored, excludedIndexes: [...excluded].sort((a,b) => a-b), excludedCount: excluded.size };
   }
 
+  function lessonPhrases(lesson) {
+    if (!lesson) return [];
+    const explicit = safeList(lesson.scoreExclusions);
+    // Older installed sample lessons do not necessarily have metadata.
+    const title = String(lesson.title || '');
+    const sample = title.includes('(sample) Malala Yousafzai - UN Speech') ? ['Taliban']
+      : title.includes('(sample) Conversation: New Job') ? ['Mackenzie'] : [];
+    return safeList([...explicit, ...sample]);
+  }
+
+  function pickMicCheckText(source, phrases, segment, comparisonUnits, maxWords = 5) {
+    const text = String(source || '').trim();
+    const units = comparisonUnits(text);
+    const plan = selectScoredTokens(units.map(u => u.token), phrases,
+      value => comparisonUnits(value).map(u => u.token));
+    const excludedWords = new Set();
+    for (const i of plan.excludedIndexes) {
+      for (const wordIndex of units[i].sourceWordIndexes || []) excludedWords.add(wordIndex);
+    }
+    if (!excludedWords.size) return null; // keep historic mic-check behavior
+    let wordIndex = 0;
+    let run = [];
+    let best = [];
+    for (const part of segment(text)) {
+      if (!part.isWord || !part.normalized) {
+        if (run.length) run[run.length - 1] += part.text;
+        continue;
+      }
+      if (excludedWords.has(wordIndex++)) {
+        if (run.length > best.length) best = run.slice();
+        run = [];
+        continue;
+      }
+      run.push(part.text);
+      if (run.length >= maxWords) return run.join('').trim();
+    }
+    if (run.length > best.length) best = run;
+    return best.join('').trim() || 'I am ready to read English.';
+  }
+
   const api = Object.freeze({ parseList, validateList, safeList, suggestNames, selectScoredTokens,
+    lessonPhrases, pickMicCheckText,
     MAX_PHRASES, MAX_CHARS });
   root.CopeakScoreExclusions = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
