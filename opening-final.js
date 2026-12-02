@@ -4,6 +4,8 @@
 // ==========================================
 
 (() => {
+    // Returning users already bypass the opening; do not preload or poll it.
+    if (document.documentElement.classList.contains('cp-opening-seen')) return;
 
     const FINAL_IMAGE_DESKTOP =
     'opening-final.png';
@@ -54,6 +56,12 @@ const FINAL_IMAGE =
                INTRO
                最初は既存ロゴ＋taglineだけ表示
                ---------------------------------- */
+
+            /* Keep the centered logo underneath the artwork during its crossfade. */
+            #dynamicSplashScreen.copeak-final-visible:not(.cp-opening-fallback)::before {
+                content: ''; position: absolute; inset: 0; pointer-events: none;
+                background: url('/logo.png') center / clamp(112px, 18vw, 208px) auto no-repeat;
+            }
 
             #dynamicSplashScreen
             .mach-anim-text,
@@ -415,6 +423,7 @@ and
     // Final画面作成
     // ==========================================
 
+    const openingDeadline = Date.now() + 15000;
     function installFinalOpening() {
 
         const splash =
@@ -425,9 +434,9 @@ and
         if (!splash) {
 
             // ui.jsのSplash生成を少し待つ
-            requestAnimationFrame(
-                installFinalOpening
-            );
+            if (Date.now() < openingDeadline) {
+                requestAnimationFrame(installFinalOpening);
+            }
 
             return;
         }
@@ -581,15 +590,23 @@ window.addEventListener(
         // --------------------------------------
         // Intro → Final
         //
-        // 0～約2.1秒：
-        //   今までのロゴが浮かぶ
-        //
-        // その後：
-        //   今回の画像が浮かび上がる
+        // ロゴ表示から読み込み済みの新しい画像へ直接切り替える
         // --------------------------------------
 
+        let settled = false;
+        let fallbackTimer;
+        const showFallback = () => {
+            if (settled || !splash.isConnected) return;
+            settled = true;
+            clearTimeout(fallbackTimer);
+            splash.classList.add('cp-opening-fallback');
+            finalLayer.remove();
+        };
         const revealFinal =
             () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(fallbackTimer);
 
                 if (
                     !document.body.contains(
@@ -618,14 +635,18 @@ window.addEventListener(
             };
 
 
-        const startReveal =
-            () => {
-
-                setTimeout(
-                    revealFinal,
-                    1400
-                );
-            };
+        // Decode before showing the new artwork; no legacy intro or fixed hold.
+        const startReveal = () => {
+            if (typeof image.decode === 'function') {
+                image.decode().then(revealFinal, () => {
+                    if (image.naturalWidth > 0) revealFinal();
+                    else showFallback();
+                });
+            } else {
+                revealFinal();
+            }
+        };
+        fallbackTimer = setTimeout(showFallback, 15000);
 
 
         if (
@@ -653,7 +674,7 @@ window.addEventListener(
                     console.error(
     '[Copeak Opening] final opening image could not be loaded'
 );
-
+                    showFallback();
                 },
                 {
                     once: true
