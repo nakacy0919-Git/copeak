@@ -248,3 +248,27 @@
 .wc-voca-status{font:650 12px/1.5 system-ui,sans-serif;color:#405d72;margin:0;padding:7px 12px;background:#f5f8fb;flex-shrink:0}
 .wc-voca-frame{border:0;display:block;flex:1;width:100%;min-height:0;background:#fffaf0}
 @media(max-width:760px){.wc-voca-studio{width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:13px}.wc-voca-studio .wc-voca-head{padding:10px 12px;flex-wrap:wrap;gap:8px}.wc-voca-tools{justify-content:flex-start}.wc-voca-tools a,.wc-voca-tools button{font-size:11px;padding:7px 9px}.wc-voca-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.wc-voca-side{max-height:28dvh;padding:10px 12px;border-right:0;border-bottom:1px solid #dce7f0;gap:7px}.wc-voca-terms{max-height:65px;flex-shrink:0}.wc-voca-heading p{display:none}.wc-voca-section-title{font-size:14px}.wc-voca-chip{font-size:13px}}
+
+/* Compact, resizable VocaSheet integration. Scope every change to this popup. */
+.wc-voca-studio{width:calc(100vw - 12px);max-width:none;height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:14px}
+.wc-voca-studio .wc-voca-head{padding:5px 10px;gap:8px;flex-wrap:nowrap;min-height:0;justify-content:space-between}
+.wc-voca-heading{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wc-voca-heading h2{font:750 clamp(15px,1.6vw,21px)/1.2 system-ui,sans-serif;margin:0}
+.wc-voca-heading .wc-vocab-kicker{font-size:9px;white-space:nowrap}
+.wc-voca-tools{flex-shrink:0;gap:5px;flex-wrap:nowrap}
+.wc-voca-tools a,.wc-voca-tools button{font:700 12px/1.2 system-ui,sans-serif;padding:7px 9px;min-height:34px;white-space:nowrap}
+.wc-voca-body{grid-template-columns:min(var(--wc-search-width,220px),max(120px,calc(100% - 360px))) 14px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.wc-voca-side{padding:10px 9px;gap:8px;border-right:0;max-height:none;min-height:0}
+.wc-voca-search{flex-wrap:wrap}.wc-voca-search input{flex:1 1 85px;font-size:14px;padding:7px 6px}.wc-voca-search button{padding:6px 8px;min-height:32px}
+.wc-voca-terms{max-height:150px;flex-shrink:0}.wc-voca-chip{padding:6px 8px;font-size:13px}
+.wc-voca-section-title{font-size:14px}
+.wc-voca-resizer{display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;background:#e5edf4;border-inline:1px solid #d6e1ea;min-width:0;user-select:none;-webkit-user-select:none}
+.wc-voca-grip{width:4px;height:48px;border-radius:3px;background:#859caf;pointer-events:none}
+.wc-voca-resizer:hover,.wc-voca-resizer:focus-visible,.wc-voca-resizing .wc-voca-resizer{background:#ccdfed}
+.wc-voca-resizing,.wc-voca-resizing *{cursor:col-resize!important;user-select:none;-webkit-user-select:none}.wc-voca-resizing iframe{pointer-events:none}
+.wc-voca-body.wc-voca-collapsed{grid-template-columns:minmax(0,1fr)}
+.wc-voca-collapsed .wc-voca-side,.wc-voca-collapsed .wc-voca-resizer{display:none}
+.wc-voca-status{padding:2px 8px;font:600 11px/1.3 system-ui,sans-serif}
+.wc-voca-frame{flex:1 1 0;min-height:0;height:0}
+@media(max-width:1000px){.wc-voca-heading .wc-vocab-kicker{display:none}}
+@media(max-width:640px){.wc-voca-studio .wc-voca-head{flex-wrap:wrap;padding:5px 7px;gap:4px}.wc-voca-tools{flex-wrap:wrap;justify-content:flex-start}.wc-voca-tools a,.wc-voca-tools button{font-size:11px;padding:5px 7px;min-height:32px}.wc-voca-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.wc-voca-resizer{display:none}.wc-voca-side{max-height:22dvh;padding:7px 9px}.wc-voca-terms{max-height:62px}.wc-voca-body.wc-voca-collapsed{grid-template-rows:minmax(0,1fr)}}
