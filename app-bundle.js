@@ -19385,6 +19385,8 @@ spokenComparisonUnits.forEach(
     // Score-only guard: protect gross WPM from a repeated single-pass
     // transcript without changing recognition, displayed text or Accuracy.
     let wpmWordCount = rateWordCount;
+    let wpmReferenceWords = 0;
+    let wpmMeasurement = null;
     if (isFinalResult && hasEnglishMetrics && window.CopeakWpmGuard && currentCustomLesson) {
         try {
             const referenceText = getLessonTranscriptChunks().join(' ');
@@ -19392,6 +19394,7 @@ spokenComparisonUnits.forEach(
                 normalizeEnglishCurrencyText(referenceText, lang), lang
             ).filter(segment => segment.isWord && segment.normalized)
                 .map(segment => segment.normalized);
+            wpmReferenceWords = referenceWords.length;
             wpmWordCount = window.CopeakWpmGuard.count(
                 spokenWordSegments.map(segment => segment.normalized), referenceWords
             );
@@ -19435,6 +19438,9 @@ spokenComparisonUnits.forEach(
                 wpmWordCount /
                 elapsedMinutes
             );
+        if (isFinalResult && window.CopeakWpmHistory) {
+            wpmMeasurement = window.CopeakWpmHistory.metadata(rateWordCount, wpmWordCount, wpmReferenceWords, elapsedMinutes);
+        }
     }
 
 
@@ -19567,6 +19573,7 @@ spokenComparisonUnits.forEach(
                 wpm:
                     currentWpm,
 
+                wpmMeasurement,
                 comp:
                     readingPerformanceScore,
 

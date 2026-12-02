@@ -149,6 +149,7 @@ function initCopeakDedicatedPages() {
     loading:['学習記録を読み込み中…','Loading reading history…','載入學習記錄…','Đang tải…','Memuat…','Loading…','लोड हो रहा है…'],
     best:['最高WPM','Best WPM','最高WPM','WPM tốt nhất','WPM Terbaik','Best WPM','सर्वश्रेष्ठ WPM'],
     covered:['記録済み','recorded','已記錄','đã ghi','tercatat','recorded','दर्ज'],
+    speedNote:['計測根拠が不十分なWPMを集計から保留：','WPM records withheld pending verification: ','暫不統計待確認的WPM：','WPM chưa đủ dữ liệu xác minh: ','WPM yang menunggu verifikasi: ','WPM pending verification: ','सत्यापन हेतु रोके गए WPM: '],
     timeNote:['* 時間は更新後に計測した記録のみ','* Time includes measured sessions only','* 僅計算已測量的時間','* Chỉ tính thời gian đã đo','* Hanya sesi terukur','* Measured sessions only','* केवल दर्ज समय']
   };
   const language=()=>window.CopeakUI?.getLanguage?.()||document.getElementById('appLangSelector')?.value||'ja';
@@ -164,7 +165,7 @@ function initCopeakDedicatedPages() {
       '<div class="cp-journey-switch" role="group" aria-label="Metric"><button type="button" data-cpj-metric="wpm">WPM</button><button type="button" data-cpj-metric="score">Accuracy</button></div>'+
       '<div class="cp-journey-switch" role="group" aria-label="Period"><button type="button" data-cpj-period="30" data-cpj="p30"></button><button type="button" data-cpj-period="90" data-cpj="p90"></button><button type="button" data-cpj-period="all" data-cpj="all"></button></div></div></div>'+
       '<div id="cpj-chart" class="cp-journey-chart" role="img"></div>'+
-      '<div class="cp-journey-footer"><span data-cpj="last"></span><strong id="cpj-last">—</strong><span id="cpj-best" class="cp-journey-best"></span></div>';
+      '<div class="cp-journey-footer"><span data-cpj="last"></span><strong id="cpj-last">—</strong><span id="cpj-best" class="cp-journey-best"></span></div><small id="cpj-speed-note" style="display:block;color:var(--cp-muted,#64748b);font-size:11px;margin-top:4px" hidden></small>';
     activityPanel.addEventListener('click',e=>{const b=e.target.closest('button[data-cpj-metric],button[data-cpj-period]');if(!b)return;if(b.dataset.cpjMetric)metric=b.dataset.cpjMetric;if(b.dataset.cpjPeriod)period=b.dataset.cpjPeriod;renderJourney();});
   }
   function renderJourney(){
@@ -185,6 +186,7 @@ function initCopeakDedicatedPages() {
     set('coverage',t('covered')+' '+durations.length+'/'+journeyLogs.length);
     el('time').parentElement.title=t('timeNote');
     set('best',speeds.length?t('best')+' '+fmt(speeds.reduce((a,b)=>Math.max(a,b),0)):'');
+    const held=journeyLogs.filter(x=>x.wpmHeld).length,note=el('speed-note');if(note){note.hidden=!held;note.style.display=held?'block':'none';note.textContent=held?t('speedNote')+fmt(held):'';}
     set('last',dated.length?new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(dated[dated.length-1].time)):'—');
     const cutoff=new Date();cutoff.setHours(0,0,0,0);if(period!=='all')cutoff.setDate(cutoff.getDate()-Number(period)+1);
     const points=dated.filter(x=>x[metric]!==null&&(period==='all'||x.time>=cutoff.getTime()));
@@ -254,10 +256,20 @@ function initCopeakDedicatedPages() {
       });
       list.appendChild(btn);
     });
+    const referenceCache=new WeakMap();
+    function referenceWords(lesson,lang){
+      const cached=referenceCache.get(lesson);if(cached?.has(lang))return cached.get(lang);
+      try{const text=lesson.type==='dialogue'&&Array.isArray(lesson.dialogue)?lesson.dialogue.map(x=>String(x?.text||'')).join(' '):String(lesson.eng||'');
+        const count=segmentSpeechText(normalizeEnglishCurrencyText(text,lang||'en-US'),lang||'en-US').filter(x=>x.isWord&&x.normalized).length;
+        const values=cached||new Map();values.set(lang,count);referenceCache.set(lesson,values);return count;
+      }catch(_){return null;}
+    }
     journeyLogs=lessons.flatMap(l=>Array.isArray(l.history)?l.history.filter(log=>log&&typeof log==='object').map(log=>{
       const lang=log.scoredLanguage||l.language||l.lang||'';
+      const english=log.readingPerformanceVersion!=='accuracy-only-v1'&&(!lang||/^en(?:-|$)/i.test(lang));
+      const speed=english?(window.CopeakWpmHistory?.assess(log,log.wpmMeasurement?.version===1?null:referenceWords(l,lang))||{wpm:number(log.wpm,1,Infinity),held:false}):{wpm:null,held:false};
       return {time:logTime(log),score:number(log.score,0,100),
-        wpm:log.readingPerformanceVersion==='accuracy-only-v1'||(lang&&!/^en(?:-|$)/i.test(lang))?null:number(log.wpm,1,Infinity),
+        wpm:speed.wpm,wpmHeld:speed.held,
         duration:number(log.durationSeconds,0,Infinity)};
     }):[]);
     loaded=true;renderJourney();
