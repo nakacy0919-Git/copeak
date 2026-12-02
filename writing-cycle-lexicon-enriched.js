@@ -3201,3 +3201,28 @@ const map=new Map(lex.entries.map(e=>[e.head,e]));for(const item of additions){c
     "exampleJa": "学校でどれだけ紙を使いますか。"
   }
 ]){const old=map.get(item.head);map.set(item.head,{...old,...item,forms:[...new Set([...(old?.forms||[]),...(item.forms||[])])]});}const because=map.get('because');if(because)because.forms=['because','this is because'];lex.entries=[...map.values()];})();
+
+window.CopeakWritingLexicon.entries.push(...[
+  {
+    "head": "short",
+    "forms": [
+      "short"
+    ],
+    "meaning": "短い",
+    "alternatives": "brief 短時間の・簡潔な／concise 簡潔な",
+    "note": "short は長さ・時間の短さ、brief は時間や説明の短さ、concise は無駄がなく要点を押さえたこと。",
+    "example": "A diary entry can be short and meaningful.",
+    "exampleJa": "日記の一回分は短くても意味のあるものにできる。"
+  },
+  {
+    "head": "first day",
+    "forms": [
+      "first day"
+    ],
+    "meaning": "初日・最初の日",
+    "alternatives": "opening day 初日／first experience 初めての経験",
+    "note": "on one's first day at school は学校での初日。How did you feel ...? は過去の経験や感情を思い出させるHookに使える。",
+    "example": "How did you feel on your first day at school?",
+    "exampleJa": "学校での初日にどう感じましたか。"
+  }
+]);
