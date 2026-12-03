@@ -17292,6 +17292,44 @@ function clearMicCheckStartWatchdog() {
 // ==========================================
 // ★ SpeechRecognition生成
 // ==========================================
+// iPadOS may identify itself as a Mac when requesting desktop websites.
+function isIPadSpeechRecognition() {
+    const ua = navigator.userAgent || '';
+    return /iPad/i.test(ua) || (/Macintosh|MacIntel/i.test(ua + ' ' + (navigator.platform || '')) &&
+        Number(navigator.maxTouchPoints || 0) > 1);
+}
+function isIPadIndonesianRecognition() {
+    return isIPadSpeechRecognition() && /^id(?:-|$)/i.test(getCurrentLessonLang());
+}
+function offerIPadSpeechReconnect() {
+    clearRecognitionTimers();
+    recognitionRecovering = false;
+    const old = mainRecognition;
+    mainRecognition = null;
+    if (old && !old.__copeakEnded) { try { old.abort(); } catch (_) {} }
+    if (currentInterim.trim()) {
+        accumulatedTranscript = mergeRecognitionChunk(accumulatedTranscript, currentInterim);
+        currentInterim = '';
+    }
+    setRecognitionHealth('warning', '音声認識が停止しました。Your Voice の再接続ボタンを押してください');
+    const display = document.getElementById('recognizedTextDisplay');
+    if (!display) return;
+    display.textContent = accumulatedTranscript;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '🎙 音声認識を再接続';
+    button.className = 'block my-3 mx-auto rounded-xl px-5 py-3 bg-emerald-700 text-white font-bold text-base';
+    button.onclick = () => {
+        if (!isMainRecording || recognitionFinishing || mainRecognition) return;
+        button.remove();
+        recognitionRetryCount = 0;
+        recognitionPassiveRestartCount = 0;
+        if (!accumulatedTranscript) display.textContent = 'Listening... (話してください)';
+        setRecognitionHealth('checking', 'iPadの音声認識を再接続しています…');
+        if (!startRecognitionEngine()) offerIPadSpeechReconnect();
+    };
+    display.appendChild(button);
+}
 function createMainRecognition() {
 
     if (
@@ -17319,7 +17357,7 @@ function createMainRecognition() {
 
     const indonesian = /^id(?:-|$)/i.test(getCurrentLessonLang());
     // Reopen single-utterance sessions after each phrase using onend recovery.
-    rec.continuous = !indonesian;
+    rec.continuous = !indonesian || isIPadIndonesianRecognition();
     rec.lang = getCurrentLessonLang();
     if (indonesian) rec.maxAlternatives = 1;
 
@@ -17488,11 +17526,21 @@ function createMainRecognition() {
             '';
 
 
-        const resultStartIndex =
-    indonesian ? 0 : Math.min(
-        recognitionResultStartIndex,
-        event.results.length
-    );
+        // iPad keeps the live microphone session after the rehearsal.
+    // Skip only the actual rehearsal prefix, not new ASR results.
+    let resultStartIndex = indonesian ? 0 : Math.min(recognitionResultStartIndex, event.results.length);
+    if (indonesian && Array.isArray(rec.__copeakRehearsalPrefix)) {
+        const prefix = rec.__copeakRehearsalPrefix;
+        while (resultStartIndex < prefix.length && resultStartIndex < event.results.length &&
+            String(event.results[resultStartIndex]?.[0]?.transcript || '').trim() === prefix[resultStartIndex]) {
+            resultStartIndex++;
+        }
+        if (resultStartIndex < prefix.length && resultStartIndex < event.results.length) {
+            // Some WebKit sessions replace their result list for a new utterance.
+            rec.__copeakRehearsalPrefix = null;
+            resultStartIndex = 0;
+        }
+    }
 
 
 for (
@@ -17827,7 +17875,7 @@ if (
     const verified = verifiedIndonesianRecognition;
     verifiedIndonesianRecognition = null;
     const rec = /^id(?:-|$)/i.test(getCurrentLessonLang()) && !oldRec &&
-        verified?.__copeakEnded === true
+        !isIPadIndonesianRecognition() && verified?.__copeakEnded === true
         ? verified : createMainRecognition();
     if (rec === verified && rec) {
         Object.assign(rec, rec.__copeakMainHandlers);
@@ -17943,6 +17991,7 @@ function recoverRecognition(
             MAX_RECOGNITION_RETRIES
         ) {
 
+            if (isIPadIndonesianRecognition()) { offerIPadSpeechReconnect(); return; }
             failRecognition(
                 '⚠️ 音声認識が安定しないため、今回の結果は保存していません。もう一度STARTしてください。'
             );
@@ -17967,6 +18016,7 @@ function recoverRecognition(
             MAX_PASSIVE_RESTARTS
         ) {
 
+            if (isIPadIndonesianRecognition()) { offerIPadSpeechReconnect(); return; }
             failRecognition(
                 '⚠️ 音声認識が途中で停止したため、今回の結果は保存していません。もう一度STARTしてください。'
             );
@@ -20515,6 +20565,7 @@ function startMicCheck(
     const target =
         getMicCheckTargetText();
     const indonesianCheck = /^id(?:-|$)/i.test(getCurrentLessonLang());
+    const iPadCheck = isIPadIndonesianRecognition();
     let micHeardSpeech = false;
     let micLastTranscript = '';
 
@@ -20699,7 +20750,7 @@ function startMicCheck(
         rec;
     if (indonesianCheck) {
         rec.lang = 'id-ID';
-        rec.continuous = false;
+        rec.continuous = iPadCheck;
         rec.__copeakMainHandlers = {
             onstart: rec.onstart, onaudiostart: rec.onaudiostart,
             onspeechstart: rec.onspeechstart, onresult: rec.onresult,
@@ -20886,7 +20937,7 @@ rec.onaudiostart =
                 : 0;
             const indonesianReady = (hasFinalResult && (spokenWordCount >= 2 || (spokenWordCount >= 1 && ratio >= 0.5)))
                 || (spokenWordCount >= 2 && ratio >= 0.5);
-            if (indonesianCheck ? !indonesianReady : (!hasFinalResult || ratio < requiredRatio)) {
+            if (indonesianCheck ? (!indonesianReady || (iPadCheck && !hasFinalResult)) : (!hasFinalResult || ratio < requiredRatio)) {
 
                 return;
             }
@@ -20946,7 +20997,23 @@ rec.onerror =
 
 rec.onend =
     mainOnEnd;
-            if (indonesianCheck) {
+            if (iPadCheck) {
+                // Keep the working capture session alive on iPad. Do not stop/start at NEXT.
+                const capturePrefix = results => Array.from(results, item =>
+                    String(item?.[0]?.transcript || '').trim());
+                rec.__copeakRehearsalPrefix = capturePrefix(event.results);
+                rec.onresult = nextEvent => {
+                    if (rec === mainRecognition && !isMainRecording) {
+                        rec.__copeakRehearsalPrefix = capturePrefix(nextEvent.results);
+                    }
+                };
+                rec.onspeechstart = null;
+                rec.onerror = () => { /* onend below makes NEXT start a fresh engine if needed. */ };
+                rec.onend = () => {
+                    rec.__copeakEnded = true;
+                    if (mainRecognition === rec) mainRecognition = null;
+                };
+            } else if (indonesianCheck) {
                 // Start a fresh session on NEXT to keep rehearsal out of scores.
                 recognitionResultStartIndex = 0;
                 clearRecognitionTimers();
@@ -21327,7 +21394,7 @@ clearMicCheckStartWatchdog();
 
 iPhoneMicCheckRecoveryAttempts =
     0;
-    if (/^id(?:-|$)/i.test(getCurrentLessonLang()) && mainRecognition) return;
+    if (/^id(?:-|$)/i.test(getCurrentLessonLang()) && !isIPadIndonesianRecognition() && mainRecognition) return;
     if (
     !micCheckPassed
 ) {
@@ -21428,6 +21495,12 @@ iPhoneMicCheckRecoveryAttempts =
 // NEXTを待っている間に終了していた場合だけ
 // 新しいRecognitionを開始する。
 // ==========================================
+    if (isIPadIndonesianRecognition() && mainRecognition?.__copeakEnded !== true && mainRecognition?.__copeakMainHandlers) {
+        Object.assign(mainRecognition, mainRecognition.__copeakMainHandlers);
+        delete mainRecognition.__copeakMainHandlers;
+        startRecordingSession(true);
+        return;
+    }
 if (
     mainRecognition &&
     mainRecognition.__copeakEnded !== true
