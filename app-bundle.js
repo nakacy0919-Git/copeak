@@ -14838,9 +14838,11 @@ const MAX_IPHONE_MIC_CHECK_RECOVERIES = 1;
 // ★ 多言語対応: 音声認識結果・教材本文の共通分割 / 正規化
 // ==========================================
 function getCurrentLessonLang() {
-    return (typeof currentCustomLesson !== 'undefined' && currentCustomLesson && currentCustomLesson.lang)
-        ? currentCustomLesson.lang
-        : 'en-US';
+    const lesson = typeof currentCustomLesson !== 'undefined' && currentCustomLesson;
+    const lang = String(lesson?.lang || '').trim();
+    if (/^(?:id|in)(?:[-_]id)?$/i.test(lang) || /^(?:indonesian|bahasa indonesia)$/i.test(lang)
+        || (!lang && /indonesian|bahasa indonesia|インドネシア/i.test(lesson?.langName || ''))) return 'id-ID';
+    return lang || 'en-US';
 }
 
 function normalizeSpeechToken(token, lang = 'en-US') {
@@ -20473,6 +20475,9 @@ function startMicCheck(
 
     const target =
         getMicCheckTargetText();
+    const indonesianCheck = /^id(?:-|$)/i.test(getCurrentLessonLang());
+    let micHeardSpeech = false;
+    let micLastTranscript = '';
 
 
     // 教材本文が取得できない場合のみ
@@ -20652,6 +20657,23 @@ function startMicCheck(
 
     mainRecognition =
         rec;
+    if (indonesianCheck) {
+        rec.lang = 'id-ID';
+        const originalSpeechStart = rec.onspeechstart;
+        rec.onspeechstart = event => {
+            if (rec !== mainRecognition) return;
+            micHeardSpeech = true;
+            if (typeof originalSpeechStart === 'function') originalSpeechStart(event);
+            setMicCheckStatus('listening', '🎙️ 声を検出しました。文字起こしを待っています…');
+        };
+    }
+    const micFailureMessage = () => !indonesianCheck
+        ? '声を確認できませんでした。表示された部分をもう一度読んでください。'
+        : micLastTranscript
+            ? '文字起こしはできましたが確認に必要な語数が不足しています。短い文を続けて読んでください。'
+            : micHeardSpeech
+                ? '声は届いていますがインドネシア語の文字起こしが返りません。通信状態やブラウザの音声認識を確認してください。'
+                : '声を検出できませんでした。マイクの選択・使用許可を確認してください。';
 
 
     // ==========================================
@@ -20794,7 +20816,7 @@ rec.onaudiostart =
 
             setMicCheckStatus(
                 'listening',
-                `聞き取っています：${spoken}`
+                `聞き取っています：${(micLastTranscript = spoken)}`
             );
 
 
@@ -20812,10 +20834,13 @@ rec.onaudiostart =
             const requiredRatio = window.CopeakMultilingualScoring
                 ?.micCheckPassRatio(getCurrentLessonLang(), MIC_CHECK_PASS_RATIO)
                 ?? MIC_CHECK_PASS_RATIO;
-            if (
-                !hasFinalResult ||
-                ratio < requiredRatio
-            ) {
+            // Indonesian Mic Check verifies ASR readiness, not pronunciation accuracy.
+            const spokenWordCount = indonesianCheck
+                ? segmentSpeechText(spoken, 'id-ID').filter(part => part.isWord && /\p{L}/u.test(part.normalized)).length
+                : 0;
+            const indonesianReady = (hasFinalResult && (spokenWordCount >= 2 || (spokenWordCount >= 1 && ratio >= 0.5)))
+                || (spokenWordCount >= 2 && ratio >= 0.5);
+            if (indonesianCheck ? !indonesianReady : (!hasFinalResult || ratio < requiredRatio)) {
 
                 return;
             }
@@ -20875,6 +20900,13 @@ rec.onerror =
 
 rec.onend =
     mainOnEnd;
+            if (indonesianCheck) {
+                // Start a fresh session on NEXT to keep rehearsal out of scores.
+                mainRecognition = null;
+                recognitionResultStartIndex = 0;
+                clearRecognitionTimers();
+                try { rec.abort(); } catch (_) {}
+            }
 
 
             setMicCheckStatus(
@@ -21005,7 +21037,7 @@ retryBtn?.classList.add(
 
 
             showMicCheckFailure(
-                '音声認識に失敗しました。もう一度お試しください。'
+                error === 'network' ? '音声認識サービスとの通信に失敗しました。ネット接続を確認してください。' : '音声認識に失敗しました。もう一度お試しください。'
             );
         };
 
@@ -21034,7 +21066,7 @@ retryBtn?.classList.add(
 
 
             showMicCheckFailure(
-                '音声認識が途中で終了しました。もう一度お試しください。'
+                indonesianCheck ? micFailureMessage() : '音声認識が途中で終了しました。もう一度お試しください。'
             );
         };
 
@@ -21053,12 +21085,10 @@ retryBtn?.classList.add(
                 }
 
 
-                showMicCheckFailure(
-                    '声を確認できませんでした。表示された部分をもう一度読んでください。'
-                );
+                showMicCheckFailure(micFailureMessage());
 
             },
-            MIC_CHECK_TIMEOUT
+            indonesianCheck ? 20000 : MIC_CHECK_TIMEOUT
         );
 
 
