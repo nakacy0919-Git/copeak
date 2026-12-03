@@ -1924,12 +1924,11 @@ function createMainRecognition() {
         !isAndroidSpeechRecognition();
 
 
-    rec.continuous =
-        true;
-
-
-    rec.lang =
-        getCurrentLessonLang();
+    const indonesian = /^id(?:-|$)/i.test(getCurrentLessonLang());
+    // Reopen single-utterance sessions after each phrase using onend recovery.
+    rec.continuous = !indonesian;
+    rec.lang = getCurrentLessonLang();
+    if (indonesian) rec.maxAlternatives = 1;
 
 
     // ==========================================
@@ -2021,7 +2020,7 @@ function createMainRecognition() {
 
         setRecognitionHealth(
             'voice',
-            '声を検出しました'
+            indonesian ? '声を検出しました（id-ID）。文の区切りで文字起こしします…' : '声を検出しました'
         );
 
 
@@ -2060,12 +2059,19 @@ function createMainRecognition() {
                 );
 
 
-                recoverRecognition(
-                    'speech-timeout',
-                    true
-                );
+                if (indonesian) {
+                    // Ask for final text before reconnecting, rather than aborting.
+                    try { rec.stop(); } catch (_) {}
+                    recognitionSpeechTimer = setTimeout(() => {
+                        if (rec === mainRecognition && isMainRecording && !recognitionFinishing) {
+                            recoverRecognition('speech-final-timeout', true);
+                        }
+                    }, 4000);
+                    return;
+                }
+                recoverRecognition('speech-timeout', true);
 
-            }, RECOGNITION_SPEECH_TIMEOUT_MS);
+            }, indonesian ? 12000 : RECOGNITION_SPEECH_TIMEOUT_MS);
     };
 
 
@@ -2344,6 +2350,11 @@ rec.onend = () => {
 
 
         // ==========================================
+        // Indonesian single-utterance recognition ends after a phrase.
+        if (indonesian && isMainRecording) {
+            recoverRecognition(recognitionHasResult ? 'id-phrase-end' : 'id-no-result', !recognitionHasResult);
+            return;
+        }
         // ブラウザ側が勝手に終了した場合
         // ==========================================
         if (
@@ -2460,7 +2471,7 @@ recognitionResultStartIndex =
                     true
                 );
 
-            }, RECOGNITION_START_TIMEOUT_MS);
+            }, /^id(?:-|$)/i.test(getCurrentLessonLang()) ? 10000 : RECOGNITION_START_TIMEOUT_MS);
 
 
         return true;
@@ -2494,6 +2505,7 @@ function recoverRecognition(
     countAsFailure = true
 ) {
 
+    const indonesian = /^id(?:-|$)/i.test(getCurrentLessonLang());
     if (
         !isMainRecording ||
         recognitionFinishing ||
@@ -2597,7 +2609,7 @@ function recoverRecognition(
     if (oldRec) {
 
         try {
-            oldRec.abort();
+            if (!indonesian || oldRec.__copeakEnded !== true) oldRec.abort();
         } catch (e) {}
     }
 
@@ -5019,6 +5031,7 @@ function startMicCheck(
     retryBtn?.classList.add(
         'hidden'
     );
+    if (startBtn) startBtn.disabled = false;
 
 
     setMicCheckStatus(
@@ -5056,6 +5069,7 @@ function startMicCheck(
         rec;
     if (indonesianCheck) {
         rec.lang = 'id-ID';
+        rec.continuous = false;
         const originalSpeechStart = rec.onspeechstart;
         rec.onspeechstart = event => {
             if (rec !== mainRecognition) return;
@@ -5295,10 +5309,27 @@ rec.onend =
     mainOnEnd;
             if (indonesianCheck) {
                 // Start a fresh session on NEXT to keep rehearsal out of scores.
-                mainRecognition = null;
                 recognitionResultStartIndex = 0;
                 clearRecognitionTimers();
-                try { rec.abort(); } catch (_) {}
+                // Release the rehearsal engine before allowing the next start.
+                const nextButton = document.getElementById('micCheckStartBtn');
+                if (nextButton) nextButton.disabled = true;
+                const release = () => {
+                    if (mainRecognition === rec) {
+                        mainRecognition = null;
+                        if (micCheckPassed && nextButton) nextButton.disabled = false;
+                    }
+                };
+                rec.onresult = null;
+                rec.onerror = null;
+                rec.onend = () => { rec.__copeakEnded = true; release(); };
+                try { rec.stop(); } catch (_) {}
+                setTimeout(() => {
+                    if (mainRecognition === rec && micCheckPassed) {
+                        try { rec.abort(); } catch (_) {}
+                        setTimeout(release, 400);
+                    }
+                }, 2500);
             }
 
 
@@ -5393,7 +5424,7 @@ rec.onend =
 
                 setMicCheckStatus(
                     'listening',
-                    '🎙️ 声を待っています…'
+                    indonesianCheck ? '🎙️ 声を待っています（インドネシア語 id-ID）…' : '🎙️ 声を待っています…'
                 );
 
                 return;
