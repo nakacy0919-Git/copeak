@@ -1,0 +1,58 @@
+# Writing Theater curriculum review — 2026-12-03
+
+Reviewed all 160 model texts for discourse role, progression, coherence and paragraph development. The public catalog retains 107 texts (A1 22, A2 28, B1 27, B2 30). 46 single-sentence-zone mini-models are withdrawn from the paragraph-reading collection, not classified as incorrect English. Seven five-paragraph models were also withdrawn: writing-essay-a1-books, writing-sdg-06, writing-sdg-12, writing-sdg-02-a1, writing-sdg-07-a1, writing-sdg-13-a1, writing-essay-a1-trip. Reasons: weak independent support (books), independent habits presented as a sequence (water, reuse, energy), an unrelated final process step (food), actions mislabeled as reasons (planet), and a flat itinerary without narrative development (zoo). A1 micro-paragraphs remain when they have clear, relevant content. Existing local preset copies are moved to a separate archive folder to preserve historical lesson IDs and practice records. Model role registry is intentionally retained for prior lessons. No other catalog entries modified. Browser and deployment testing still required.
+
+## Withdrawn source IDs
+- writing-ai-school — Should students use AI at school?
+- writing-school-uniform — Should students wear school uniforms?
+- writing-reading — Is reading every day important?
+- writing-volunteer — Should teenagers volunteer?
+- writing-online-class — Online and face-to-face classes
+- writing-sleep — Why sleep matters
+- writing-food-waste — Reducing food waste at school
+- writing-exchange — My first online exchange
+- writing-library — My favorite place
+- writing-phones — Phones in the classroom
+- writing-transport — Making public transport easier to use
+- writing-sports — Team sports and individual sports
+- writing-essay-a1-books — Reading every day
+- writing-sdg-06 — SDG 6 · How I save water at home
+- writing-sdg-12 — SDG 12 · Using things for longer
+- writing-sdg-02-a1 — SDG 2 · Taking only the food I need
+- writing-sdg-07-a1 — SDG 7 · Saving energy at home
+- writing-sdg-13-a1 — SDG 13 · Small actions for our planet
+- writing-short-a1-pet — My pet rabbit
+- writing-short-a1-breakfast — Making my breakfast
+- writing-short-a1-rain — A rainy morning
+- writing-short-a2-music — Music during study time
+- writing-short-a2-letters — Letters and text messages
+- writing-short-a2-forget — Remembering school assignments
+- writing-short-b1-hobbies — How hobbies build confidence
+- writing-short-b1-review — Giving useful peer feedback
+- writing-short-b1-museum — A surprising museum visit
+- writing-short-b2-privacy — Personal data and convenience
+- writing-short-b2-translation — Human translation and machine translation
+- writing-short-b2-expertise — Why expertise takes time
+- writing-essay-a1-trip — A day at the zoo
+- writing-short-a1-quiet-time — A little quiet time
+- writing-short-b2-arts — The value of arts education
+- writing-short-a1-summer-winter — Summer and winter
+- writing-short-a1-late-bus — Why I was late
+- writing-short-a2-plant-light — Why plants need light
+- writing-short-b2-notifications — How notifications interrupt attention
+- writing-short-a1-lost-pencil — A missing pencil
+- writing-short-a2-noise — A noisy study room
+- writing-short-b2-meetings — Making meetings more effective
+- writing-short-a1-birthday — A birthday surprise
+- writing-short-a1-kite — My first kite
+- writing-short-b1-train — A missed train and a new discovery
+- writing-short-b2-performance — A performance that changed my perspective
+- writing-short-a1-bag — My school bag
+- writing-short-a1-grandma — My grandmother's kitchen
+- writing-short-a2-station — A busy train station
+- writing-short-b1-workshop — Inside a craft workshop
+- writing-short-b2-market — An early morning market
+- writing-short-b2-museum-entry — Should public museums be free?
+- writing-short-a1-pack — Packing my school bag
+- writing-short-b1-interview — Preparing for an interview
+- writing-short-b2-sources — Evaluating an unfamiliar source

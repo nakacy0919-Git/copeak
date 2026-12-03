@@ -1324,9 +1324,26 @@
             // IndexedDB保存
             // ==================================
 
+            // Retired Writing Theater presets are no longer distributed.
+            // Move existing cached copies out of the active folder without deleting
+            // local lesson IDs, practice history, or previously assigned materials.
+            const retiredIds = new Set(library.retiredWritingTheaterSourceIds || []);
+            const retiredArchive = {
+                id: '__copeak_writing_theater_archive__',
+                name: 'Writing Theater 旧教材（履歴保存）',
+                system: true
+            };
+            const retiredLocal = existingLessons.filter(lesson =>
+                lesson.copeakLibrary &&
+                lesson.isPreset &&
+                lesson.folderId === '__copeak_writing_theater__' &&
+                retiredIds.has(lesson.sourceId)
+            ).map(lesson => ({ ...lesson, folderId: retiredArchive.id }));
+            if (retiredLocal.length) mergeLibraryFolders([retiredArchive]);
+
             await saveLessons(
                 database,
-                prepared
+                [...prepared, ...retiredLocal]
             );
 
 
