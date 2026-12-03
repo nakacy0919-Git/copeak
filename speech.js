@@ -5,6 +5,7 @@
 window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let mainRecognition = null;
+let verifiedIndonesianRecognition = null;
 let isMainRecording = false;
 let accumulatedTranscript = '';
 let currentInterim = '';
@@ -2098,7 +2099,7 @@ function createMainRecognition() {
 
 
         const resultStartIndex =
-    Math.min(
+    indonesian ? 0 : Math.min(
         recognitionResultStartIndex,
         event.results.length
     );
@@ -2210,10 +2211,23 @@ for (
         );
 
 
-        processSpeechMatch(
-            liveText,
-            false
-        );
+        if (indonesian) {
+            // Raw ASR text must remain visible even if optional scoring fails.
+            const display = document.getElementById('recognizedTextDisplay');
+            if (display) {
+                display.textContent = liveText;
+                display.scrollTop = display.scrollHeight;
+            }
+            clearRecognitionTimer('start');
+            try { processSpeechMatch(liveText, false); }
+            catch (error) {
+                console.warn('[Copeak] Indonesian live scoring error', error);
+                if (display) display.textContent = liveText;
+                setRecognitionHealth('warning', '文字起こしは正常・照合表示に問題が発生しました');
+            }
+        } else {
+            processSpeechMatch(liveText, false);
+        }
     };
 
 
@@ -2412,8 +2426,16 @@ if (
 }
 
 
-    const rec =
-        createMainRecognition();
+    const verified = verifiedIndonesianRecognition;
+    verifiedIndonesianRecognition = null;
+    const rec = /^id(?:-|$)/i.test(getCurrentLessonLang()) && !oldRec &&
+        verified?.__copeakEnded === true
+        ? verified : createMainRecognition();
+    if (rec === verified && rec) {
+        Object.assign(rec, rec.__copeakMainHandlers);
+        delete rec.__copeakMainHandlers;
+    }
+    if (rec) rec.__copeakEnded = false;
 
 
     if (!rec) {
@@ -2437,11 +2459,7 @@ recognitionResultStartIndex =
 
     try {
 
-        rec.start();
-
-        clearRecognitionTimer(
-            'start'
-        );
+        clearRecognitionTimer('start');
 
 
         // ==========================================
@@ -2474,6 +2492,7 @@ recognitionResultStartIndex =
             }, /^id(?:-|$)/i.test(getCurrentLessonLang()) ? 10000 : RECOGNITION_START_TIMEOUT_MS);
 
 
+        rec.start();
         return true;
 
 
@@ -2492,6 +2511,7 @@ recognitionResultStartIndex =
         }
 
 
+        clearRecognitionTimer('start');
         return false;
     }
 }
@@ -3280,7 +3300,10 @@ if (
         'function'
     ) {
 
-        showRecordingState();
+        if (/^id(?:-|$)/i.test(getCurrentLessonLang())) {
+            try { showRecordingState(); }
+            catch (error) { console.warn('[Copeak] Indonesian recording UI error', error); }
+        } else showRecordingState();
     }
 
 
@@ -3299,7 +3322,10 @@ if (
 
 
     // 多言語ターゲット更新
-    refreshRecognitionTargetTextArray();
+    if (/^id(?:-|$)/i.test(getCurrentLessonLang())) {
+        try { refreshRecognitionTargetTextArray(); }
+        catch (error) { console.warn('[Copeak] Indonesian target preparation error', error); }
+    } else refreshRecognitionTargetTextArray();
 
 
     const audioPlayer =
@@ -4853,6 +4879,7 @@ function startMicCheck(
     isIPhoneRecovery = false
 ) {
     clearMicCheckStartWatchdog();
+    verifiedIndonesianRecognition = null;
 
 
     // 生徒が通常STARTした場合だけ
@@ -5070,6 +5097,11 @@ function startMicCheck(
     if (indonesianCheck) {
         rec.lang = 'id-ID';
         rec.continuous = false;
+        rec.__copeakMainHandlers = {
+            onstart: rec.onstart, onaudiostart: rec.onaudiostart,
+            onspeechstart: rec.onspeechstart, onresult: rec.onresult,
+            onerror: rec.onerror, onend: rec.onend
+        };
         const originalSpeechStart = rec.onspeechstart;
         rec.onspeechstart = event => {
             if (rec !== mainRecognition) return;
@@ -5314,20 +5346,24 @@ rec.onend =
                 // Release the rehearsal engine before allowing the next start.
                 const nextButton = document.getElementById('micCheckStartBtn');
                 if (nextButton) nextButton.disabled = true;
-                const release = () => {
-                    if (mainRecognition === rec) {
-                        mainRecognition = null;
-                        if (micCheckPassed && nextButton) nextButton.disabled = false;
+                let released = false;
+                const release = (endedNormally) => {
+                    if (released || mainRecognition !== rec) return;
+                    released = true;
+                    mainRecognition = null;
+                    if (micCheckPassed) {
+                        if (endedNormally) verifiedIndonesianRecognition = rec;
+                        if (nextButton) nextButton.disabled = false;
                     }
                 };
                 rec.onresult = null;
                 rec.onerror = null;
-                rec.onend = () => { rec.__copeakEnded = true; release(); };
+                rec.onend = () => { rec.__copeakEnded = true; release(true); };
                 try { rec.stop(); } catch (_) {}
                 setTimeout(() => {
-                    if (mainRecognition === rec && micCheckPassed) {
+                    if (!released && mainRecognition === rec && micCheckPassed) {
                         try { rec.abort(); } catch (_) {}
-                        setTimeout(release, 400);
+                        setTimeout(() => release(false), 400);
                     }
                 }, 2500);
             }
@@ -5655,6 +5691,7 @@ clearMicCheckStartWatchdog();
 
 iPhoneMicCheckRecoveryAttempts =
     0;
+    if (/^id(?:-|$)/i.test(getCurrentLessonLang()) && mainRecognition) return;
     if (
         !micCheckPassed ||
         (!mainRecognition && !/^id(?:-|$)/i.test(getCurrentLessonLang()))
@@ -5762,6 +5799,7 @@ iPhoneMicCheckRecoveryAttempts =
 // ==========================================
 function cancelMicCheck() {
  clearMicCheckStartWatchdog();
+    verifiedIndonesianRecognition = null;
 
 
     iPhoneMicCheckRecoveryAttempts =
