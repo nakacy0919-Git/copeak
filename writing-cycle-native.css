@@ -313,3 +313,8 @@
 
 /* Detailed curriculum notes, retaining the existing paragraph palette. */
 .wc-vocab-example{background:#f3f7fa;border-radius:8px;padding:8px 10px;margin-top:8px}.wc-vocab-example-en{font:600 15px/1.6 Georgia,serif;color:#183d60;margin:4px 0}.wc-vocab-example-ja{font:500 12px/1.6 system-ui,sans-serif;color:#486478;margin:0}.wc-vocab-entry>.wc-vocab-kicker{display:block;margin-top:8px}.wc-option-explanation[hidden]{display:none!important}.wc-option-explanation p{line-height:1.65;margin:4px 0}
+
+/* Saved essay: highlight the phrase, not individual word boxes. Native word state remains intact. */
+.wc-saved-essay-text .wc-essay-added{display:inline;color:inherit;white-space:normal}
+.wc-saved-essay-text .wc-essay-added .copeak-focus-highlight{background-color:transparent!important;border-radius:0}
+@media(forced-colors:active){.wc-saved-essay-text .wc-essay-added{outline:1px solid CanvasText}.wc-saved-essay-text .wc-essay-added .copeak-focus-highlight:not(.paced-highlight){outline:none}}
