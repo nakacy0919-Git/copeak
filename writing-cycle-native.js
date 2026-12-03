@@ -465,6 +465,43 @@ function savedParagraphs(lesson){
  if(cursor!==eng.length||eng.split('\n\n').length!==ps.length)return null;
  return ps;
 }
+/* Join adjacent yellow additions across whitespace, as in the Writing Cycle reader.
+   Keep other Focus Mode colors/flags separate and preserve the original word nodes. */
+function savedYellowRanges(lesson){
+ const text=lesson.eng,ranges=window.CopeakFocus?.clean(lesson.focusRanges,text)||[],out=[];
+ for(const r of ranges){
+  if(r[2]!==-1||r[3]!==0||r[4]!==0)continue;
+  const last=out[out.length-1];
+  if(last&&last[1]<=r[0]&&/^\s*$/.test(text.slice(last[1],r[0])))last[1]=r[1];
+  else out.push([r[0],r[1]]);
+ }
+ return out;
+}
+function appendSavedHighlightGroups(english,children,p,lesson){
+ const compactAt=n=>lesson.eng.slice(p.start,n).replace(/\s/g,'').length;
+ const ranges=savedYellowRanges(lesson).filter(([a,b])=>a<p.end&&b>p.start)
+  .map(([a,b])=>[compactAt(Math.max(p.start,a)),compactAt(Math.min(p.end,b))]);
+ let pos=0,mark=null,gaps=[];
+ for(const child of children){
+  const value=(child.textContent||'').replace(/\s/g,'');
+  if(child.nodeName==='BR'||!value){
+   gaps.push(child.nodeName==='BR'?document.createTextNode(' '):child);
+   continue;
+  }
+  const end=pos+value.length;
+  const yellow=ranges.some(([a,b])=>a<=pos&&end<=b)&&!child.querySelector?.('.text-transparent');
+  // Include the space between highlighted words; never include a gap before or after a range.
+  if(yellow&&mark){mark.append(...gaps,child);}
+  else{
+   english.append(...gaps);
+   mark=yellow?node('span','wc-essay-added'):null;
+   if(mark){english.append(mark);mark.append(child);}
+   else english.append(child);
+  }
+  gaps=[];pos=end;
+ }
+ english.append(...gaps);
+}
 function decorateSaved(container,lesson){
  if(!container)return;
  container.classList.remove('wc-saved-essay-text');
@@ -482,17 +519,17 @@ function decorateSaved(container,lesson){
  const frag=document.createDocumentFragment();
  ps.forEach((p,i)=>{
   const box=paragraphBox(p,i),english=node('div','wc-saved-english');english.lang='en';
-  groups[i].forEach(child=>{if(child.nodeName==='BR')english.append(document.createTextNode(' '));else english.append(child);});
+  appendSavedHighlightGroups(english,groups[i],p,lesson);
   box.append(english);frag.append(box);
  });
  container.replaceChildren(frag);container.classList.add('wc-saved-essay-text');
 }
 function decorateSavedFullscreen(lesson){
  const ps=savedParagraphs(lesson),container=$('fsEngContainer');if(!ps||!container)return;
- const focus=window.CopeakFocus?.clean(lesson.focusRanges,lesson.eng)||[],frag=document.createDocumentFragment();
+ const focus=[...savedYellowRanges(lesson).map(([a,b])=>[a,b,-1,0,0]),...(window.CopeakFocus?.clean(lesson.focusRanges,lesson.eng)||[]).filter(r=>r[3]===0&&(r[2]!==-1||r[4]!==0))].sort((a,b)=>a[0]-b[0]),frag=document.createDocumentFragment();
  ps.forEach((p,i)=>{
   const box=paragraphBox(p,i),english=node('div','wc-saved-english');english.lang='en';let at=p.start;
-  focus.filter(r=>r[3]===0&&r[0]<p.end&&r[1]>p.start).forEach(r=>{const a=Math.max(at,r[0]),b=Math.min(p.end,r[1]);if(a>at)english.append(document.createTextNode(lesson.eng.slice(at,a)));if(b>a){english.append(node('mark','wc-essay-added',lesson.eng.slice(a,b)));at=b;}});
+  focus.filter(r=>r[3]===0&&r[0]<p.end&&r[1]>p.start).forEach(r=>{const a=Math.max(at,r[0]),b=Math.min(p.end,r[1]);if(a>at)english.append(document.createTextNode(lesson.eng.slice(at,a)));if(b>a){english.append(node('span','wc-essay-added',lesson.eng.slice(a,b)));at=b;}});
   if(at<p.end)english.append(document.createTextNode(lesson.eng.slice(at,p.end)));
   if(typeof enableFullscreenTapPronunciation==='function')enableFullscreenTapPronunciation(english);
   box.append(english);frag.append(box);
