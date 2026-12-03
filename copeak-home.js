@@ -39,6 +39,7 @@
           <label for="cpHomeLang" class="cp-menu-label" data-cp-t="language">表示言語</label>
           <select id="cpHomeLang" aria-label="Display language"></select>
           <button type="button" class="cp-menu-button" data-cp-action="profile" data-cp-t="profileSetting">👤 プロフィールを確認・登録</button>
+          <button type="button" class="cp-menu-button" data-cp-action="personal-drive">☁ Google Drive 連携</button>
         </div>
       </header>
       <section class="cp-home-cards" aria-label="Main activities">
@@ -149,6 +150,7 @@
           }
           document.getElementById('studentProfileModal')?.classList.remove('hidden');
           break;
+        case 'personal-drive':menuOpen(false);window.CopeakPersonalDrive?.open();break;
         case 'menu':menuOpen(menu.hidden);break;
         case 'info':window.CopeakInfoMenu?.open();break;
       }
