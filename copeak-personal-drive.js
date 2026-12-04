@@ -13,7 +13,7 @@ const prefKey='copeak-drive-auto-v2',deviceKey='copeak-drive-device-v2';
 let pref={},lastHash='',lastSaved='',lastStatus='',audioContext,pausedUntil=0,expiryTimer=0,connectionNoticeUntil=0;
 function connected(){return !!token&&!!accountKey&&Date.now()<expires;}
 let lastPull=0,remoteSeen=new Map(),remoteIssues=new Map(),cloudFileCount=0,lastSync='',syncIssue='';
-let diag={local:0,unfiled:0,other:0,received:0,saved:0,phase:'接続待ち'};
+let diag={local:0,unfiled:0,other:0,received:0,saved:0,historyLocal:0,historyReceived:0,historySaved:0,phase:'接続待ち'};
 function phase(label){diag.phase=label;setStatus(label)}
 function deviceLabel(){const ua=navigator.userAgent||'';if(/iPhone|iPod/i.test(ua))return 'iPhone';if(/iPad/i.test(ua)||(/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1))return 'iPad';if(/Android/i.test(ua))return 'Android';if(/Windows/i.test(ua))return 'Windows PC';if(/Mac/i.test(ua))return 'Mac';return 'ブラウザ';}
 function currentBackupName(){return 'copeak-personal-latest-v2-'+deviceId()+'.json'}
@@ -61,7 +61,7 @@ function update(){
  if($('cpDriveState')){$('cpDriveState').textContent=valid?'● 接続済み':known?'● 再接続が必要':'○ 未接続';$('cpDriveState').style.color=valid?'#14804a':known?'#a36c12':'#6b8095';}
  if($('cpDriveAccount')){$('cpDriveAccount').textContent=valid?account:'';$('cpDriveAccount').hidden=!valid}
  if($('cpDriveDescription'))$('cpDriveDescription').textContent=valid?'他端末の新規教材は「フォルダ未設定」に追加し、既存教材のフォルダはそのままに自動同期します。':'接続すると、同じGoogleアカウントの端末間で個人教材・添付音声・学習記録を自動同期します。新規取得教材は「フォルダ未設定」に追加されます。Classroomは対象外です。';
- if($('cpDriveCloudInfo')){$('cpDriveCloudInfo').hidden=!valid;$('cpDriveCloudInfo').textContent=valid?('この端末の個人教材：'+diag.local+'件（フォルダ未設定 '+diag.unfiled+'件）\nDriveバックアップ：'+cloudFileCount+'件 / 他端末：'+diag.other+'件\n今回の受信：'+diag.received+'件 / 送信確認：'+diag.saved+'件\n処理：'+diag.phase+(lastSync?'\n最終同期：'+lastSync:'')+(syncIssue?'\n'+syncIssue:'')):'';}
+ if($('cpDriveCloudInfo')){$('cpDriveCloudInfo').hidden=!valid;$('cpDriveCloudInfo').textContent=valid?('この端末の個人教材：'+diag.local+'件（フォルダ未設定 '+diag.unfiled+'件）\nDriveバックアップ：'+cloudFileCount+'件 / 他端末：'+diag.other+'件\n今回の受信：'+diag.received+'件 / 送信確認：'+diag.saved+'件\n音読履歴：端末 '+diag.historyLocal+'回 / 今回受信 '+diag.historyReceived+'回 / 送信確認 '+diag.historySaved+'回\n処理：'+diag.phase+(lastSync?'\n最終同期：'+lastSync:'')+(syncIssue?'\n'+syncIssue:'')):'';}
  if($('cpDriveConnect')){$('cpDriveConnect').hidden=valid;$('cpDriveConnect').style.display=valid?'none':'block';$('cpDriveConnect').disabled=busy||!clientId();$('cpDriveConnect').textContent=known?'Google Drive に再接続':'Google アカウントで接続';}
  if($('cpDriveBackup')){$('cpDriveBackup').hidden=!valid;$('cpDriveBackup').style.display=valid?'block':'none';$('cpDriveBackup').disabled=busy||!valid}
  if($('cpDriveRestore')){$('cpDriveRestore').hidden=!valid;$('cpDriveRestore').style.display=valid?'block':'none';$('cpDriveRestore').disabled=busy||!valid;}
@@ -89,6 +89,12 @@ function getRows(){
 const personal=(r)=>r&&typeof r==='object'&&!r.classroomSource&&!r.classroomAssignmentId&&!r.classroomStudentId&&!r.classroomCredentialId&&!r.classroomOrigin&&r.folderId!=='__copeak_classroom__'&&!r.formUrl&&!r.isQuest;
 const materialKeys=['id','title','eng','jpn','lang','langName','type','dialogue','scoreExclusions','focusRanges','thumbnail','memoImage','folderId','createdAt','lastPracticed','writingEssay','cefr','sourceId'];
 const historyKeys=['date','mode','score','wpm','comp','readingPerformanceVersion','scoredLanguage','durationSeconds','timestamp'];
+// classroomPractice is also present on ordinary, personal reading logs.
+// Only the actual Classroom delivery journal identifies a submitted result here;
+// the parent lesson is separately screened by personal().
+const personalHistory=h=>object(h)&&!h.classroomSync&&!h.classroomAssignmentId&&!h.classroomStudentId&&!h.classroomCredentialId&&!h.classroomSource&&!h.classroomOrigin;
+function measurement(h){const m=h?.wpmMeasurement;if(!object(m)||m.version!==1)return null;const {rawWords,scoredWords,referenceWords,elapsedMinutes}=m;if(![rawWords,scoredWords,referenceWords].every(n=>Number.isInteger(n)&&n>0)||scoredWords>rawWords||!Number.isFinite(elapsedMinutes)||elapsedMinutes<=0)return null;return {version:1,rawWords,scoredWords,referenceWords,elapsedMinutes}}
+function exportHistory(h){const out=pick(h,historyKeys);const m=measurement(h);if(m)out.wpmMeasurement=m;return out}
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.prototype.hasOwnProperty.call(o,k)).map(k=>[k,o[k]]));
 function encodeBlob(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({dataUrl:reader.result,type:blob.type,size:blob.size});reader.onerror=()=>reject(Error('音声を読み込めません。'));reader.readAsDataURL(blob)})}
 function storageArray(key){try{const val=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(val)?val:[]}catch{return []}}
@@ -97,8 +103,10 @@ async function snapshot(core=false){
  const includeAudio=!core&&audioEnabled();
  diag.local=rows.filter(r=>!r.copeakLibrary&&!r.isPreset).length;diag.unfiled=rows.filter(r=>!r.copeakLibrary&&!r.isPreset&&!r.folderId).length;
  const lessons=[];
+ diag.historyLocal=0;
  for(const r of rows){
-  const history=(Array.isArray(r.history)?r.history:[]).filter(h=>h&&typeof h==='object'&&!h.classroomPractice&&!h.classroomSync).map(h=>pick(h,historyKeys));
+  const history=(Array.isArray(r.history)?r.history:[]).filter(personalHistory).map(exportHistory);
+  diag.historyLocal+=history.length;
   if(r.copeakLibrary||r.isPreset){
    if(history.length)lessons.push({...pick(r,['id','sourceId','title','lang','folderId','createdAt','lastPracticed']),presetReference:true,history});
    continue;
@@ -150,26 +158,26 @@ async function performBackup(automatic=false){
  if(!automatic)unlockAudio();
  busy=true;update();
  try{
- diag={...diag,received:0,saved:0};phase('端末の教材を確認中…');
+ diag={...diag,received:0,saved:0,historyReceived:0,historySaved:0};phase('端末の教材を確認中…');
  const before=await getRows();diag.local=before.filter(r=>personal(r)&&!r.copeakLibrary&&!r.isPreset).length;diag.unfiled=before.filter(r=>personal(r)&&!r.copeakLibrary&&!r.isPreset&&!r.folderId).length;
  const remote=await pullRemote(!automatic);
- diag.received=remote.added;phase('送信用の教材を準備中…');
+ diag.received=remote.added;diag.historyReceived=remote.history;phase('送信用の教材を準備中…');
  let data;try{data=await snapshot()}catch(e){if(!connected())throw e;await saveCoreBackup(await snapshot(true),currentBackupName(),await listBackups(),e.message);return;}
  const stable={...data};delete stable.createdAt;
  const hash=await digest(JSON.stringify(stable));
- if(automatic&&hash===lastHash&&!remote.checked){diag.saved=data.lessons.length;finishSync(remote,data,false);return;}
+ if(automatic&&hash===lastHash&&!remote.checked){diag.saved=data.lessons.length;diag.historySaved=data.lessons.reduce((n,r)=>n+(r.history?.length||0),0);finishSync(remote,data,false);return;}
  phase('Google Driveへ保存中…');
  const name=currentBackupName();
  const ownList=await listBackups();const ownFiles=ownList.filter(f=>f.name===name);
  const existing=ownFiles[0];
  if(!data.lessons.length&&!data.folders.length&&!data.writingCompleted.length){setStatus((existing?'端末に保存対象がないため、Driveの既存データを保持しました。':'端末に保存対象がありません。')+(syncIssue?' '+syncIssue:''));return}
- if(existing?.appProperties?.sha256===hash){lastHash=hash;diag.saved=data.lessons.length;finishSync(remote,data,false);return}
+ if(existing?.appProperties?.sha256===hash){lastHash=hash;diag.saved=data.lessons.length;diag.historySaved=data.lessons.reduce((n,r)=>n+(r.history?.length||0),0);finishSync(remote,data,false);return}
  try{await uploadSnapshot(data,name,existing,hash)}catch(e){
   if(!connected())throw e;
   await saveCoreBackup(await snapshot(true),name,ownList,e.message);
   return;
  }
- lastHash=hash;lastSaved=new Date().toLocaleString();pausedUntil=0;diag.saved=data.lessons.length;
+ lastHash=hash;lastSaved=new Date().toLocaleString();pausedUntil=0;diag.saved=data.lessons.length;diag.historySaved=data.lessons.reduce((n,r)=>n+(r.history?.length||0),0);
  if(!existing)cloudFileCount=Math.max(1,cloudFileCount+1);
  finishSync(remote,data,true);
  }catch(e){pausedUntil=Date.now()+60000;syncIssue=diag.phase+' / '+e.message;setStatus('未保存：'+syncIssue+'。端末のデータは保持しています。')}finally{busy=false;update()}
@@ -206,7 +214,7 @@ async function saveCoreBackup(data,fullName,files,reason){
  const existing=files.find(f=>f.name===name);
  phase('音声・画像を除いた教材を安全に保存中…');
  if(existing?.appProperties?.sha256!==hash){await uploadSnapshot(data,name,existing,hash);if(!existing)cloudFileCount++}
- diag.saved=data.lessons.length;pausedUntil=Date.now()+60000;
+ diag.saved=data.lessons.length;diag.historySaved=data.lessons.reduce((n,r)=>n+(r.history?.length||0),0);pausedUntil=Date.now()+60000;
  syncIssue='教材本文は保存済み。音声・画像の完全保存は未確認：'+reason;diag.phase='本文保存完了・添付は再試行';
  setStatus(syncIssue);
 }
@@ -225,9 +233,10 @@ function cleanImage(v){
 }
 function cleanHistory(raw){
  if(!Array.isArray(raw)||raw.length>100000)throw Error('学習履歴の形式が無効です。');
- return raw.filter(h=>object(h)&&!h.classroomPractice&&!h.classroomSync).map(h=>{
+ return raw.filter(personalHistory).map(h=>{
   const out={};
-  for(const k of historyKeys){const v=h[k];if(v==null){if(v===null)out[k]=null;continue}if(typeof v==='number'&&Number.isFinite(v))out[k]=v;else if(typeof v==='string')out[k]=cleanText(v,200);else if(k==='wpmMeasurement'&&object(v)){}else throw Error('学習履歴の値が無効です。');}
+  for(const k of historyKeys){const v=h[k];if(v==null){if(v===null)out[k]=null;continue}if(typeof v==='number'&&Number.isFinite(v))out[k]=v;else if(typeof v==='string')out[k]=cleanText(v,200);else continue;}
+  const m=measurement(h);if(m)out.wpmMeasurement=m;
   return out;
  });
 }
@@ -274,10 +283,16 @@ function historyKey(h){
  return JSON.stringify(historyKeys.map(k=>h?.[k]??null));
 }
 function combineHistory(current,incoming){
- const result=Array.isArray(current)?current.slice():[],seen=new Set(result.map(historyKey));
- let added=0;
- for(const h of incoming){const key=historyKey(h);if(!seen.has(key)){seen.add(key);result.push(h);added++}}
- return {history:result,added};
+ const result=Array.isArray(current)?current.slice():[],seen=new Map();
+ result.forEach((h,i)=>{if(personalHistory(h))seen.set(historyKey(h),i)});
+ let added=0,updated=0;
+ for(const h of incoming.filter(personalHistory)){
+  const key=historyKey(h),i=seen.get(key);
+  if(i===undefined){seen.set(key,result.length);result.push(h);added++}
+  else if(!measurement(result[i])&&measurement(h)){result[i]={...result[i],wpmMeasurement:measurement(h)};updated++}
+ }
+ if(added)result.sort((a,b)=>{const time=h=>Number(h?.timestamp)||Date.parse(h?.date||'')||0;return time(a)-time(b)});
+ return {history:result,added,updated};
 }
 function contentKey(r,folder){
  return JSON.stringify([r.title||'',r.eng||'',r.jpn||'',r.lang||'en-US',r.type||'standard',folder||null,(r.dialogue||[]).map(v=>[v?.speaker||'',v?.text||'']),r.writingEssay?.sourceId||'',r.writingEssay?.article||'',r.cefr||'']);
@@ -307,7 +322,7 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
    existing=available.find(x=>personal(x)&&!x.copeakLibrary&&!x.isPreset&&contentKey(x,incoming.autoMerge?null:x.folderId)===key&&(!item.thumbnail||!x.thumbnail||item.thumbnail===x.thumbnail)&&(!item.memoImage||!x.memoImage||item.memoImage===x.memoImage));
   }
   if(existing){
-   const logs=combineHistory(existing.history,item.history);let next={...existing,history:logs.history};let changed=logs.added>0;
+   const logs=combineHistory(existing.history,item.history);let next={...existing,history:logs.history};let changed=logs.added>0||logs.updated>0;
    if(!existing.copeakLibrary&&!existing.isPreset){
     for(const k of ['thumbnail','memoImage','audioBlob','writingEssay'])if(!next[k]&&item[k]){next[k]=item[k];changed=true;}
     if(existing.audioBlob&&item.audioBlob)audioKept++;
@@ -372,7 +387,7 @@ function selectRemote(files,own){
  return latest.length?latest:other.slice(0,1);
 }
 function refreshPersonalLibrary(){
- try{window.CopeakWritingCycle?.reloadProgress?.();if(typeof loadSavedLessons==='function')loadSavedLessons();window.CopeakReaderV2?.refresh?.();window.dispatchEvent(new Event('copeak-storage-ready'))}catch(_){}
+ try{window.CopeakWritingCycle?.reloadProgress?.();if(typeof loadSavedLessons==='function')loadSavedLessons();window.CopeakReaderV2?.refresh?.();window.CopeakHomePages?.refresh?.();window.dispatchEvent(new Event('copeak-storage-ready'))}catch(_){}
 }
 async function pullRemote(force=false){
  const result={added:0,merged:0,folders:0,writing:0,history:0,checked:false};
@@ -404,7 +419,7 @@ function finishSync(remote,data,uploaded){
  if(syncIssue){diag.phase='一部同期';setStatus('一部同期できません：'+syncIssue+'。端末のデータは保持しています。');return;}
  diag.phase=diag.other?'同期確認完了':'この端末の保存を確認（他端末のバックアップなし）';
  if(remote.checked||uploaded||changed)lastSync=new Date().toLocaleString();
- setStatus((diag.other?'同期済み：':'この端末のみ保存済み：')+'教材 '+data.lessons.length+'件・フォルダ '+data.folders.length+'件'+(changed?'（フォルダ未設定に '+remote.added+'件追加）':'')+(lastSync?' · '+lastSync:''));
+ setStatus((diag.other?'同期済み：':'この端末のみ保存済み：')+'教材 '+data.lessons.length+'件・フォルダ '+data.folders.length+'件'+(changed?'（フォルダ未設定に '+remote.added+'件追加・音読履歴 '+remote.history+'回追加）':'')+(lastSync?' · '+lastSync:''));
  if(changed||uploaded)celebrate(data.lessons.length,data.folders.length,true,diag.other?'synced':'saved');
 }
 
