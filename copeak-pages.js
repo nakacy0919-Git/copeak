@@ -132,7 +132,14 @@ function initCopeakDedicatedPages() {
     sync();if(source)new MutationObserver(sync).observe(source,{subtree:true,characterData:true,childList:true});
   }
   const activityPanel=hub.querySelector('.cp-home-extras .cp-activity-premium');
-  let journeyLogs=[], metric='wpm', period='all', loaded=false;
+  let journeyLogs=[], manualTotals={count:0,seconds:0,estimatedCount:0}, metric='wpm', period='all', loaded=false;
+  const ESTIMATE_WPM=120;
+  function aggregateManual(lessons,wordCount,addition){
+    const total={count:0,seconds:0,estimatedCount:0};
+    for(const lesson of lessons){const n=addition(lesson);if(!Number.isInteger(n)||n<=0)continue;total.count+=n;
+      const words=wordCount(lesson);if(Number.isFinite(words)&&words>0){total.seconds+=n*words*60/ESTIMATE_WPM;total.estimatedCount+=n;}}
+    return total;
+  }
   const labels={
     title:['▥ 音読の成長記録','▥ Reading Journey','▥ 朗讀成長記錄','▥ Hành trình đọc','▥ Perjalanan Membaca','▥ Reading Journey','▥ पढ़ने की प्रगति'],
     total:['累計音読回数','Total Readings','累計朗讀','Tổng lượt đọc','Total Latihan','Kabuuang Pagbasa','कुल अभ्यास'],
@@ -179,12 +186,13 @@ function initCopeakDedicatedPages() {
     if(!loaded){empty(t('loading'));return;}
     const scores=journeyLogs.map(x=>x.score).filter(x=>x!==null), durations=journeyLogs.map(x=>x.duration).filter(x=>x!==null), speeds=journeyLogs.map(x=>x.wpm).filter(x=>x!==null);
     const dated=journeyLogs.filter(x=>x.time!==null).sort((a,b)=>a.time-b.time);
-    set('total',fmt(journeyLogs.length));set('days',fmt(new Set(dated.map(x=>dateKey(x.time)).filter(Boolean)).size));
+    set('total',fmt(journeyLogs.length+manualTotals.count));set('days',fmt(new Set(dated.map(x=>dateKey(x.time)).filter(Boolean)).size));
     set('accuracy',scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+'%':'—');
-    const sec=durations.reduce((a,b)=>a+b,0);
-    set('time',durations.length?(sec>=3600?(sec/3600).toFixed(1)+' h':sec>=60?Math.floor(sec/60)+' min':Math.round(sec)+' s'):'—');
-    set('coverage',t('covered')+' '+durations.length+'/'+journeyLogs.length);
-    el('time').parentElement.title=t('timeNote');
+    const sec=durations.reduce((a,b)=>a+b,0)+manualTotals.seconds;
+    const estimated=manualTotals.estimatedCount>0;
+    set('time',durations.length||estimated?((estimated?'約 ':'')+(sec>=3600?(sec/3600).toFixed(1)+' h':sec>=60?Math.floor(sec/60)+' min':Math.round(sec)+' s')):'—');
+    set('coverage',estimated?(lang==='ja'?'推定を含む（120 WPM）':'Includes estimates (120 WPM)'):t('covered')+' '+durations.length+'/'+journeyLogs.length);
+    el('time').parentElement.title=estimated?(lang==='ja'?'実測時間＋手動追加回数×教材語数÷120 WPM。実測 '+durations.length+'回／推定 '+manualTotals.estimatedCount+'回。':'Measured time + added readings × word count / 120 WPM.'):t('timeNote');
     set('best',speeds.length?t('best')+' '+fmt(speeds.reduce((a,b)=>Math.max(a,b),0)):'');
     const held=journeyLogs.filter(x=>x.wpmHeld).length,note=el('speed-note');if(note){note.hidden=!held;note.style.display=held?'block':'none';note.textContent=held?t('speedNote')+fmt(held):'';}
     set('last',dated.length?new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(dated[dated.length-1].time)):'—');
@@ -264,6 +272,7 @@ function initCopeakDedicatedPages() {
         const values=cached||new Map();values.set(lang,count);referenceCache.set(lesson,values);return count;
       }catch(_){return null;}
     }
+    manualTotals=aggregateManual(lessons,l=>{const lang=l.lang||l.language||'en-US';if(!/^en(?:-|$)/i.test(lang))return null;const words=referenceWords(l,lang);if(Number.isFinite(words)&&words>0)return words;const body=l.type==='dialogue'&&Array.isArray(l.dialogue)?l.dialogue.map(x=>String(x?.text||'')).join(' '):String(l.eng||'');return (body.match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g)||[]).length;},l=>window.CopeakReadingCounts?.manualAddition(l)||0);
     journeyLogs=lessons.flatMap(l=>Array.isArray(l.history)?l.history.filter(log=>log&&typeof log==='object').map(log=>{
       const lang=log.scoredLanguage||l.language||l.lang||'';
       const english=log.readingPerformanceVersion!=='accuracy-only-v1'&&(!lang||/^en(?:-|$)/i.test(lang));
