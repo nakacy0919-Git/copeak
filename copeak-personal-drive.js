@@ -27,7 +27,7 @@ function celebrate(count,folders,automatic,kind='saved'){
  const panel=el('div');Object.assign(panel.style,{position:'relative',overflow:'hidden',width:'min(360px,88vw)',padding:'30px 22px',textAlign:'center',color:'#123b55',background:'linear-gradient(145deg,#fff,#e3fff5)',border:'2px solid #8ae6c1',borderRadius:'25px',boxShadow:'0 20px 75px #1db88e66'});
  const mark=el('div','✓');Object.assign(mark.style,{width:'72px',height:'72px',lineHeight:'72px',margin:'0 auto 12px',borderRadius:'50%',background:'linear-gradient(140deg,#12b981,#4f9fed)',color:'white',fontSize:'44px',fontWeight:'900',boxShadow:'0 0 30px #4bd5a888'});
  const title=el('div',kind==='connected'?'Google Drive 接続完了！':kind==='restored'?'Google Drive 復元完了！':'Google Drive 保存完了！');Object.assign(title.style,{fontSize:'23px',fontWeight:'900'});
- const detail=el('div',kind==='connected'?'自動保存が有効になりました':(kind==='restored'?'復元':automatic?'自動保存':'手動保存')+' · 教材 '+count+'件 · フォルダ '+folders+'件');detail.style.marginTop='8px';
+ const detail=el('div',kind==='connected'?'自動保存が有効になりました':(kind==='restored'?'取り込み・更新':automatic?'自動保存':'手動保存')+' · 教材 '+count+'件 · フォルダ '+folders+'件');detail.style.marginTop='8px';
  panel.append(mark,title,detail);wrap.append(panel);(dialog?.open?dialog:document.body).append(wrap);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&panel.animate){
  panel.animate([{transform:'scale(.68)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -262,7 +262,7 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
  }
  for(const item of incoming.lessons){
   const targetFolder=map.get(item.folderId)||null;
-  const preset=available.filter(x=>personal(x)&&(x.copeakLibrary||x.isPreset)&&((item.sourceId&&x.sourceId===item.sourceId)||(x.title===item.title&&(x.lang||'en-US')===item.lang&&(item.presetReference||x.eng===item.eng))));
+  const preset=available.filter(x=>personal(x)&&(x.copeakLibrary||x.isPreset)&&(item.sourceId?x.sourceId===item.sourceId:(x.title===item.title&&(x.lang||'en-US')===item.lang&&(item.presetReference||x.eng===item.eng))));
   let existing=preset.length===1?preset[0]:null;
   if(item.presetReference&&!existing){skipped++;continue}
   if(!existing&&!item.presetReference){
@@ -364,7 +364,7 @@ function openRestore(){
    const summary='復元完了：新規教材 '+result.added+'件、既存教材更新 '+result.merged+'件、学習履歴 '+result.historyCount+'件、新規フォルダ '+result.folderCount+'件、Writing Cycle '+result.writingCount+'件。'+(result.skipped?'未対応・対象外 '+result.skipped+'件。':'')+(result.audioKept?'同一教材の既存音声 '+result.audioKept+'件を優先しました。':'');
    setStatus(summary);status.textContent=summary;go.style.display='none';select.style.display='none';
    // Close the top-layer dialog before showing the viewport-centered celebration.
-   busy=false;d.close();celebrate(result.added+result.merged,result.folderCount,false,'restored');
+   busy=false;connectionNoticeUntil=Date.now()+2200;d.close();celebrate(result.added+result.merged,result.folderCount,false,'restored');
    if(result.skipped||result.audioKept){setTimeout(()=>{if(typeof showMsg==='function')showMsg(summary);else{open()}},2000)}
    setTimeout(()=>{if(connected())void backup(true)},2300);
   }catch(e){status.textContent='復元できませんでした：'+e.message;setStatus(status.textContent)}finally{busy=false;go.disabled=false;close.disabled=false;select.disabled=false;update()}
