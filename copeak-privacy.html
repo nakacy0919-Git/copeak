@@ -38,9 +38,9 @@
             </section>
             <section>
                 <h2 class="text-lg font-bold text-emerald-800 mb-3 border-l-4 border-emerald-800 pl-3">3. Google Driveとの任意連携について</h2>
-                <p class="text-sm md:text-base text-stone-600 leading-relaxed mb-3">Copeak単体版は、利用者が明示的にGoogleアカウントを接続し、バックアップを実行したときに、個人教材（英文・訳・画像等）、個人学習履歴（日時・スコア等）、フォルダ、Writing Cycleの一部の学習進捗、希望した場合は教材の添付音声を、利用者自身のGoogle Driveのアプリ専用領域へ送信・保存します。Google Drive APIの drive.appdata 権限のみを要求し、通常のDriveファイルや他のアプリの保存領域は読み取りません。接続確認のため、Google Drive APIからアカウント表示情報を取得して画面に表示します。認証アクセストークンとアカウント表示情報はブラウザの実行中のメモリに保持し、CopeakのサーバーやSupabaseには保存しません。</p>
+                <p class="text-sm md:text-base text-stone-600 leading-relaxed mb-3">Copeak単体版は、利用者が明示的にGoogleアカウントを接続し、手動保存を実行したとき、または自動保存を有効にした状態で個人データに変更が生じたときに、個人教材（英文・訳・画像等）、個人学習履歴（日時・スコア等）、フォルダ、Writing Cycleの一部の学習進捗、希望した場合は教材の添付音声を、利用者自身のGoogle Driveのアプリ専用領域へ送信・保存します。Google Drive APIの drive.appdata 権限のみを要求し、通常のDriveファイルや他のアプリの保存領域は読み取りません。接続確認のため、Google Drive APIからアカウント表示情報を取得して画面に表示します。認証アクセストークンとアカウント表示情報はブラウザの実行中のメモリに保持し、CopeakのサーバーやSupabaseには保存しません。自動保存の設定、接続先を区別するためのアカウント識別子のハッシュ、端末ごとのランダムな識別子はブラウザ内に保存します。</p>
                 <p class="text-sm md:text-base text-stone-600 leading-relaxed mb-3">この連携ではClassroomの課題・提出データや認証情報をバックアップ対象に含めません。Google APIを通じて取得した情報は個人バックアップ機能の提供にのみ使用し、広告、販売、第三者への提供には使用しません。Google APIから受け取った情報の使用および他のアプリへの転送は、<a class="underline text-emerald-800" href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>（Limited Use要件を含む）に従います。</p>
-                <p class="text-sm md:text-base text-stone-600 leading-relaxed">連携は任意です。Copeakの接続解除で現在のブラウザの接続を終了できます。Googleアカウントのサードパーティ接続管理から権限を取り消すこともできます。バックアップは利用者がGoogle Driveのアプリ管理から非表示のアプリデータを削除するまで保存されます。接続解除だけではファイルは削除されません。端末内のデータを削除する場合は、Copeak内の教材削除またはブラウザのサイトデータ管理をご利用ください。</p>
+                <p class="text-sm md:text-base text-stone-600 leading-relaxed">連携は任意です。Copeakの接続解除で現在のブラウザの接続を終了できます。Googleアカウントのサードパーティ接続管理から権限を取り消すこともできます。自動保存・手動保存は端末ごとの最新バックアップを更新します。以前の方式で作成されたバックアップは自動削除しません。保存済みのファイルは利用者がGoogle Driveのアプリ管理から非表示のアプリデータを削除するまで残ります。接続解除だけではファイルは削除されません。端末内のデータを削除する場合は、Copeak内の教材削除またはブラウザのサイトデータ管理をご利用ください。</p>
             </section>
             <section>
                 <h2 class="text-lg font-bold text-emerald-800 mb-3 border-l-4 border-emerald-800 pl-3">4. 連携サービスとアクセス解析について</h2>
