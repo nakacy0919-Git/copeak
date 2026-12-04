@@ -12,25 +12,56 @@ let token='',expires=0,account='',accountKey='',busy=false,dialog,restoreDialog,
 const prefKey='copeak-drive-auto-v2',deviceKey='copeak-drive-device-v2';
 let pref={},lastHash='',lastSaved='',lastStatus='',audioContext,pausedUntil=0,expiryTimer=0,connectionNoticeUntil=0;
 function connected(){return !!token&&!!accountKey&&Date.now()<expires;}
-let demoAuthorized=false;
-// A presentation-only count override, never persisted as practice results.
-// The verified Drive email is hashed rather than embedding the address.
-const demoOwnerDigest='5ed582743869a1a7684d3c63dcaebfe3850eb910841a99f11cdf5a69fcadcdc0';
-function demoRange(lesson){
+let manualAuthorized=false;
+const manualOwnerDigest='5ed582743869a1a7684d3c63dcaebfe3850eb910841a99f11cdf5a69fcadcdc0';
+function manualRange(lesson){
  if(!personal(lesson))return null;
  if(lesson.folderId==='__samples__')return [400,700];
  const name=String(lesson.title||'')+' '+String(lesson.sourceId||'');
- if(lesson.folderId==='__copeak_famous_people__'&&/(?:大谷[\\s　]*翔平|(?:shohei[\\s_-]*)?ohtani|國弘[\\s　]*正雄|国弘[\\s　]*正雄|kunihiro)/i.test(name))return [200,400];
+ if(lesson.folderId==='__copeak_famous_people__'&&/(?:大谷[\s　]*翔平|(?:shohei[\s_-]*)?ohtani|國弘[\s　]*正雄|国弘[\s　]*正雄|kunihiro)/i.test(name))return [200,400];
  return null;
 }
-function demoCount(lesson){
- if(!demoAuthorized||!connected())return null;
- const range=demoRange(lesson);if(!range)return null;
+function targetCount(lesson){
+ const range=manualRange(lesson);if(!range)return null;
  const key='copeak-demo-count-v1|'+String(lesson.sourceId||lesson.title||'')+'|'+String(lesson.lang||'en-US');
  let h=2166136261;for(let i=0;i<key.length;i++){h=Math.imul(h^key.charCodeAt(i),16777619)}
  return range[0]+((h>>>0)%(range[1]-range[0]+1));
 }
-window.CopeakDemoReading=Object.freeze({count:demoCount,displayCount:lesson=>demoCount(lesson)??(lesson?.history?.length||0),label:lesson=>demoCount(lesson)===null?'':'（デモ）'});
+function validManualRecord(r,owner){
+ if(!owner||!object(r)||r.kind!=='manual-reading-count'||r.version!==1||r.owner!==owner||!Number.isInteger(r.count)||r.count<0||r.count>700||!Number.isInteger(r.recordedAt)||r.recordedAt<=0)return null;
+ return {kind:'manual-reading-count',version:1,owner:r.owner,count:r.count,recordedAt:r.recordedAt};
+}
+function manualRecord(lesson,owner=pref.accountKey){return personal(lesson)?validManualRecord(lesson.manualReadingHistory,owner):null}
+function actualCount(lesson){return Array.isArray(lesson?.history)?lesson.history.length:0}
+function manualAddition(lesson){return manualRecord(lesson)?.count||0}
+function displayCount(lesson){return actualCount(lesson)+manualAddition(lesson)}
+function chooseManualRecord(a,b){
+ if(!a)return b;if(!b)return a;
+ return a.recordedAt<b.recordedAt?a:b.recordedAt<a.recordedAt?b:a.count<=b.count?a:b;
+}
+window.CopeakReadingCounts=Object.freeze({displayCount,manualAddition});
+async function initializeManualHistory(){
+ if(!manualAuthorized||!connected())return 0;
+ const owner=accountKey;
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('CopeakDB');
+  request.onupgradeneeded=()=>request.transaction.abort();
+  request.onerror=()=>reject(Error('音読記録を開けません'));
+  request.onsuccess=()=>{
+   const db=request.result;let tx,n=0;
+   try{
+    tx=db.transaction('CustomLessons','readwrite');const store=tx.objectStore('CustomLessons');const req=store.getAll();
+    req.onsuccess=()=>{try{if(!connected()||accountKey!==owner||!manualAuthorized){tx.abort();return}
+     for(const row of req.result){const target=targetCount(row);if(target===null||manualRecord(row,owner))continue;
+      const record={kind:'manual-reading-count',version:1,owner,count:Math.max(0,target-actualCount(row)),recordedAt:Date.now()};
+      store.put({...row,manualReadingHistory:record});n++;
+     }
+    }catch(_){tx.abort()}};
+    tx.oncomplete=()=>{db.close();resolve(n)};tx.onabort=()=>{db.close();reject(Error('音読回数の手動追加に失敗しました'))};
+   }catch(e){db.close();reject(e)}
+  };
+ });
+}
 let lastPull=0,remoteSeen=new Map(),remoteIssues=new Map(),cloudFileCount=0,lastSync='',syncIssue='';
 let diag={local:0,unfiled:0,other:0,received:0,saved:0,historyLocal:0,historyReceived:0,historySaved:0,phase:'接続待ち'};
 function phase(label){diag.phase=label;setStatus(label)}
@@ -127,10 +158,12 @@ async function snapshot(core=false){
   const history=(Array.isArray(r.history)?r.history:[]).filter(personalHistory).map(exportHistory);
   diag.historyLocal+=history.length;
   if(r.copeakLibrary||r.isPreset){
-   if(history.length)lessons.push({...pick(r,['id','sourceId','title','lang','folderId','createdAt','lastPracticed']),presetReference:true,history});
+   const manual=manualAuthorized?manualRecord(r,accountKey):null;
+   if(history.length||manual)lessons.push({...pick(r,['id','sourceId','title','lang','folderId','createdAt','lastPracticed']),presetReference:true,history,...(manual?{manualReadingHistory:manual}:{})});
    continue;
   }
   const data=pick(r,materialKeys);data.history=history;
+  const manual=manualAuthorized?manualRecord(r,accountKey):null;if(manual)data.manualReadingHistory=manual;
   if(core){delete data.thumbnail;delete data.memoImage;}
   if(includeAudio&&r.audioBlob instanceof Blob)data.audio=await encodeBlob(r.audioBlob);
   lessons.push(data);
@@ -153,8 +186,8 @@ function connect(){
    account=info.user?.emailAddress||info.user?.displayName||'選択したGoogleアカウント';
    if(!info.user?.permissionId)throw Error('Googleアカウントの識別情報を確認できません。');
    accountKey=await digest(info.user.permissionId);
-   demoAuthorized=!!info.user?.emailAddress&&(await digest('copeak-demo-v1:'+String(info.user.emailAddress).trim().toLowerCase()))===demoOwnerDigest;
-   if(demoAuthorized)setTimeout(refreshPersonalLibrary,100);lastHash='';lastSaved='';lastPull=0;remoteSeen=new Map();remoteIssues=new Map();cloudFileCount=0;lastSync='';syncIssue='';
+   manualAuthorized=!!info.user?.emailAddress&&(await digest('copeak-demo-v1:'+String(info.user.emailAddress).trim().toLowerCase()))===manualOwnerDigest;
+   lastHash='';lastSaved='';lastPull=0;remoteSeen=new Map();remoteIssues=new Map();cloudFileCount=0;lastSync='';syncIssue='';
    pref={accountKey,auto:true,audio:true};savePref();
    pausedUntil=0;
    setStatus('接続済み。他端末のデータを確認します。');
@@ -182,6 +215,7 @@ async function performBackup(automatic=false){
  diag={...diag,received:0,saved:0,historyReceived:0,historySaved:0};phase('端末の教材を確認中…');
  const before=await getRows();diag.local=before.filter(r=>personal(r)&&!r.copeakLibrary&&!r.isPreset).length;diag.unfiled=before.filter(r=>personal(r)&&!r.copeakLibrary&&!r.isPreset&&!r.folderId).length;
  const remote=await pullRemote(!automatic);
+ if(manualAuthorized&&!syncIssue){const count=await initializeManualHistory();if(count){lastHash='';refreshPersonalLibrary();}}
  diag.received=remote.added;diag.historyReceived=remote.history;phase('送信用の教材を準備中…');
  let data;try{data=await snapshot()}catch(e){if(!connected())throw e;await saveCoreBackup(await snapshot(true),currentBackupName(),await listBackups(),e.message);return;}
  const stable={...data};delete stable.createdAt;
@@ -283,6 +317,7 @@ function validateBackup(raw){
   const base={title:cleanText(r.title,1000),lang:cleanText(r.lang||'en-US',40),history:safe('学習履歴',()=>cleanHistory(r.history||[]),[]),createdAt:Number.isFinite(r.createdAt)?r.createdAt:Date.now(),lastPracticed:Number.isFinite(r.lastPracticed)?r.lastPracticed:0,folderId:typeof r.folderId==='string'?r.folderId:null};
   if(!/^[a-zA-Z0-9-]+$/.test(base.lang)||!base.title.trim())throw Error('教材のタイトルまたは言語が無効です。');
   if(r.sourceId!=null)base.sourceId=cleanText(r.sourceId,300);
+  const manual=manualAuthorized?validManualRecord(r.manualReadingHistory,accountKey):null;if(manual)base.manualReadingHistory=manual;
   if(r.presetReference===true){lessons.push({...base,presetReference:true});continue;}
   const item={...base,eng:cleanText(r.eng),jpn:cleanText(r.jpn),langName:cleanText(r.langName||base.lang,150),type:r.type==='dialogue'?'dialogue':'standard',formUrl:null,thumbnail:safe('表紙画像',()=>cleanImage(r.thumbnail),null),memoImage:safe('メモ画像',()=>cleanImage(r.memoImage),null),audioBlob:safe('添付音声',()=>cleanAudio(r.audio),null),scoreExclusions:[],focusRanges:[],dialogue:[]};
   if(Array.isArray(r.scoreExclusions))item.scoreExclusions=safe('採点除外',()=>r.scoreExclusions.slice(0,20).map(v=>cleanText(v,300)),[]);
@@ -344,6 +379,8 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
   }
   if(existing){
    const logs=combineHistory(existing.history,item.history);let next={...existing,history:logs.history};let changed=logs.added>0||logs.updated>0;
+   const localManual=manualRecord(existing,accountKey),remoteManual=manualAuthorized?validManualRecord(item.manualReadingHistory,accountKey):null;
+   const selectedManual=chooseManualRecord(localManual,remoteManual);if(selectedManual&&JSON.stringify(selectedManual)!==JSON.stringify(localManual)){next.manualReadingHistory=selectedManual;changed=true;}
    if(!existing.copeakLibrary&&!existing.isPreset){
     for(const k of ['thumbnail','memoImage','audioBlob','writingEssay'])if(!next[k]&&item[k]){next[k]=item[k];changed=true;}
     if(existing.audioBlob&&item.audioBlob)audioKept++;
@@ -354,6 +391,7 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
   }
   const row={...item,folderId:targetFolder,history:combineHistory([],item.history).history};
   delete row.sourceId;delete row.presetReference;delete row.id;
+  if(!manualAuthorized||!validManualRecord(row.manualReadingHistory,accountKey))delete row.manualReadingHistory;
   available.push(row);writes.push({mode:'add',row});added++;historyCount+=row.history.length;
  }
  return {folders,writes,folderCount,added,merged,historyCount,skipped,audioKept};
@@ -490,7 +528,7 @@ function openRestore(){
 
 function disconnect(){
  if(busy)return;
- clearTimeout(expiryTimer);demoAuthorized=false;token='';expires=0;account='';accountKey='';pref={};savePref();lastHash='';lastSaved='';lastPull=0;remoteSeen.clear();remoteIssues.clear();lastSync='';syncIssue='';cloudFileCount=0;
+ clearTimeout(expiryTimer);manualAuthorized=false;token='';expires=0;account='';accountKey='';pref={};savePref();lastHash='';lastSaved='';lastPull=0;remoteSeen.clear();remoteIssues.clear();lastSync='';syncIssue='';cloudFileCount=0;
  setStatus('このブラウザの接続を解除しました。Driveの保存済みファイルは削除していません。');refreshPersonalLibrary();
 }
 function open(){
