@@ -332,7 +332,7 @@ function advance(skip){
  if(skip)skipped++;scores[active.stage]=skip?null:active.lastAccuracy;
  const {m,stage:s}=active;closeSkip();closeResult();
  if(s<3){openStage(m,s+1);return;}
- if(!skipped){completed.add(m.id);try{localStorage.setItem(key,JSON.stringify([...completed]));}catch(_){}}
+ if(!skipped){completed.add(m.id);try{localStorage.setItem(key,JSON.stringify([...completed]));window.CopeakPersonalDrive?.changed?.();}catch(_){}}
  finish(m);
 }
 function result(){
@@ -418,7 +418,7 @@ function saveEssayLesson(snapshot,title,folderId){
    const tx=db.transaction(['CustomLessons'],'readwrite'),store=tx.objectStore('CustomLessons');
    const lesson={...snapshot,title,folderId:folderId||null,type:'standard',lang:'en-US',langName:'English',history:[],createdAt:Date.now(),dialogue:[],audioBlob:null,thumbnail:null,memoImage:null,formUrl:null,scoreExclusions:[]};
    const request=store.add(lesson);
-   tx.oncomplete=()=>resolve({...lesson,id:request.result});
+   tx.oncomplete=()=>{window.CopeakPersonalDrive?.changed?.();resolve({...lesson,id:request.result})};
    tx.onerror=tx.onabort=()=>reject(tx.error||request.error||Error('教材を保存できませんでした。'));
   }catch(e){reject(e);}
  });
