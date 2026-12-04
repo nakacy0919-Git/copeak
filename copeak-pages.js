@@ -246,7 +246,7 @@ function initCopeakDedicatedPages() {
     else recents.forEach(({lesson})=>{
       const btn=document.createElement('button');btn.type='button';btn.className='cp-recent-row';
       const label=document.createElement('span');label.className='cp-recent-name';label.textContent='📖 '+(lesson.title||'無題の教材');
-      const small=document.createElement('small');const displayReads=window.CopeakDemoReading?.displayCount(lesson)??(lesson.history?.length||0);small.textContent=displayReads ? `${displayReads}回音読${window.CopeakDemoReading?.label(lesson)||''}` : '未学習';
+      const small=document.createElement('small');const displayReads=window.CopeakReadingCounts?.displayCount(lesson)??(lesson.history?.length||0);small.textContent=displayReads ? `${displayReads}回音読` : '未学習';
       label.title=lesson.title||'無題の教材';
       btn.append(label,small);
       btn.addEventListener('click',()=>{
