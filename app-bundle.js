@@ -589,7 +589,7 @@ function loadSavedLessons() {
                         : '';
 
                     const langDisplay = lesson.langName || '🇺🇸 English (US)';
-                    const playCount = window.CopeakDemoReading?.displayCount(lesson)??(lesson.history?.length||0);
+                    const playCount = window.CopeakReadingCounts?.displayCount(lesson)??(lesson.history?.length||0);
                     const isActive =
                         (currentCustomLesson && currentCustomLesson.id === lesson.id)
                             ? "sidebar-active"
@@ -616,7 +616,7 @@ function loadSavedLessons() {
                             </span>
                             ${hasImageIcon}
                             ${playCount > 0
-                                ? `<span class="text-yellow-600 ml-auto">★${playCount}${window.CopeakDemoReading?.label(lesson)||''}</span>`
+                                ? `<span class="text-yellow-600 ml-auto">★${playCount}</span>`
                                 : ''}
                         </div>
                     `;
@@ -786,7 +786,7 @@ function createHomeLessonCard(lesson, homeList) {
         lesson.langName ||
         '🇺🇸 English (US)';
 
-    const playCount = window.CopeakDemoReading?.displayCount(lesson)??(lesson.history?.length||0);
+    const playCount = window.CopeakReadingCounts?.displayCount(lesson)??(lesson.history?.length||0);
 
     const badgeHtml =
         playCount > 0
@@ -801,7 +801,7 @@ function createHomeLessonCard(lesson, homeList) {
                     font-black
                     shrink-0
                 ">
-                    ★ ${playCount}回${window.CopeakDemoReading?.label(lesson)||''}
+                    ★ ${playCount}回
                 </span>
             `
             : '';
@@ -19823,8 +19823,8 @@ function updateHistoryUI() {
         iconContainer
     ) {
 
-        iconContainer.innerHTML =
-            iconsHtml;
+        const added=window.CopeakReadingCounts?.manualAddition(currentCustomLesson)||0;
+        iconContainer.innerHTML = iconsHtml+(added?`<span class="text-xs font-bold text-emerald-800 bg-emerald-50 rounded px-2 py-1">音読回数の手動追加：${added}回</span>`:'');
     }
 
 
@@ -19920,10 +19920,10 @@ function updateHistoryUI() {
     }
 
 
-    const demoReads=window.CopeakDemoReading?.count(currentCustomLesson);
+    const addedReads=window.CopeakReadingCounts?.manualAddition(currentCustomLesson)||0;
     let adviceMsg =
-        `<strong class="text-emerald-800 text-base">${dict.fb_count.replace('{n}', demoReads??totalReads)}${demoReads==null?'':'（デモ）'}</strong><br>`;
-    if(demoReads!=null)adviceMsg+=`<span class="text-xs text-stone-500">実際の音読記録：${totalReads}回</span><br>`;
+        `<strong class="text-emerald-800 text-base">${dict.fb_count.replace('{n}', totalReads+addedReads)}</strong><br>`;
+    if(addedReads)adviceMsg+=`<span class="text-xs text-stone-500">測定済み：${totalReads}回・手動追加：${addedReads}回</span><br>`;
 
 
     if (
