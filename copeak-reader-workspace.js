@@ -135,7 +135,7 @@ function lessonSet(){if(selected===CYCLE_FOLDER_ID){const q=term.trim().toLocale
     const d=taxonomy.rank(a,sort)-taxonomy.rank(b,sort);
     return Number.isNaN(d)||d===0?String(a.title||"").localeCompare(String(b.title||""),"ja"):d;
   }
-  return sort==="popular"?(window.CopeakDemoReading?.displayCount(b)??(b.history||[]).length)-(window.CopeakDemoReading?.displayCount(a)??(a.history||[]).length):sort==="name"?String(a.title||"").localeCompare(String(b.title||""),"ja"):(b.createdAt||0)-(a.createdAt||0);
+  return sort==="popular"?(window.CopeakReadingCounts?.displayCount(b)??(b.history||[]).length)-(window.CopeakReadingCounts?.displayCount(a)??(a.history||[]).length):sort==="name"?String(a.title||"").localeCompare(String(b.title||""),"ja"):(b.createdAt||0)-(a.createdAt||0);
  });
 }
 function renderLessonRows(holder,rows){
@@ -147,7 +147,7 @@ function renderLessonRows(holder,rows){
   var item=make("div","cpr-lesson"),img=make("img","cpr-thumb");img.src=image(l);img.alt="";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src=fallback};
   var details=make("div","cpr-desc"),title=make("button","cpr-title",l.title||"無題の教材");title.type="button";
   title.onclick=()=>{closeFolderDialog();if(typeof startCustomLesson==="function")startCustomLesson(l)};
-  details.append(title,make("small","",(l.langName||"English")+" · "+(window.CopeakDemoReading?.displayCount(l)??(l.history?.length||0))+"回音読"+(window.CopeakDemoReading?.label(l)||"")));
+  details.append(title,make("small","",(l.langName||"English")+" · "+(window.CopeakReadingCounts?.displayCount(l)??(l.history?.length||0))+"回音読"));
   const writingModel=window.CopeakWritingModels?.models.find(m=>m.id===l.sourceId);if(writingModel)details.append(make("small","",(writingModel.sdg?"SDG "+writingModel.sdg+" · "+writingModel.sdgJa+" · ":"")+writingModel.genre+" · "+writingModel.ja+(writingModel.format==="five-paragraph"?" · 5段落 · "+writingModel.zones.map(z=>z.text).join(" ").split(/\s+/).length+" words":"")));
   if(taxonomy){
     const badges=make("div","cpr-level-badges");
