@@ -55,9 +55,9 @@ function update(){
  if($('cpDriveState')){$('cpDriveState').textContent=valid?'● 接続済み':known?'● 再接続が必要':'○ 未接続';$('cpDriveState').style.color=valid?'#14804a':known?'#a36c12':'#6b8095';}
  if($('cpDriveAccount')){$('cpDriveAccount').textContent=valid?account:'';$('cpDriveAccount').hidden=!valid}
  if($('cpDriveDescription'))$('cpDriveDescription').textContent=valid?'個人教材・添付音声・学習記録を自動保存します。':'接続すると、個人教材・添付音声・学習記録を自分のGoogle Driveへ自動保存します。Classroomの提出データは対象外です。';
- if($('cpDriveConnect')){$('cpDriveConnect').hidden=valid;$('cpDriveConnect').disabled=busy||!clientId();$('cpDriveConnect').textContent=known?'Google Drive に再接続':'Google アカウントで接続';}
- if($('cpDriveBackup')){$('cpDriveBackup').hidden=!valid;$('cpDriveBackup').disabled=busy||!valid}
- if($('cpDriveDisconnect')){$('cpDriveDisconnect').hidden=!known&&!valid;$('cpDriveDisconnect').disabled=busy}
+ if($('cpDriveConnect')){$('cpDriveConnect').hidden=valid;$('cpDriveConnect').style.display=valid?'none':'block';$('cpDriveConnect').disabled=busy||!clientId();$('cpDriveConnect').textContent=known?'Google Drive に再接続':'Google アカウントで接続';}
+ if($('cpDriveBackup')){$('cpDriveBackup').hidden=!valid;$('cpDriveBackup').style.display=valid?'block':'none';$('cpDriveBackup').disabled=busy||!valid}
+ if($('cpDriveDisconnect')){$('cpDriveDisconnect').hidden=!known&&!valid;$('cpDriveDisconnect').style.display=known||valid?'inline-block':'none';$('cpDriveDisconnect').disabled=busy}
 }
 function loadGIS(){
  if(window.google?.accounts?.oauth2)return Promise.resolve();
