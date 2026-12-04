@@ -554,5 +554,5 @@ if(typeof showResultState==='function'){const original=showResultState;showResul
 if(typeof showPreReadingState==='function'){const original=showPreReadingState;showPreReadingState=function(){closeResult();return original.apply(this,arguments);};}
 if(typeof startCustomLesson==='function'){const original=startCustomLesson;startCustomLesson=function(lesson){if(!lesson?.writingCycle){active=null;clearBar();}return original.apply(this,arguments);};}
 if(typeof backToHome==='function'){const original=backToHome;backToHome=function(){const was=!!active;active=null;clearBar();const r=original.apply(this,arguments);if(was){window.CopeakHomePages?.open('read');window.CopeakReaderV2?.openWritingCycle();}return r;};}
-window.CopeakWritingCycle={missions:data,isComplete:id=>completed.has(id),start:id=>{const m=data.find(x=>x.id===id);if(m){skipped=0;openStage(m,0);}}};
+window.CopeakWritingCycle={missions:data,isComplete:id=>completed.has(id),reloadProgress:()=>{try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))completed=new Set(saved)}catch(_){}},start:id=>{const m=data.find(x=>x.id===id);if(m){skipped=0;openStage(m,0);}}};
 })();
