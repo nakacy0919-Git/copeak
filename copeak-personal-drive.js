@@ -215,7 +215,7 @@ async function performBackup(automatic=false){
  diag={...diag,received:0,saved:0,historyReceived:0,historySaved:0};phase('端末の教材を確認中…');
  const before=await getRows();diag.local=before.filter(r=>personal(r)&&!r.copeakLibrary&&!r.isPreset).length;diag.unfiled=before.filter(r=>personal(r)&&!r.copeakLibrary&&!r.isPreset&&!r.folderId).length;
  const remote=await pullRemote(!automatic);
- if(manualAuthorized&&!syncIssue){const count=await initializeManualHistory();if(count){lastHash='';refreshPersonalLibrary();}}
+ if(manualAuthorized){const count=await initializeManualHistory();if(count){lastHash='';refreshPersonalLibrary();}}
  diag.received=remote.added;diag.historyReceived=remote.history;phase('送信用の教材を準備中…');
  let data;try{data=await snapshot()}catch(e){if(!connected())throw e;await saveCoreBackup(await snapshot(true),currentBackupName(),await listBackups(),e.message);return;}
  const stable={...data};delete stable.createdAt;
