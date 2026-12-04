@@ -62,7 +62,7 @@ function connect(){
  if(!window.google?.accounts?.oauth2){setStatus('Google認証の準備中です。もう一度接続ボタンを押してください。');return;}
  busy=true;setStatus('Googleアカウントを選択してください。');
  try{
- const c=window.google.accounts.oauth2.initTokenClient({client_id:clientId(),scope,callback:async r=>{
+ const c=window.google.accounts.oauth2.initTokenClient({client_id:clientId(),scope,include_granted_scopes:false,callback:async r=>{
   try{
    if(r.error||!r.access_token)throw Error('Googleの許可を取得できませんでした。');
    if(!window.google.accounts.oauth2.hasGrantedAllScopes(r,scope))throw Error('アプリ専用Drive領域のアクセス許可が必要です。');
@@ -84,23 +84,22 @@ async function backup(){
   const name='copeak-personal-backup-v1-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
   const boundary='cp_'+crypto.randomUUID();
   const payload=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify({name,parents:['appDataFolder'],mimeType:'application/json'}),'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n',JSON.stringify(data),'\r\n--'+boundary+'--\r\n'],{type:'multipart/related; boundary='+boundary});
-  if(payload.size>5*1024*1024)throw Error('この開発版は5MBまでです。音声を除外して再試行してください。');
+  if(payload.size>5*1024*1024)throw Error('現在のバックアップ上限は5MBです。音声を除外して再試行してください。');
   const saved=await api(upload,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:payload});
   if(!saved.id)throw Error('Driveの保存結果を確認できませんでした。');
   setStatus('バックアップ完了：教材 '+data.lessons.length+'件（'+new Date().toLocaleString()+'）');
  }catch(e){setStatus(e.message)}finally{busy=false;update()}
 }
 function disconnect(){
- const previous=token;token='';expires=0;account='';
- if(previous)window.google?.accounts?.oauth2?.revoke(previous,()=>{});
- setStatus('接続解除しました。Driveの保存済みファイルは削除していません。');
+ token='';expires=0;account='';
+ setStatus('このブラウザの接続を解除しました。Driveの保存済みファイルは削除していません。');
 }
 function open(){
  if(dialog?.open)return;
  if(!dialog){
  dialog=el('dialog');dialog.id='cpPersonalDriveDialog';
  Object.assign(dialog.style,{border:'1px solid #dbe7f3',borderRadius:'20px',padding:'22px',width:'min(440px,calc(100vw - 32px))',maxHeight:'85dvh',overflow:'auto',color:'#183b56',background:'#fff',boxShadow:'0 20px 70px #0b274b44',zIndex:'2147483646'});
- const h=el('h2','Google Drive 連携（開発版）');h.style.fontWeight='800';h.style.fontSize='20px';
+ const h=el('h2','Google Drive 連携（手動バックアップ）');h.style.fontWeight='800';h.style.fontSize='20px';
  const desc=el('p','個人教材・自主学習記録を自分のGoogle Driveへ保存します。Classroomへの提出・認証・Supabaseには接続しません。現在は手動バックアップのみで、他端末への復元・自動同期は未実装です。');
  const status=el('p');status.id='cpDriveStatus';status.setAttribute('role','status');status.style.margin='14px 0';
  const label=el('label');label.style.display='block';const check=el('input');check.type='checkbox';check.id='cpDriveAudio';label.append(check,document.createTextNode(' 教材の添付音声も含める（任意）'));
