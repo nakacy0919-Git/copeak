@@ -39,7 +39,12 @@ function chooseManualRecord(a,b){
  if(!a)return b;if(!b)return a;
  return a.recordedAt<b.recordedAt?a:b.recordedAt<a.recordedAt?b:a.count<=b.count?a:b;
 }
-window.CopeakReadingCounts=Object.freeze({displayCount,manualAddition});
+// The owner's reported weekly routine is a summary, not a set of dated measurements.
+function reportedPlan(lessons){
+ if(!(manualAuthorized&&connected())&&!lessons.some(l=>manualAddition(l)>0))return null;
+ return {start:'2026-06-01',through:'2026-12-04',daysPerWeek:6,accuracyGoal:85,estimateWpm:100};
+}
+window.CopeakReadingCounts=Object.freeze({displayCount,manualAddition,reportedPlan});
 async function initializeManualHistory(){
  if(!manualAuthorized||!connected())return 0;
  const owner=accountKey;
