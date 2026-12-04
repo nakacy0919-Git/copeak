@@ -12,6 +12,25 @@ let token='',expires=0,account='',accountKey='',busy=false,dialog,restoreDialog,
 const prefKey='copeak-drive-auto-v2',deviceKey='copeak-drive-device-v2';
 let pref={},lastHash='',lastSaved='',lastStatus='',audioContext,pausedUntil=0,expiryTimer=0,connectionNoticeUntil=0;
 function connected(){return !!token&&!!accountKey&&Date.now()<expires;}
+let demoAuthorized=false;
+// A presentation-only count override, never persisted as practice results.
+// The verified Drive email is hashed rather than embedding the address.
+const demoOwnerDigest='5ed582743869a1a7684d3c63dcaebfe3850eb910841a99f11cdf5a69fcadcdc0';
+function demoRange(lesson){
+ if(!personal(lesson))return null;
+ if(lesson.folderId==='__samples__')return [400,700];
+ const name=String(lesson.title||'')+' '+String(lesson.sourceId||'');
+ if(lesson.folderId==='__copeak_famous_people__'&&/(?:大谷[\\s　]*翔平|(?:shohei[\\s_-]*)?ohtani|國弘[\\s　]*正雄|国弘[\\s　]*正雄|kunihiro)/i.test(name))return [200,400];
+ return null;
+}
+function demoCount(lesson){
+ if(!demoAuthorized||!connected())return null;
+ const range=demoRange(lesson);if(!range)return null;
+ const key='copeak-demo-count-v1|'+String(lesson.sourceId||lesson.title||'')+'|'+String(lesson.lang||'en-US');
+ let h=2166136261;for(let i=0;i<key.length;i++){h=Math.imul(h^key.charCodeAt(i),16777619)}
+ return range[0]+((h>>>0)%(range[1]-range[0]+1));
+}
+window.CopeakDemoReading=Object.freeze({count:demoCount,displayCount:lesson=>demoCount(lesson)??(lesson?.history?.length||0),label:lesson=>demoCount(lesson)===null?'':'（デモ）'});
 let lastPull=0,remoteSeen=new Map(),remoteIssues=new Map(),cloudFileCount=0,lastSync='',syncIssue='';
 let diag={local:0,unfiled:0,other:0,received:0,saved:0,historyLocal:0,historyReceived:0,historySaved:0,phase:'接続待ち'};
 function phase(label){diag.phase=label;setStatus(label)}
@@ -133,11 +152,13 @@ function connect(){
    const info=await api(endpoint+'/about?fields=user(displayName,emailAddress,permissionId)');
    account=info.user?.emailAddress||info.user?.displayName||'選択したGoogleアカウント';
    if(!info.user?.permissionId)throw Error('Googleアカウントの識別情報を確認できません。');
-   accountKey=await digest(info.user.permissionId);lastHash='';lastSaved='';lastPull=0;remoteSeen=new Map();remoteIssues=new Map();cloudFileCount=0;lastSync='';syncIssue='';
+   accountKey=await digest(info.user.permissionId);
+   demoAuthorized=!!info.user?.emailAddress&&(await digest('copeak-demo-v1:'+String(info.user.emailAddress).trim().toLowerCase()))===demoOwnerDigest;
+   if(demoAuthorized)setTimeout(refreshPersonalLibrary,100);lastHash='';lastSaved='';lastPull=0;remoteSeen=new Map();remoteIssues=new Map();cloudFileCount=0;lastSync='';syncIssue='';
    pref={accountKey,auto:true,audio:true};savePref();
    pausedUntil=0;
    setStatus('接続済み。他端末のデータを確認します。');
-   clearTimeout(expiryTimer);expiryTimer=setTimeout(tick,Math.max(0,expires-Date.now())+50);
+   clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>{tick();refreshPersonalLibrary()},Math.max(0,expires-Date.now())+50);
    if(dialog?.open)dialog.close();
    connectionNoticeUntil=Date.now()+2000;
    celebrate(0,0,false,'connected');
@@ -469,8 +490,8 @@ function openRestore(){
 
 function disconnect(){
  if(busy)return;
- clearTimeout(expiryTimer);token='';expires=0;account='';accountKey='';pref={};savePref();lastHash='';lastSaved='';lastPull=0;remoteSeen.clear();remoteIssues.clear();lastSync='';syncIssue='';cloudFileCount=0;
- setStatus('このブラウザの接続を解除しました。Driveの保存済みファイルは削除していません。');
+ clearTimeout(expiryTimer);demoAuthorized=false;token='';expires=0;account='';accountKey='';pref={};savePref();lastHash='';lastSaved='';lastPull=0;remoteSeen.clear();remoteIssues.clear();lastSync='';syncIssue='';cloudFileCount=0;
+ setStatus('このブラウザの接続を解除しました。Driveの保存済みファイルは削除していません。');refreshPersonalLibrary();
 }
 function open(){
  if(dialog?.open)return;
