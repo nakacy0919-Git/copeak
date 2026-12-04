@@ -30,7 +30,7 @@ function celebrate(count,folders,automatic,kind='saved'){
  const panel=el('div');Object.assign(panel.style,{position:'relative',overflow:'hidden',width:'min(360px,88vw)',padding:'30px 22px',textAlign:'center',color:'#123b55',background:'linear-gradient(145deg,#fff,#e3fff5)',border:'2px solid #8ae6c1',borderRadius:'25px',boxShadow:'0 20px 75px #1db88e66'});
  const mark=el('div','✓');Object.assign(mark.style,{width:'72px',height:'72px',lineHeight:'72px',margin:'0 auto 12px',borderRadius:'50%',background:'linear-gradient(140deg,#12b981,#4f9fed)',color:'white',fontSize:'44px',fontWeight:'900',boxShadow:'0 0 30px #4bd5a888'});
  const title=el('div',kind==='connected'?'Google Drive 接続完了！':kind==='restored'?'Google Drive 復元完了！':kind==='synced'?'Google Drive 同期完了！':'Google Drive 保存完了！');Object.assign(title.style,{fontSize:'23px',fontWeight:'900'});
- const detail=el('div',kind==='connected'?'自動保存が有効になりました':(kind==='synced'?'端末間の同期':kind==='restored'?'取り込み・更新':automatic?'自動保存':'手動保存')+' · 教材 '+count+'件 · フォルダ '+folders+'件');detail.style.marginTop='8px';
+ const detail=el('div',kind==='connected'?'自動保存が有効になりました':(kind==='synced'?'新規教材はフォルダ未設定へ':kind==='restored'?'取り込み・更新':automatic?'自動保存':'手動保存')+' · 教材 '+count+'件 · フォルダ '+folders+'件');detail.style.marginTop='8px';
  panel.append(mark,title,detail);wrap.append(panel);(dialog?.open?dialog:document.body).append(wrap);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&panel.animate){
  panel.animate([{transform:'scale(.68)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -58,7 +58,7 @@ function update(){
  const menu=document.querySelector('[data-cp-action="personal-drive"]');if(menu){menu.textContent=valid?(warning?'🟠 Google Drive 同期を確認':'🟢 Google Drive 接続済み'):known?'🟠 Google Drive 再接続':'☁ Google Drive 連携';menu.title=label+' · '+sub;menu.dataset.driveState=state;}
  if($('cpDriveState')){$('cpDriveState').textContent=valid?'● 接続済み':known?'● 再接続が必要':'○ 未接続';$('cpDriveState').style.color=valid?'#14804a':known?'#a36c12':'#6b8095';}
  if($('cpDriveAccount')){$('cpDriveAccount').textContent=valid?account:'';$('cpDriveAccount').hidden=!valid}
- if($('cpDriveDescription'))$('cpDriveDescription').textContent=valid?'同じGoogleアカウントの端末から個人教材・学習履歴を取り込み、自動保存します。':'接続すると、同じGoogleアカウントの端末間で個人教材・添付音声・学習記録を自動的に追加・統合します。Classroomの提出データは対象外です。';
+ if($('cpDriveDescription'))$('cpDriveDescription').textContent=valid?'他端末の新規教材は「フォルダ未設定」に追加し、既存教材のフォルダはそのままに自動同期します。':'接続すると、同じGoogleアカウントの端末間で個人教材・添付音声・学習記録を自動同期します。新規取得教材は「フォルダ未設定」に追加されます。Classroomは対象外です。';
  if($('cpDriveCloudInfo')){$('cpDriveCloudInfo').hidden=!valid;$('cpDriveCloudInfo').textContent=valid?('Drive専用領域（非表示） · 確認したバックアップ '+cloudFileCount+'件'+(lastSync?'\n最終同期：'+lastSync:'')+(syncIssue?'\n'+syncIssue:'')):'';}
  if($('cpDriveConnect')){$('cpDriveConnect').hidden=valid;$('cpDriveConnect').style.display=valid?'none':'block';$('cpDriveConnect').disabled=busy||!clientId();$('cpDriveConnect').textContent=known?'Google Drive に再接続':'Google アカウントで接続';}
  if($('cpDriveBackup')){$('cpDriveBackup').hidden=!valid;$('cpDriveBackup').style.display=valid?'block':'none';$('cpDriveBackup').disabled=busy||!valid}
@@ -268,13 +268,15 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
   map.set(f.id,match.id);
  }
  for(const item of incoming.lessons){
-  const targetFolder=map.get(item.folderId)||null;
+  // Automatically received materials always start in the existing Unfiled collection.
+  // Manual recovery retains folder structure; existing local placement is never moved.
+  const targetFolder=incoming.autoMerge?null:(map.get(item.folderId)||null);
   const preset=available.filter(x=>personal(x)&&(x.copeakLibrary||x.isPreset)&&(item.sourceId?x.sourceId===item.sourceId:(x.title===item.title&&(x.lang||'en-US')===item.lang&&(item.presetReference||x.eng===item.eng))));
   let existing=preset.length===1?preset[0]:null;
   if(item.presetReference&&!existing){skipped++;continue}
   if(!existing&&!item.presetReference){
-   const key=contentKey(item,targetFolder);
-   existing=available.find(x=>personal(x)&&!x.copeakLibrary&&!x.isPreset&&contentKey(x,x.folderId)===key&&(!item.thumbnail||!x.thumbnail||item.thumbnail===x.thumbnail)&&(!item.memoImage||!x.memoImage||item.memoImage===x.memoImage));
+   const key=contentKey(item,incoming.autoMerge?null:targetFolder);
+   existing=available.find(x=>personal(x)&&!x.copeakLibrary&&!x.isPreset&&contentKey(x,incoming.autoMerge?null:x.folderId)===key&&(!item.thumbnail||!x.thumbnail||item.thumbnail===x.thumbnail)&&(!item.memoImage||!x.memoImage||item.memoImage===x.memoImage));
   }
   if(existing){
    const logs=combineHistory(existing.history,item.history);let next={...existing,history:logs.history};let changed=logs.added>0;
@@ -372,7 +374,7 @@ function finishSync(remote,data,uploaded){
  const changed=remote.added||remote.merged||remote.folders||remote.writing;
  if(syncIssue){setStatus('一部同期できません：'+syncIssue+'。端末のデータは保持しています。');return;}
  if(remote.checked||uploaded||changed)lastSync=new Date().toLocaleString();
- setStatus('同期済み：教材 '+data.lessons.length+'件・フォルダ '+data.folders.length+'件'+(changed?'（他端末から教材 '+remote.added+'件追加）':'')+(lastSync?' · '+lastSync:''));
+ setStatus('同期済み：教材 '+data.lessons.length+'件・フォルダ '+data.folders.length+'件'+(changed?'（フォルダ未設定に '+remote.added+'件追加）':'')+(lastSync?' · '+lastSync:''));
  if(changed||uploaded)celebrate(data.lessons.length,data.folders.length,true,'synced');
 }
 
