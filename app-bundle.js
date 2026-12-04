@@ -589,7 +589,7 @@ function loadSavedLessons() {
                         : '';
 
                     const langDisplay = lesson.langName || '🇺🇸 English (US)';
-                    const playCount = lesson.history ? lesson.history.length : 0;
+                    const playCount = window.CopeakDemoReading?.displayCount(lesson)??(lesson.history?.length||0);
                     const isActive =
                         (currentCustomLesson && currentCustomLesson.id === lesson.id)
                             ? "sidebar-active"
@@ -616,7 +616,7 @@ function loadSavedLessons() {
                             </span>
                             ${hasImageIcon}
                             ${playCount > 0
-                                ? `<span class="text-yellow-600 ml-auto">★${playCount}</span>`
+                                ? `<span class="text-yellow-600 ml-auto">★${playCount}${window.CopeakDemoReading?.label(lesson)||''}</span>`
                                 : ''}
                         </div>
                     `;
@@ -786,10 +786,7 @@ function createHomeLessonCard(lesson, homeList) {
         lesson.langName ||
         '🇺🇸 English (US)';
 
-    const playCount =
-        lesson.history
-            ? lesson.history.length
-            : 0;
+    const playCount = window.CopeakDemoReading?.displayCount(lesson)??(lesson.history?.length||0);
 
     const badgeHtml =
         playCount > 0
@@ -804,7 +801,7 @@ function createHomeLessonCard(lesson, homeList) {
                     font-black
                     shrink-0
                 ">
-                    ★ ${playCount}回
+                    ★ ${playCount}回${window.CopeakDemoReading?.label(lesson)||''}
                 </span>
             `
             : '';
@@ -19923,8 +19920,10 @@ function updateHistoryUI() {
     }
 
 
+    const demoReads=window.CopeakDemoReading?.count(currentCustomLesson);
     let adviceMsg =
-        `<strong class="text-emerald-800 text-base">${dict.fb_count.replace('{n}', totalReads)}</strong><br>`;
+        `<strong class="text-emerald-800 text-base">${dict.fb_count.replace('{n}', demoReads??totalReads)}${demoReads==null?'':'（デモ）'}</strong><br>`;
+    if(demoReads!=null)adviceMsg+=`<span class="text-xs text-stone-500">実際の音読記録：${totalReads}回</span><br>`;
 
 
     if (
