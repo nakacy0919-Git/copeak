@@ -157,7 +157,7 @@ async function performBackup(automatic=false){
  let data;try{data=await snapshot()}catch(e){if(!connected())throw e;await saveCoreBackup(await snapshot(true),currentBackupName(),await listBackups(),e.message);return;}
  const stable={...data};delete stable.createdAt;
  const hash=await digest(JSON.stringify(stable));
- if(automatic&&hash===lastHash){diag.saved=data.lessons.length;finishSync(remote,data,false);return;}
+ if(automatic&&hash===lastHash&&!remote.checked){diag.saved=data.lessons.length;finishSync(remote,data,false);return;}
  phase('Google Driveへ保存中…');
  const name=currentBackupName();
  const ownList=await listBackups();const ownFiles=ownList.filter(f=>f.name===name);
@@ -380,9 +380,10 @@ async function pullRemote(force=false){
  phase('Driveのバックアップ一覧を取得中…');
  const files=await listBackups();cloudFileCount=files.length;result.checked=true;
  const errors=[];
- const targets=selectRemote(files,currentBackupName());diag.other=targets.length;
+ const targets=selectRemote(files,currentBackupName());diag.other=new Set(targets.map(f=>f.name.replace(/-core\.json$/,'.json'))).size;
  const ids=new Set(targets.map(f=>f.id));for(const id of remoteIssues.keys())if(!ids.has(id))remoteIssues.delete(id);
  for(const f of targets){
+  if(f.name.endsWith('-core.json')){const full=targets.find(x=>x.name===f.name.replace(/-core\.json$/,'.json'));if(!full||String(full.modifiedTime||'')<String(f.modifiedTime||''))errors.push('他端末の音声・画像は未保存の可能性があります（本文は同期対象）');}
   const rev=revisionKey(f);
   if(remoteSeen.get(f.id)===rev)continue;
   const issue=remoteIssues.get(f.id);if(!force&&issue?.rev===rev&&Date.now()-issue.at<300000){errors.push(issue.message);continue;}
@@ -426,7 +427,7 @@ function openRestore(){
  let files=[];
  (async()=>{try{
   files=await listBackups();if(!files.length){status.textContent='保存済みバックアップはありません。';return}
-  files.forEach((f,i)=>{const o=el('option');o.value=String(i);const own=f.name===currentBackupName();o.textContent=(i===0?'最新 · ':'')+new Date(f.modifiedTime||0).toLocaleString()+(own?' · この端末':' · '+(f.appProperties?.device||'他端末・旧バックアップ'))+' · '+Math.max(1,Math.round(Number(f.size||0)/1024))+' KB';select.append(o)});
+  files.forEach((f,i)=>{const o=el('option');o.value=String(i);const own=f.name===currentBackupName()||f.name===currentBackupName().replace(/\.json$/,'-core.json');o.textContent=(i===0?'最新 · ':'')+new Date(f.modifiedTime||0).toLocaleString()+(own?' · この端末':' · '+(f.appProperties?.device||'他端末・旧バックアップ'))+(f.name.endsWith('-core.json')?' · 本文のみ':'')+' · '+Math.max(1,Math.round(Number(f.size||0)/1024))+' KB';select.append(o)});
   select.style.display='block';go.style.display='block';status.textContent=files.length+'件のバックアップが見つかりました。';
  }catch(e){status.textContent=e.message}finally{busy=false;update()}})();
  go.onclick=async()=>{
