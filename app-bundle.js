@@ -47,6 +47,7 @@ function getLibraryFolders() {
 
 function saveLibraryFolders(folders) {
     libraryStorage().setItem(LIBRARY_FOLDERS_KEY, JSON.stringify(folders));
+    if(!presentationLibraryStorage)window.CopeakPersonalDrive?.changed();
 }
 
 function escapeLibraryHtml(text) {
@@ -184,6 +185,7 @@ function confirmMoveLesson() {
     tx.oncomplete = () => {
         closeMoveLessonModal();
         loadSavedLessons();
+        window.CopeakPersonalDrive?.changed();
 
         if (typeof showMsg === 'function') {
             showMsg('📁 教材を移動しました');
@@ -491,6 +493,7 @@ async function saveCustomLesson() {
 
 function finishSaveProcess(transaction, msg) {
     transaction.oncomplete = () => {
+        window.CopeakPersonalDrive?.changed();
         if (typeof showMsg === 'function') showMsg(msg);
         cancelEdit(true);
         loadSavedLessons();
@@ -521,6 +524,7 @@ function savePracticeLog(lessonId, logData, onComplete) {
     transaction.oncomplete = () => {
         if (onComplete) onComplete();
         if (saved) {
+            window.CopeakPersonalDrive?.changed();
             void window.CopeakDirectSync?.onHistorySaved(lessonId, logData).catch(() => {
                 if (typeof showMsg === 'function') {
                     showMsg('⚠ 同期は保留中です。端末の空き容量と通信を確認してください');
@@ -1203,7 +1207,7 @@ function deleteLesson(event, id) {
     const transaction = db.transaction([storeName], "readwrite");
     const store = transaction.objectStore(storeName);
     store.delete(id);
-    transaction.oncomplete = () => { showMsg("🗑 削除しました"); loadSavedLessons(); };
+    transaction.oncomplete = () => { showMsg("🗑 削除しました"); loadSavedLessons(); window.CopeakPersonalDrive?.changed(); };
 }
 
 function startCustomLesson(lesson) {
