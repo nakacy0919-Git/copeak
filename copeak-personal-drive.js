@@ -7,7 +7,6 @@
 if(window.top!==window)return;
 const scope='https://www.googleapis.com/auth/drive.appdata';
 const endpoint='https://www.googleapis.com/drive/v3';
-const upload='https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name';
 const clientId=()=>document.querySelector('meta[name="copeak-google-client-id"]')?.content?.trim()||'';
 let token='',expires=0,account='',accountKey='',busy=false,dialog;
 const prefKey='copeak-drive-auto-v2',deviceKey='copeak-drive-device-v2';
@@ -57,7 +56,7 @@ let gis;
 async function api(url,opts={}){
  if(!token||Date.now()>=expires)throw Error('Googleに再接続してください。');
  const res=await fetch(url,{...opts,headers:{...opts.headers,Authorization:'Bearer '+token},credentials:'omit',cache:'no-store'});
- if(!res.ok){if(res.status===401){token='';expires=0;account=''}throw Error('Google Drive通信エラー（'+res.status+'）。権限・接続を確認してください。')}
+ if(!res.ok){if(res.status===401){token='';expires=0;account='';accountKey=''}throw Error('Google Drive通信エラー（'+res.status+'）。権限・接続を確認してください。')}
  return res.json();
 }
 function getRows(){
@@ -105,12 +104,16 @@ function connect(){
    if(pref.accountKey!==accountKey){pref={accountKey,auto:false,audio:false};savePref()}
    setStatus('接続済み：'+account);
    if(activeAuto())setTimeout(()=>backup(true),1000);
-  }catch(e){token='';expires=0;account='';setStatus(e.message)}finally{busy=false;update()}
+  }catch(e){token='';expires=0;account='';accountKey='';setStatus(e.message)}finally{busy=false;update()}
  },error_callback:()=>{busy=false;setStatus('Google認証を完了できませんでした。ポップアップと承認済みサイトを確認してください。')}});
  c.requestAccessToken({prompt:'select_account'});
  }catch(e){busy=false;setStatus('Google認証を開始できません。設定を確認してください。')}
 }
 async function backup(automatic=false){
+ if(navigator.locks?.request){return navigator.locks.request('copeak-personal-drive-v2',{ifAvailable:true},lock=>lock?performBackup(automatic):undefined)}
+ return performBackup(automatic);
+}
+async function performBackup(automatic=false){
  if(automatic&&(!activeAuto()||Date.now()<pausedUntil||!navigator.onLine||document.visibilityState==='hidden'))return;
  if(busy||!token||Date.now()>=expires)return;
  if(!automatic){unlockAudio();if(!confirm(account+' のGoogle Driveに、この端末の個人教材・学習記録を保存します。Classroomの提出データは対象外です。続けますか？'))return;}
@@ -184,5 +187,11 @@ setInterval(tick,30000);
 window.addEventListener('online',tick);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
 document.addEventListener('DOMContentLoaded',()=>setTimeout(update,500));
-window.CopeakPersonalDrive={open};
+let debounce;
+function changed(){
+ if(!activeAuto()||!token||Date.now()>=expires)return;
+ clearTimeout(debounce);debounce=setTimeout(()=>{void backup(true)},1800);
+}
+window.addEventListener('storage',e=>{if(e.key==='copeak_library_folders'||e.key==='copeak-writing-cycle-article-completed-v2')changed()});
+window.CopeakPersonalDrive={open,changed};
 })();
