@@ -213,26 +213,28 @@ function cleanHistory(raw){
 function cleanAudio(v){
  if(v==null)return null;
  if(!object(v)||typeof v.dataUrl!=='string'||v.dataUrl.length>MAX_RESTORE_BYTES)throw Error('音声形式が無効です。');
- const m=/^data:((?:audio|video)\/[a-zA-Z0-9.+-]+(?:;codecs=[a-zA-Z0-9.+-]+)?|application\/octet-stream);base64,([a-zA-Z0-9+/=\r\n]+)$/.exec(v.dataUrl);
+ const m=/^data:((?:audio|video)\/[a-zA-Z0-9.+-]+(?:;\s*codecs\s*=\s*"?[a-zA-Z0-9.,+ -]+"?)?|application\/octet-stream|);base64,([a-zA-Z0-9+/=\r\n]+)$/i.exec(v.dataUrl);
  if(!m)throw Error('対応していない添付音声形式です。');
  const binary=atob(m[2]);if(typeof v.size==='number'&&binary.length!==v.size)throw Error('添付音声のサイズが一致しません。');
  const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
- return new Blob([bytes],{type:m[1]});
+ return new Blob([bytes],{type:m[1]||'application/octet-stream'});
 }
 function validateBackup(raw){
  if(!object(raw)||raw.format!=='copeak-personal-backup'||raw.version!==1||!Array.isArray(raw.lessons)||!Array.isArray(raw.folders)||!Array.isArray(raw.writingCompleted)||raw.lessons.length>20000||raw.folders.length>5000||raw.writingCompleted.length>20000)throw Error('Copeakバックアップの形式が無効です。');
- const folders=raw.folders.filter(f=>object(f)&&!f.system&&typeof f.id==='string'&&FOLDER_ID.test(f.id)).map(f=>({id:f.id,name:cleanText(f.name,200)})).filter(f=>f.name.trim());
+ const warnings=[];const safe=(label,fn,fallback)=>{try{return fn()}catch(e){warnings.push(label+'：'+e.message);return fallback}};
+ const folders=raw.folders.filter(f=>object(f)&&!f.system&&typeof f.id==='string'&&FOLDER_ID.test(f.id)).map(f=>({id:f.id,name:safe('フォルダ名',()=>cleanText(f.name,200),'')})).filter(f=>f.name.trim());
  let skipped=0;
  const lessons=[];
  for(const r of raw.lessons){
   if(!personal(r)){skipped++;continue}
+  try{
   if(!object(r))throw Error('教材の形式が無効です。');
-  const base={title:cleanText(r.title,1000),lang:cleanText(r.lang||'en-US',40),history:cleanHistory(r.history||[]),createdAt:Number.isFinite(r.createdAt)?r.createdAt:Date.now(),lastPracticed:Number.isFinite(r.lastPracticed)?r.lastPracticed:0,folderId:typeof r.folderId==='string'?r.folderId:null};
+  const base={title:cleanText(r.title,1000),lang:cleanText(r.lang||'en-US',40),history:safe('学習履歴',()=>cleanHistory(r.history||[]),[]),createdAt:Number.isFinite(r.createdAt)?r.createdAt:Date.now(),lastPracticed:Number.isFinite(r.lastPracticed)?r.lastPracticed:0,folderId:typeof r.folderId==='string'?r.folderId:null};
   if(!/^[a-zA-Z0-9-]+$/.test(base.lang)||!base.title.trim())throw Error('教材のタイトルまたは言語が無効です。');
   if(r.sourceId!=null)base.sourceId=cleanText(r.sourceId,300);
   if(r.presetReference===true){lessons.push({...base,presetReference:true});continue;}
-  const item={...base,eng:cleanText(r.eng),jpn:cleanText(r.jpn),langName:cleanText(r.langName||base.lang,150),type:r.type==='dialogue'?'dialogue':'standard',formUrl:null,thumbnail:cleanImage(r.thumbnail),memoImage:cleanImage(r.memoImage),audioBlob:cleanAudio(r.audio),scoreExclusions:[],focusRanges:[],dialogue:[]};
-  if(Array.isArray(r.scoreExclusions))item.scoreExclusions=r.scoreExclusions.slice(0,20).map(v=>cleanText(v,300));
+  const item={...base,eng:cleanText(r.eng),jpn:cleanText(r.jpn),langName:cleanText(r.langName||base.lang,150),type:r.type==='dialogue'?'dialogue':'standard',formUrl:null,thumbnail:safe('表紙画像',()=>cleanImage(r.thumbnail),null),memoImage:safe('メモ画像',()=>cleanImage(r.memoImage),null),audioBlob:safe('添付音声',()=>cleanAudio(r.audio),null),scoreExclusions:[],focusRanges:[],dialogue:[]};
+  if(Array.isArray(r.scoreExclusions))item.scoreExclusions=safe('採点除外',()=>r.scoreExclusions.slice(0,20).map(v=>cleanText(v,300)),[]);
   if(Array.isArray(r.dialogue))item.dialogue=r.dialogue.map(v=>({speaker:cleanText(v?.speaker,100),text:cleanText(v?.text,200000)}));
   if(Array.isArray(r.focusRanges))item.focusRanges=r.focusRanges.filter(v=>Array.isArray(v)&&v.length<=8&&v.every(Number.isFinite)).map(v=>v.slice());
   if(r.cefr!=null)item.cefr=cleanText(r.cefr,30);
@@ -242,9 +244,10 @@ function validateBackup(raw){
   }
   if(!item.eng.trim()&&!item.dialogue.length){skipped++;continue}
   lessons.push(item);
+  }catch(e){skipped++;warnings.push('教材形式：'+e.message)}
  }
  const writingCompleted=raw.writingCompleted.filter(x=>typeof x==='string'&&x.length<=300&&!/[<>]/.test(x));
- return {folders,lessons,writingCompleted,skipped};
+ return {folders,lessons,writingCompleted,skipped,warnings};
 }
 function historyKey(h){
  return JSON.stringify(historyKeys.map(k=>h?.[k]??null));
@@ -417,11 +420,11 @@ function openRestore(){
    const result=navigator.locks?.request?await navigator.locks.request('copeak-personal-drive-v2',apply):await apply();
    lastHash='';pausedUntil=0;
    try{window.CopeakWritingCycle?.reloadProgress?.();if(typeof loadSavedLessons==='function')loadSavedLessons();window.CopeakReaderV2?.refresh?.();window.dispatchEvent(new Event('copeak-storage-ready'))}catch(_){}
-   const summary='復元完了：新規教材 '+result.added+'件、既存教材更新 '+result.merged+'件、学習履歴 '+result.historyCount+'件、新規フォルダ '+result.folderCount+'件、Writing Cycle '+result.writingCount+'件。'+(result.skipped?'未対応・対象外 '+result.skipped+'件。':'')+(result.audioKept?'同一教材の既存音声 '+result.audioKept+'件を優先しました。':'');
+   const summary=(incoming.warnings?.length?'一部項目を除いて復元：':'復元完了：')+'新規教材 '+result.added+'件、既存教材更新 '+result.merged+'件、学習履歴 '+result.historyCount+'件、新規フォルダ '+result.folderCount+'件、Writing Cycle '+result.writingCount+'件。'+(result.skipped?'未対応・対象外 '+result.skipped+'件。':'')+(result.audioKept?'同一教材の既存音声 '+result.audioKept+'件を優先しました。':'')+(incoming.warnings?.length?' 一部項目 '+incoming.warnings.length+'件：'+incoming.warnings[0]:'');
    setStatus(summary);status.textContent=summary;go.style.display='none';select.style.display='none';
    // Close the top-layer dialog before showing the viewport-centered celebration.
    busy=false;connectionNoticeUntil=Date.now()+2200;d.close();celebrate(result.added+result.merged,result.folderCount,false,'restored');
-   if(result.skipped||result.audioKept){setTimeout(()=>{if(typeof showMsg==='function')showMsg(summary);else{open()}},2000)}
+   if(result.skipped||result.audioKept||incoming.warnings?.length){setTimeout(()=>{if(typeof showMsg==='function')showMsg(summary);else{open()}},2000)}
    setTimeout(()=>{if(connected())void backup(true)},2300);
   }catch(e){status.textContent='復元できませんでした：'+e.message;setStatus(status.textContent)}finally{busy=false;go.disabled=false;close.disabled=false;select.disabled=false;update()}
  };
