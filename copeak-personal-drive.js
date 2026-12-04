@@ -1,4 +1,4 @@
-/* Copeak standalone personal Drive integration — backup and non-destructive restore.
+/* Copeak standalone personal Drive integration — backup, non-destructive restore and cross-device import.
  * No Supabase calls. Classroom and identity data are excluded by design.
  * OAuth client is deliberately not borrowed from another application.
  */
@@ -12,6 +12,9 @@ let token='',expires=0,account='',accountKey='',busy=false,dialog,restoreDialog,
 const prefKey='copeak-drive-auto-v2',deviceKey='copeak-drive-device-v2';
 let pref={},lastHash='',lastSaved='',lastStatus='',audioContext,pausedUntil=0,expiryTimer=0,connectionNoticeUntil=0;
 function connected(){return !!token&&!!accountKey&&Date.now()<expires;}
+let lastPull=0,remoteSeen=new Map(),cloudFileCount=0,lastSync='',syncIssue='';
+function deviceLabel(){const ua=navigator.userAgent||'';if(/iPhone|iPod/i.test(ua))return 'iPhone';if(/iPad/i.test(ua)||(/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1))return 'iPad';if(/Android/i.test(ua))return 'Android';if(/Windows/i.test(ua))return 'Windows PC';if(/Mac/i.test(ua))return 'Mac';return 'ブラウザ';}
+function currentBackupName(){return 'copeak-personal-latest-v2-'+deviceId()+'.json'}
 try{pref=JSON.parse(localStorage.getItem(prefKey)||'{}')||{}}catch(_){}
 function savePref(){try{localStorage.setItem(prefKey,JSON.stringify(pref))}catch(_){}}
 function activeAuto(){return !!accountKey&&pref.accountKey===accountKey&&pref.auto===true}
@@ -26,8 +29,8 @@ function celebrate(count,folders,automatic,kind='saved'){
  Object.assign(wrap.style,{position:'fixed',inset:'0',zIndex:'2147483647',display:'grid',placeItems:'center',pointerEvents:'none',background:'rgba(7,25,48,.18)'});
  const panel=el('div');Object.assign(panel.style,{position:'relative',overflow:'hidden',width:'min(360px,88vw)',padding:'30px 22px',textAlign:'center',color:'#123b55',background:'linear-gradient(145deg,#fff,#e3fff5)',border:'2px solid #8ae6c1',borderRadius:'25px',boxShadow:'0 20px 75px #1db88e66'});
  const mark=el('div','✓');Object.assign(mark.style,{width:'72px',height:'72px',lineHeight:'72px',margin:'0 auto 12px',borderRadius:'50%',background:'linear-gradient(140deg,#12b981,#4f9fed)',color:'white',fontSize:'44px',fontWeight:'900',boxShadow:'0 0 30px #4bd5a888'});
- const title=el('div',kind==='connected'?'Google Drive 接続完了！':kind==='restored'?'Google Drive 復元完了！':'Google Drive 保存完了！');Object.assign(title.style,{fontSize:'23px',fontWeight:'900'});
- const detail=el('div',kind==='connected'?'自動保存が有効になりました':(kind==='restored'?'取り込み・更新':automatic?'自動保存':'手動保存')+' · 教材 '+count+'件 · フォルダ '+folders+'件');detail.style.marginTop='8px';
+ const title=el('div',kind==='connected'?'Google Drive 接続完了！':kind==='restored'?'Google Drive 復元完了！':kind==='synced'?'Google Drive 同期完了！':'Google Drive 保存完了！');Object.assign(title.style,{fontSize:'23px',fontWeight:'900'});
+ const detail=el('div',kind==='connected'?'自動保存が有効になりました':(kind==='synced'?'端末間の同期':kind==='restored'?'取り込み・更新':automatic?'自動保存':'手動保存')+' · 教材 '+count+'件 · フォルダ '+folders+'件');detail.style.marginTop='8px';
  panel.append(mark,title,detail);wrap.append(panel);(dialog?.open?dialog:document.body).append(wrap);
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&panel.animate){
  panel.animate([{transform:'scale(.68)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:530,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -43,8 +46,8 @@ function setStatus(msg){lastStatus=msg;if($('cpDriveStatus'))$('cpDriveStatus').
 function update(){
  const valid=connected(),known=!!pref.accountKey;
  const state=valid?'connected':known?'paused':'idle';
- const label=valid?'Google Drive 接続済み・自動保存ON':known?'Google Drive 再接続が必要':'Google Drive 未接続';
- const sub=valid?(lastSaved?'最終保存：'+lastSaved:'自動保存の準備中'):known?'自動保存は停止中':'個人データを自動保存';
+ const label=valid?'Google Drive 接続済み・自動同期ON':known?'Google Drive 再接続が必要':'Google Drive 未接続';
+ const sub=valid?(lastSync?'最終同期：'+lastSync:lastSaved?'最終保存：'+lastSaved:'同期の準備中'):known?'自動保存は停止中':'個人データを自動保存';
  const gear=document.querySelector('.cp-settings');
  if(gear){
   let badge=gear.querySelector('.cp-drive-indicator');
@@ -54,7 +57,8 @@ function update(){
  const menu=document.querySelector('[data-cp-action="personal-drive"]');if(menu){menu.textContent=valid?'🟢 Google Drive 接続済み':known?'🟠 Google Drive 再接続':'☁ Google Drive 連携';menu.title=label+' · '+sub;menu.dataset.driveState=state;}
  if($('cpDriveState')){$('cpDriveState').textContent=valid?'● 接続済み':known?'● 再接続が必要':'○ 未接続';$('cpDriveState').style.color=valid?'#14804a':known?'#a36c12':'#6b8095';}
  if($('cpDriveAccount')){$('cpDriveAccount').textContent=valid?account:'';$('cpDriveAccount').hidden=!valid}
- if($('cpDriveDescription'))$('cpDriveDescription').textContent=valid?'個人教材・添付音声・学習記録を自動保存します。':'接続すると、個人教材・添付音声・学習記録を自分のGoogle Driveへ自動保存します。Classroomの提出データは対象外です。';
+ if($('cpDriveDescription'))$('cpDriveDescription').textContent=valid?'同じGoogleアカウントの端末から個人教材・学習履歴を取り込み、自動保存します。':'接続すると、同じGoogleアカウントの端末間で個人教材・添付音声・学習記録を自動的に追加・統合します。Classroomの提出データは対象外です。';
+ if($('cpDriveCloudInfo')){$('cpDriveCloudInfo').hidden=!valid;$('cpDriveCloudInfo').textContent=valid?('Drive専用領域（非表示） · 確認したバックアップ '+cloudFileCount+'件'+(lastSync?'\n最終同期：'+lastSync:'')+(syncIssue?'\n'+syncIssue:'')):'';}
  if($('cpDriveConnect')){$('cpDriveConnect').hidden=valid;$('cpDriveConnect').style.display=valid?'none':'block';$('cpDriveConnect').disabled=busy||!clientId();$('cpDriveConnect').textContent=known?'Google Drive に再接続':'Google アカウントで接続';}
  if($('cpDriveBackup')){$('cpDriveBackup').hidden=!valid;$('cpDriveBackup').style.display=valid?'block':'none';$('cpDriveBackup').disabled=busy||!valid}
  if($('cpDriveRestore')){$('cpDriveRestore').hidden=!valid;$('cpDriveRestore').style.display=valid?'block':'none';$('cpDriveRestore').disabled=busy||!valid;}
@@ -116,10 +120,10 @@ function connect(){
    const info=await api(endpoint+'/about?fields=user(displayName,emailAddress,permissionId)');
    account=info.user?.emailAddress||info.user?.displayName||'選択したGoogleアカウント';
    if(!info.user?.permissionId)throw Error('Googleアカウントの識別情報を確認できません。');
-   accountKey=await digest(info.user.permissionId);lastHash='';lastSaved='';
+   accountKey=await digest(info.user.permissionId);lastHash='';lastSaved='';lastPull=0;remoteSeen=new Map();cloudFileCount=0;lastSync='';syncIssue='';
    pref={accountKey,auto:true,audio:true};savePref();
    pausedUntil=0;
-   setStatus('接続済み。自動保存が有効です。');
+   setStatus('接続済み。他端末のデータを確認します。');
    clearTimeout(expiryTimer);expiryTimer=setTimeout(tick,Math.max(0,expires-Date.now())+50);
    if(dialog?.open)dialog.close();
    connectionNoticeUntil=Date.now()+2000;
@@ -141,19 +145,20 @@ async function performBackup(automatic=false){
  if(!automatic)unlockAudio();
  busy=true;update();
  try{
+ const remote=await pullRemote(!automatic);
  const data=await snapshot();
  const stable={...data};delete stable.createdAt;
  const hash=await digest(JSON.stringify(stable));
- if(automatic&&hash===lastHash)return;
+ if(automatic&&hash===lastHash){finishSync(remote,data,false);return;}
  setStatus('Google Driveへ保存しています…');
- const name='copeak-personal-latest-v2-'+deviceId()+'.json';
- const query=new URLSearchParams({spaces:'appDataFolder',q:"name = '"+name+"' and trashed = false",fields:'files(id,name,appProperties),nextPageToken',pageSize:'100'});
+ const name=currentBackupName();
+ const query=new URLSearchParams({spaces:'appDataFolder',q:"name = '"+name+"'",fields:'files(id,name,appProperties),nextPageToken',pageSize:'100'});
  const listed=await api(endpoint+'/files?'+query);
  if(listed.nextPageToken||listed.files?.length>1)throw Error('同名バックアップが複数あります。自動上書きを停止しました。');
  const existing=listed.files?.[0];
- if(!data.lessons.length&&!data.folders.length&&!data.writingCompleted.length){setStatus(existing?'端末に保存対象がないため、Driveの既存データを保持しました。復元できます。':'端末に保存対象がありません。');return}
- if(automatic&&existing?.appProperties?.sha256===hash){lastHash=hash;setStatus('変更なし・Drive保存済み');return}
- const metadata={name,mimeType:'application/json',appProperties:{sha256:hash},...(!existing?{parents:['appDataFolder']}: {})};
+ if(!data.lessons.length&&!data.folders.length&&!data.writingCompleted.length){setStatus((existing?'端末に保存対象がないため、Driveの既存データを保持しました。':'端末に保存対象がありません。')+(syncIssue?' '+syncIssue:''));return}
+ if(existing?.appProperties?.sha256===hash){lastHash=hash;finishSync(remote,data,!automatic);return}
+ const metadata={name,mimeType:'application/json',appProperties:{sha256:hash,device:deviceLabel()},...(!existing?{parents:['appDataFolder']}: {})};
  const body=JSON.stringify(data);
  const boundary='cp_'+crypto.randomUUID();
  const payload=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(metadata),'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n',body,'\r\n--'+boundary+'--\r\n'],{type:'multipart/related; boundary='+boundary});
@@ -170,8 +175,8 @@ async function performBackup(automatic=false){
  }
  if(!saved.id||saved.appProperties?.sha256!==hash)throw Error('Driveの保存結果を確認できませんでした。');
  lastHash=hash;lastSaved=new Date().toLocaleString();pausedUntil=0;
- setStatus('保存完了：教材 '+data.lessons.length+'件（'+lastSaved+'）');
- celebrate(data.lessons.length,data.folders.length,automatic);
+ if(!existing)cloudFileCount=Math.max(1,cloudFileCount+1);
+ finishSync(remote,data,true);
  }catch(e){pausedUntil=Date.now()+60000;setStatus('未保存：'+e.message+'。端末のデータは保持しています。')}finally{busy=false;update()}
 }
 
@@ -254,6 +259,7 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
  for(const f of incoming.folders){
   if(map.has(f.id))continue;
   let match=folders.find(x=>x.id===f.id&&!x.system&&x.name===f.name);
+  if(!match&&incoming.autoMerge)match=folders.find(x=>!x.system&&FOLDER_ID.test(x.id||'')&&x.name===f.name);
   if(!match&&folders.some(x=>x.id===f.id)){
    match=folders.find(x=>!x.system&&x.name===f.name&&String(x.id).startsWith('folder_restore_'));
    if(!match){match={id:makeFolderId(),name:f.name};folders.push(match);folderCount++}
@@ -288,7 +294,7 @@ function planRestore(rows,currentFolders,incoming,makeFolderId){
 async function listBackups(){
  let files=[],page='';
  do{
-  const q=new URLSearchParams({spaces:'appDataFolder',q:"trashed = false and (name contains 'copeak-personal-latest-v2-' or name contains 'copeak-personal-backup-v1-')",fields:'nextPageToken,files(id,name,modifiedTime,size,appProperties)',orderBy:'modifiedTime desc',pageSize:'100'});
+  const q=new URLSearchParams({spaces:'appDataFolder',q:"name contains 'copeak-personal-latest-v2-' or name contains 'copeak-personal-backup-v1-'",fields:'nextPageToken,files(id,name,modifiedTime,size,appProperties)',orderBy:'modifiedTime desc',pageSize:'100'});
   if(page)q.set('pageToken',page);
   const result=await api(endpoint+'/files?'+q);files.push(...(result.files||[]).filter(f=>typeof f.id==='string'&&BACKUP_NAME.test(f.name||'')));page=result.nextPageToken||'';
   if(files.length>500)throw Error('バックアップが多すぎます。');
@@ -327,6 +333,46 @@ function commitRestore(incoming){
   };
  });
 }
+
+function revisionKey(file){return String(file.appProperties?.sha256||file.modifiedTime||'')+'|'+String(file.size||'')}
+function selectRemote(files,own){
+ const latest=files.filter(f=>f.name.startsWith('copeak-personal-latest-v2-'));
+ // Legacy snapshots are not imported repeatedly: use only the newest if no newer device files exist.
+ return (latest.length?latest:files.slice(0,1)).filter(f=>f.name!==own);
+}
+function refreshPersonalLibrary(){
+ try{window.CopeakWritingCycle?.reloadProgress?.();if(typeof loadSavedLessons==='function')loadSavedLessons();window.CopeakReaderV2?.refresh?.();window.dispatchEvent(new Event('copeak-storage-ready'))}catch(_){}
+}
+async function pullRemote(force=false){
+ const result={added:0,merged:0,folders:0,writing:0,history:0,checked:false};
+ if(!force&&Date.now()-lastPull<25000)return result;
+ setStatus('Google Driveの他端末データを確認しています…');
+ const files=await listBackups();cloudFileCount=files.length;result.checked=true;
+ const errors=[];
+ for(const f of selectRemote(files,currentBackupName())){
+  const rev=revisionKey(f);
+  if(remoteSeen.get(f.id)===rev)continue;
+  if(!connected())throw Error('Googleに再接続してください。');
+  try{
+   const incoming=await readBackup(f);incoming.autoMerge=true;
+   const p=await commitRestore(incoming);
+   result.added+=p.added;result.merged+=p.merged;result.folders+=p.folderCount;result.writing+=p.writingCount;result.history+=p.historyCount;
+   if(p.skipped){errors.push('未対応の教材 '+p.skipped+'件');}
+   remoteSeen.set(f.id,rev);
+  }catch(e){if(!connected())throw e;errors.push('一部のバックアップを取得できません：'+e.message);}
+ }
+ lastPull=Date.now();syncIssue=errors.length?errors[0]+(errors.length>1?'（他 '+(errors.length-1)+'件）':''):'';
+ if(result.added||result.merged||result.folders||result.writing){lastHash='';refreshPersonalLibrary();}
+ return result;
+}
+function finishSync(remote,data,uploaded){
+ const changed=remote.added||remote.merged||remote.folders||remote.writing;
+ if(syncIssue){setStatus('一部同期できません：'+syncIssue+'。端末のデータは保持しています。');return;}
+ if(remote.checked||uploaded||changed)lastSync=new Date().toLocaleString();
+ setStatus('同期済み：教材 '+data.lessons.length+'件・フォルダ '+data.folders.length+'件'+(changed?'（他端末から教材 '+remote.added+'件追加）':'')+(lastSync?' · '+lastSync:''));
+ if(changed||uploaded)celebrate(data.lessons.length,data.folders.length,true,'synced');
+}
+
 function openRestore(){
  if(busy||!connected()||restoreSelection)return;
  unlockAudio();restoreSelection=true;busy=true;update();
@@ -346,7 +392,7 @@ function openRestore(){
  let files=[];
  (async()=>{try{
   files=await listBackups();if(!files.length){status.textContent='保存済みバックアップはありません。';return}
-  files.forEach((f,i)=>{const o=el('option');o.value=String(i);const own=f.name==='copeak-personal-latest-v2-'+deviceId()+'.json';o.textContent=(i===0?'最新 · ':'')+new Date(f.modifiedTime||0).toLocaleString()+(own?' · この端末':' · 保存データ')+' · '+Math.max(1,Math.round(Number(f.size||0)/1024))+' KB';select.append(o)});
+  files.forEach((f,i)=>{const o=el('option');o.value=String(i);const own=f.name===currentBackupName();o.textContent=(i===0?'最新 · ':'')+new Date(f.modifiedTime||0).toLocaleString()+(own?' · この端末':' · '+(f.appProperties?.device||'他端末・旧バックアップ'))+' · '+Math.max(1,Math.round(Number(f.size||0)/1024))+' KB';select.append(o)});
   select.style.display='block';go.style.display='block';status.textContent=files.length+'件のバックアップが見つかりました。';
  }catch(e){status.textContent=e.message}finally{busy=false;update()}})();
  go.onclick=async()=>{
@@ -373,7 +419,7 @@ function openRestore(){
 
 function disconnect(){
  if(busy)return;
- clearTimeout(expiryTimer);token='';expires=0;account='';accountKey='';pref={};savePref();lastHash='';lastSaved='';
+ clearTimeout(expiryTimer);token='';expires=0;account='';accountKey='';pref={};savePref();lastHash='';lastSaved='';lastPull=0;remoteSeen.clear();lastSync='';syncIssue='';cloudFileCount=0;
  setStatus('このブラウザの接続を解除しました。Driveの保存済みファイルは削除していません。');
 }
 function open(){
@@ -390,11 +436,12 @@ function open(){
  const who=el('p');who.id='cpDriveAccount';Object.assign(who.style,{fontSize:'12px',color:'#64748b',overflowWrap:'anywhere',marginBottom:'9px'});
  const desc=el('p');desc.id='cpDriveDescription';Object.assign(desc.style,{fontSize:'14px',lineHeight:'1.7',margin:'0 0 12px'});
  const status=el('p');status.id='cpDriveStatus';status.setAttribute('role','status');Object.assign(status.style,{fontSize:'12px',lineHeight:'1.5',color:'#526d85',margin:'0 0 10px',overflowWrap:'anywhere'});
- const note=el('p','再読み込み・認証期限切れ後は再接続が必要です。他端末では同じアカウントで接続し、Driveから復元してください。');Object.assign(note.style,{fontSize:'11px',lineHeight:'1.5',color:'#71859b',margin:'12px 0 0'});
- dialog.append(head,state,who,desc,status);
+ const note=el('p','他端末でも同じGoogleアカウントで接続してください。再読み込み・認証期限切れ後は再接続が必要です。削除・編集の完全同期ではありません。');Object.assign(note.style,{fontSize:'11px',lineHeight:'1.5',color:'#71859b',margin:'12px 0 0'});
+ const cloud=el('p');cloud.id='cpDriveCloudInfo';Object.assign(cloud.style,{fontSize:'12px',whiteSpace:'pre-line',color:'#526d85',margin:'0 0 12px'});
+ dialog.append(head,state,who,desc,cloud,status);
  const button=(id,label,fn)=>{const btn=el('button',label);btn.type='button';btn.id=id;Object.assign(btn.style,{display:'block',width:'100%',padding:'12px',border:'0',borderRadius:'12px',background:'linear-gradient(120deg,#2575d8,#349fa4)',color:'#fff',fontWeight:'750',fontSize:'14px',cursor:'pointer',textAlign:'center'});btn.addEventListener('click',fn);dialog.append(btn)};
  button('cpDriveConnect','Google アカウントで接続',connect);
- button('cpDriveBackup','今すぐ保存する',()=>backup(false));
+ button('cpDriveBackup','今すぐ同期する',()=>backup(false));
  button('cpDriveRestore','Driveから復元する',openRestore);Object.assign($('cpDriveRestore')?.style||dialog.querySelector('#cpDriveRestore').style,{marginTop:'8px',background:'#edf6ff',color:'#255b9a',border:'1px solid #c9dff5'});
  // Keep a secondary, accessible way to opt out; no prominent extra action button.
  const optout=el('button','連携を解除');optout.id='cpDriveDisconnect';optout.type='button';Object.assign(optout.style,{border:'0',background:'transparent',color:'#75869a',textDecoration:'underline',fontSize:'11px',padding:'8px 0 0',cursor:'pointer'});optout.onclick=()=>{if(confirm('自動保存を停止して、このブラウザのGoogle Drive接続を解除しますか？ 保存済みデータは削除されません。')){disconnect();dialog.close()}};
