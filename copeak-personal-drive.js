@@ -68,7 +68,7 @@ function getRows(){
  });
 }
 const personal=(r)=>r&&typeof r==='object'&&!r.classroomSource&&!r.classroomAssignmentId&&!r.classroomStudentId&&!r.classroomCredentialId&&!r.classroomOrigin&&r.folderId!=='__copeak_classroom__'&&!r.formUrl&&!r.isQuest;
-const materialKeys=['title','eng','jpn','lang','langName','type','dialogue','scoreExclusions','focusRanges','thumbnail','memoImage','folderId','createdAt','lastPracticed'];
+const materialKeys=['id','title','eng','jpn','lang','langName','type','dialogue','scoreExclusions','focusRanges','thumbnail','memoImage','folderId','createdAt','lastPracticed','writingEssay','cefr','sourceId'];
 const historyKeys=['date','mode','score','wpm','comp','readingPerformanceVersion','scoredLanguage','durationSeconds','timestamp'];
 const pick=(o,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
 function encodeBlob(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({dataUrl:reader.result,type:blob.type,size:blob.size});reader.onerror=()=>reject(Error('音声を読み込めません。'));reader.readAsDataURL(blob)})}
@@ -78,8 +78,12 @@ async function snapshot(){
  const includeAudio=audioEnabled();
  const lessons=[];
  for(const r of rows){
-  const data=pick(r,materialKeys);
-  data.history=(Array.isArray(r.history)?r.history:[]).filter(h=>h&&typeof h==='object'&&!h.classroomPractice&&!h.classroomSync).map(h=>pick(h,historyKeys));
+  const history=(Array.isArray(r.history)?r.history:[]).filter(h=>h&&typeof h==='object'&&!h.classroomPractice&&!h.classroomSync).map(h=>pick(h,historyKeys));
+  if(r.copeakLibrary||r.isPreset){
+   if(history.length)lessons.push({...pick(r,['id','sourceId','title','lang','folderId','createdAt','lastPracticed']),presetReference:true,history});
+   continue;
+  }
+  const data=pick(r,materialKeys);data.history=history;
   if(includeAudio&&r.audioBlob instanceof Blob)data.audio=await encodeBlob(r.audioBlob);
   lessons.push(data);
  }
