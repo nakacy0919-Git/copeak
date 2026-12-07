@@ -193,7 +193,7 @@
     if(!container||!lesson||lesson.type==='dialogue')return;
     const text=String(lesson.eng||''), ranges=clean(lesson.focusRanges,text);
     if(!ranges.length)return;
-    let cursor=0;
+    let cursor=0, previous=null, previousRange=null;
     for(const word of container.querySelectorAll('.pace-word')) {
       const value=word.textContent, start=text.indexOf(value,cursor);
       if(start<0)continue;
@@ -201,8 +201,18 @@
       const range=ranges.find(([a,b])=>a<cursor&&b>start);
       if(range && !word.querySelector('.text-transparent')) {
         decorate(word,range,true);
-      }
+        if(previous && previousRange===range && previous.nextSibling?.nodeType===3 && previous.nextSibling.nextSibling===word && /^\s+$/.test(previous.nextSibling.textContent)){
+          const gap=previous.nextSibling, span=document.createElement('span');span.textContent=gap.textContent;decorate(span,range,true);gap.replaceWith(span);
+          previous.style.borderTopRightRadius='0';previous.style.borderBottomRightRadius='0';word.style.borderTopLeftRadius='0';word.style.borderBottomLeftRadius='0';span.style.borderRadius='0';
+        }
+        previous=word;previousRange=range;
+      } else { previous=null;previousRange=null; }
     }
+  }
+  function renderPlain(container,lesson){
+    const text=String(lesson.eng||''),ranges=clean(lesson.focusRanges,text);if(!ranges.length)return;
+    container.replaceChildren();container.style.whiteSpace='pre-wrap';let pos=0;
+    for(const r of ranges){container.append(document.createTextNode(text.slice(pos,r[0])));const span=document.createElement('span');span.textContent=text.slice(r[0],r[1]);decorate(span,r);container.append(span);pos=r[1];}container.append(document.createTextNode(text.slice(pos)));
   }
   const style=document.createElement('style');
   style.textContent=`
@@ -217,7 +227,7 @@
 @media(forced-colors:active){.copeak-focus-highlight{outline:1px solid CanvasText}.copeak-focus-word{text-decoration:underline}.karaoke-active .pace-word.copeak-focus-highlight{-webkit-text-fill-color:CanvasText!important}}
 `;
   document.head.append(style);
-  window.CopeakFocus={clean,restore,get,fromUrl,withUrl,apply};
+  window.CopeakFocus={clean,restore,get,fromUrl,withUrl,apply,renderPlain};
   function init(){mount('customEng');mount('assignmentText');}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

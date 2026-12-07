@@ -7459,6 +7459,7 @@ function openFullscreenPreview() {
 
     fsEngContainer.innerHTML =
         engHtml;
+    if(currentCustomLesson.type!=='dialogue') window.CopeakFocus.renderPlain(fsEngContainer,currentCustomLesson);
 
 
     enableFullscreenTapPronunciation(
