@@ -34,6 +34,11 @@
           </button>
           <button class="cp-settings" type="button" data-cp-action="menu" aria-controls="cpHomeMenu" aria-expanded="false" aria-label="Menu">⚙</button>
         </div>
+        <button type="button" class="cp-classroom-promo" data-cp-action="classroom-info">
+          <span class="cp-classroom-promo-icon" aria-hidden="true">C</span>
+          <span class="cp-classroom-promo-copy"><strong>Copeak Classroom</strong><small data-cp-classroom-sub>先生向け · クラス管理・課題配信</small></span>
+          <span class="cp-classroom-promo-play" aria-hidden="true">▶</span><span class="cp-classroom-promo-arrow" aria-hidden="true">›</span>
+        </button>
         <div id="cpHomeMenu" class="cp-home-menu" hidden>
           <p class="cp-home-menu-title" data-cp-t="settingsTitle">個人設定</p>
           <label for="cpHomeLang" class="cp-menu-label" data-cp-t="language">表示言語</label>
@@ -81,6 +86,8 @@
     function localize() {
       const labels = dict[language ? language.value : 'ja'] || dict.en;
       hub.querySelectorAll('[data-cp-t]').forEach(n => {if(labels[n.dataset.cpT]) n.textContent=labels[n.dataset.cpT];});
+      const classroomSub = hub.querySelector('[data-cp-classroom-sub]');
+      classroomSub.textContent = !language || language.value === 'ja' ? '先生向け · クラス管理・課題配信' : 'Teachers · Classes & assignments';
       back.textContent = labels.returnHome;
       hub.querySelector('.cp-action-vocabulary')?.setAttribute('aria-label', labels.vocab || dict.en.vocab);
       settingButton.setAttribute('aria-label',labels.settingsTitle||'Settings');
@@ -152,6 +159,7 @@
           break;
         case 'personal-drive':menuOpen(false);window.CopeakPersonalDrive?.open();break;
         case 'menu':menuOpen(menu.hidden);break;
+        case 'classroom-info':window.CopeakInfoMenu?.openClassroom();break;
         case 'info':window.CopeakInfoMenu?.open();break;
       }
     }

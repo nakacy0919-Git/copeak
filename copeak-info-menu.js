@@ -138,6 +138,15 @@
       document.body.classList.add('copeak-home-mode');
       panel.querySelector('.cp-page-scroll').scrollTop=0;
     }
+    function openClassroom(){
+      open();
+      requestAnimationFrame(()=>{
+        if(panel.hidden)return;
+        const section=panel.querySelector('.cp-info-classroom');
+        section?.scrollIntoView({block:'start',behavior:'instant'});
+        section?.querySelector('.cp-info-classroom-banner')?.focus({preventScroll:true});
+      });
+    }
     function go(where){
       close();
       if(window.CopeakHomePages && ['home','read','create'].includes(where)){
@@ -182,7 +191,7 @@
     new MutationObserver(()=>{
       if(!home.classList.contains('active')&&!panel.hidden)close();
     }).observe(home,{attributes:true,attributeFilter:['class','style']});
-    window.CopeakInfoMenu={open,close};
+    window.CopeakInfoMenu={open,close,openClassroom};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
   else start();

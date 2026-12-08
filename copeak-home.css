@@ -299,3 +299,40 @@ body.copeak-home-mode {
 
 /* NCC bottom tab is a native link, independent of competing home click routers. */
 #copeakHomeHub .cp-home-bottom a.cp-nav-ncc{text-decoration:none;justify-content:center;min-height:41px;touch-action:manipulation;}
+
+/* Compact teacher-facing entry point; separate from the four learning cards. */
+#copeakHomeHub .cp-home-header .cp-classroom-promo {
+  position:absolute;right:4px;bottom:12px;z-index:2;
+  display:flex;align-items:center;gap:10px;min-height:48px;
+  max-width:100%;padding:7px 12px 7px 8px;
+  border:1px solid rgba(134,245,211,.78);border-radius:14px;
+  background:linear-gradient(115deg,rgba(5,48,76,.97),rgba(7,104,99,.94));
+  color:#fff;text-align:left;cursor:pointer;
+  box-shadow:0 3px 16px rgba(0,25,54,.29),inset 0 1px rgba(255,255,255,.13);
+  font-family:inherit;touch-action:manipulation;
+}
+#copeakHomeHub .cp-classroom-promo-icon {
+  flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(145deg,#d8fff1,#63ddbc);color:#075c53;
+  font-size:23px;font-weight:900;line-height:1;
+}
+#copeakHomeHub .cp-classroom-promo-copy {display:flex;flex-direction:column;gap:2px;min-width:0}
+#copeakHomeHub .cp-classroom-promo-copy strong {font-size:15px;font-weight:850;line-height:1.15;color:#fff}
+#copeakHomeHub .cp-classroom-promo-copy small {font-size:10px;font-weight:700;line-height:1.25;color:#cef6eb}
+#copeakHomeHub .cp-classroom-promo-play {font-size:12px;color:#9ff7da;flex:none;margin-left:auto}
+#copeakHomeHub .cp-classroom-promo-arrow {font-size:22px;line-height:1;color:#d9fff2;flex:none}
+#copeakHomeHub .cp-classroom-promo:focus-visible {outline:3px solid #fff;outline-offset:3px}
+@media (hover:hover) {
+  #copeakHomeHub .cp-classroom-promo:hover {background:linear-gradient(115deg,#07516a,#087e70);border-color:#d9fff2}
+}
+@media (max-width:700px) {
+  /* Reserve a row below the hero, preserving card sizes and touch targets. */
+  body #copeakHomeHub {grid-template-rows:clamp(162px,calc(16dvh + 53px),203px) minmax(265px,36dvh) auto 54px!important}
+  body #copeakHomeHub .cp-home-header .cp-voice-hero {bottom:57px!important}
+  #copeakHomeHub .cp-home-header .cp-classroom-promo {left:2px;right:2px;bottom:2px;min-height:46px;padding:6px 10px;gap:8px}
+  #copeakHomeHub .cp-classroom-promo-icon {width:32px;height:32px;font-size:21px}
+  #copeakHomeHub .cp-classroom-promo-copy strong {font-size:14px}
+}
+@media (min-width:701px) and (max-height:570px) {
+  #copeakHomeHub .cp-home-header .cp-classroom-promo {bottom:3px;min-height:42px;padding:4px 8px}
+}
