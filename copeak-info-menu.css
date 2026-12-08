@@ -473,3 +473,17 @@
   #cpInfoPage .cp-info-partner-link img{width:100px}
   #cpInfoPage .cp-info-partner-contact small{display:none}
 }
+
+/* Classroom promotion: preserve the existing left guide column and mobile flow. */
+#cpInfoPage .cp-info-guide-stack{grid-area:guides;min-width:0;display:flex;flex-direction:column;gap:clamp(8px,1.25dvh,12px)}
+#cpInfoPage .cp-info-classroom{min-width:0;border:1px solid #c8e6e7;border-radius:19px;overflow:hidden;background:#f5fbfc;box-shadow:0 5px 20px rgba(37,85,133,.05)}
+#cpInfoPage .cp-info-classroom-banner{display:block;overflow:hidden;transition:filter .15s ease}
+#cpInfoPage .cp-info-classroom-banner:hover{filter:brightness(1.035)}
+#cpInfoPage .cp-info-classroom-banner:focus-visible{outline:3px solid #087e69;outline-offset:-4px}
+#cpInfoPage .cp-info-classroom-banner img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain}
+#cpInfoPage .cp-info-classroom-video summary{display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;font-size:12px;font-weight:800;color:#125e5b;border-top:1px solid #c8e6e7;list-style:none}
+#cpInfoPage .cp-info-classroom-video summary::-webkit-details-marker{display:none}
+#cpInfoPage .cp-info-video-play{display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:9px;background:#087e69;color:#fff;font-size:13px}
+#cpInfoPage .cp-info-video-frame{aspect-ratio:16/9;margin:0 12px 8px;border-radius:10px;overflow:hidden;background:#102e38}
+#cpInfoPage .cp-info-video-frame iframe{display:block;width:100%;height:100%;border:0}
+#cpInfoPage .cp-info-video-external{display:block;color:#087e69;font-size:12px;font-weight:800;text-align:right;margin:0 12px 12px}

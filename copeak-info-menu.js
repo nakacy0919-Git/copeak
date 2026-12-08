@@ -28,6 +28,7 @@
        <span class="cp-info-app-mark" aria-hidden="true">🔤</span><span><strong>VocaDash</strong><small data-info-t="vocadash">単語学習</small></span><span class="cp-info-chevron" aria-hidden="true">↗</span></a>
     </div>
    </section>
+   <div class="cp-info-guide-stack">
    <section class="cp-info-panel cp-info-guides" aria-labelledby="cpInfoSupport">
     <div class="cp-info-section-heading"><span class="cp-info-kicker">GUIDE & SUPPORT</span><h3 id="cpInfoSupport" data-info-t="support">活用ガイド・サポート</h3></div>
     <div class="cp-info-links">
@@ -38,6 +39,17 @@
       <a class="cp-info-link" href="https://sites.google.com/view/koheinakashima/bio" target="_blank" rel="noopener noreferrer"><span class="cp-info-line-icon cp-info-ic-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="cp-info-link-content"><strong data-info-t="developer">開発者について</strong><small data-info-t="developerSub">Copeakの開発者紹介</small></span><span class="cp-info-chevron" aria-hidden="true">↗</span></a>
     </div>
    </section>
+   <section class="cp-info-classroom" aria-label="Copeak Classroom">
+    <a class="cp-info-classroom-banner" href="https://cc.pic-speak-story.com/" target="_blank" rel="noopener noreferrer" aria-label="Copeak Classroom — クラス管理・課題配信をもっとスマートに">
+      <img src="assets/copeak-classroom-banner.webp" width="1500" height="500" alt="Copeak Classroom — クラス管理・課題配信を、もっとスマートに。名簿管理・課題配信・学習状況をひとつに。" loading="lazy" decoding="async">
+    </a>
+    <details class="cp-info-classroom-video">
+      <summary><span class="cp-info-video-play" aria-hidden="true">▶</span><span data-info-t="classroomVideo">Copeak Classroomの使い方（解説動画）</span><span class="cp-info-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="cp-info-video-frame"><iframe title="Copeak Classroomの使い方" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <a class="cp-info-video-external" href="https://youtu.be/kKAoRwuJ7OQ?si=Xr_ZggSNM4vedevM" target="_blank" rel="noopener noreferrer" data-info-t="classroomYoutube">YouTubeで見る ↗</a>
+    </details>
+   </section>
+   </div>
   </div>
   <div class="cp-info-column">
    <section class="cp-info-panel cp-info-legal" aria-labelledby="cpInfoLegal">
@@ -78,8 +90,8 @@
 </nav>`;
     home.appendChild(panel);
     const strings={
-      ja:{pageTitle:'Menu',pageSubtitle:'学習ツール・サポート・運営情報',services:'関連サービス',picspeak:'スピーキング学習',vocadash:'単語学習',japeak:'日本語の音読・会話を練習',scores:'Accuracy・WPMについて',scoresSub:'スコアの見方と目標を確認',support:'活用ガイド・サポート',guide:'Copeak 活用ガイド',guideSub:'使い方を確認する',supportCopeak:'Copeakの開発を応援する',supportCopeakSub:'無料の学びを、これからも',sos:'音声トラブルのヘルプ',sosSub:'マイク・音声認識のトラブル対処',developer:'開発者について',developerSub:'Copeakの開発者紹介',sponsor:'スポンサー・協賛のお問い合わせ',sponsorSub:'協賛・ご支援に関するご連絡',legal:'ポリシー・法的情報',terms:'利用規約',privacy:'プライバシーポリシー',partners:'サポート企業',supportedBy:'SUPPORTED BY',moreTools:'その他のCopeak機能',teacher:'教員用メニュー',allFeatures:'従来のすべての機能',home:'ホーム',read:'教材',create:'作成',menu:'Menu'},
-      en:{pageTitle:'Menu',pageSubtitle:'Services, support & company information',services:'Related services',picspeak:'Speaking practice',vocadash:'Vocabulary practice',japeak:'Practice Japanese',scores:'About Accuracy & WPM',scoresSub:'Understand scores and target levels',support:'Guides & support',guide:'Copeak User Guide',guideSub:'Learn how to use Copeak',supportCopeak:'Support Copeak development',supportCopeakSub:'Help keep learning free',sos:'Microphone troubleshooting',sosSub:'Speech recognition and audio help',developer:'About the developer',developerSub:'Meet the creator of Copeak',sponsor:'Sponsorship inquiries',sponsorSub:'Contact us about support',legal:'Policies & legal',terms:'Terms of use',privacy:'Privacy policy',partners:'Supported by',moreTools:'More Copeak tools',teacher:'Teacher menu',allFeatures:'All original features',home:'Home',read:'Lessons',create:'Create',menu:'Menu'},
+      ja:{classroomVideo:'Copeak Classroomの使い方（解説動画）',classroomYoutube:'YouTubeで見る ↗',pageTitle:'Menu',pageSubtitle:'学習ツール・サポート・運営情報',services:'関連サービス',picspeak:'スピーキング学習',vocadash:'単語学習',japeak:'日本語の音読・会話を練習',scores:'Accuracy・WPMについて',scoresSub:'スコアの見方と目標を確認',support:'活用ガイド・サポート',guide:'Copeak 活用ガイド',guideSub:'使い方を確認する',supportCopeak:'Copeakの開発を応援する',supportCopeakSub:'無料の学びを、これからも',sos:'音声トラブルのヘルプ',sosSub:'マイク・音声認識のトラブル対処',developer:'開発者について',developerSub:'Copeakの開発者紹介',sponsor:'スポンサー・協賛のお問い合わせ',sponsorSub:'協賛・ご支援に関するご連絡',legal:'ポリシー・法的情報',terms:'利用規約',privacy:'プライバシーポリシー',partners:'サポート企業',supportedBy:'SUPPORTED BY',moreTools:'その他のCopeak機能',teacher:'教員用メニュー',allFeatures:'従来のすべての機能',home:'ホーム',read:'教材',create:'作成',menu:'Menu'},
+      en:{classroomVideo:'How to use Copeak Classroom (video guide)',classroomYoutube:'Watch on YouTube ↗',pageTitle:'Menu',pageSubtitle:'Services, support & company information',services:'Related services',picspeak:'Speaking practice',vocadash:'Vocabulary practice',japeak:'Practice Japanese',scores:'About Accuracy & WPM',scoresSub:'Understand scores and target levels',support:'Guides & support',guide:'Copeak User Guide',guideSub:'Learn how to use Copeak',supportCopeak:'Support Copeak development',supportCopeakSub:'Help keep learning free',sos:'Microphone troubleshooting',sosSub:'Speech recognition and audio help',developer:'About the developer',developerSub:'Meet the creator of Copeak',sponsor:'Sponsorship inquiries',sponsorSub:'Contact us about support',legal:'Policies & legal',terms:'Terms of use',privacy:'Privacy policy',partners:'Supported by',moreTools:'More Copeak tools',teacher:'Teacher menu',allFeatures:'All original features',home:'Home',read:'Lessons',create:'Create',menu:'Menu'},
       'zh-TW':{pageTitle:'選單',pageSubtitle:'服務、支援與營運資訊',services:'相關服務',picspeak:'口說練習',vocadash:'單字學習',japeak:'練習日語',scores:'Accuracy 與 WPM 說明',scoresSub:'了解分數與目標等級',support:'指南與支援',guide:'Copeak 使用指南',guideSub:'了解如何使用',sos:'麥克風疑難排解',sosSub:'語音辨識問題',developer:'關於開發者',sponsor:'贊助與合作洽詢',legal:'政策與法律資訊',terms:'使用條款',privacy:'隱私政策',partners:'支持企業',moreTools:'其他 Copeak 功能',teacher:'教師選單',allFeatures:'所有原有功能',home:'首頁',read:'教材',create:'製作',menu:'選單',guideSub:"查看 Copeak 的使用方式",sosSub:"麥克風和語音辨識協助",developerSub:"認識 Copeak 開發者",sponsorSub:"聯絡我們洽談贊助合作"},
       vi:{pageTitle:'Menu',pageSubtitle:'Dịch vụ và hỗ trợ',services:'Dịch vụ liên quan',picspeak:'Luyện nói',vocadash:'Học từ vựng',japeak:'Luyện tiếng Nhật',scores:'Về Accuracy và WPM',scoresSub:'Hiểu điểm số và mục tiêu',support:'Hướng dẫn và hỗ trợ',guide:'Hướng dẫn Copeak',sos:'Trợ giúp mic',developer:'Về nhà phát triển',sponsor:'Liên hệ tài trợ',legal:'Chính sách và pháp lý',terms:'Điều khoản sử dụng',privacy:'Chính sách riêng tư',partners:'Đơn vị hỗ trợ',moreTools:'Công cụ khác',teacher:'Dành cho giáo viên',allFeatures:'Các tính năng cũ',home:'Trang chủ',read:'Bài học',create:'Tạo bài',menu:'Menu',guideSub:"Tìm hiểu cách sử dụng Copeak",sosSub:"Trợ giúp mic và nhận dạng giọng nói",developerSub:"Giới thiệu người tạo Copeak",sponsorSub:"Liên hệ về tài trợ và hỗ trợ"},
       id:{pageTitle:'Menu',pageSubtitle:'Layanan dan dukungan',services:'Layanan terkait',picspeak:'Latihan berbicara',vocadash:'Belajar kosakata',japeak:'Latihan bahasa Jepang',scores:'Tentang Accuracy & WPM',scoresSub:'Pahami skor dan target',support:'Panduan dan bantuan',guide:'Panduan Copeak',sos:'Bantuan mikrofon',developer:'Tentang pengembang',sponsor:'Hubungi sponsor',legal:'Kebijakan dan hukum',terms:'Ketentuan penggunaan',privacy:'Kebijakan privasi',partners:'Pendukung',moreTools:'Fitur lainnya',teacher:'Menu guru',allFeatures:'Semua fitur lama',home:'Beranda',read:'Materi',create:'Buat',menu:'Menu',guideSub:"Pelajari cara menggunakan Copeak",sosSub:"Bantuan mikrofon dan pengenalan suara",developerSub:"Kenali pembuat Copeak",sponsorSub:"Hubungi kami tentang dukungan"},
@@ -104,7 +116,13 @@
     }
     language?.addEventListener('change',()=>{menuLanguage=language.value;localStorage.setItem('copeak_info_language',menuLanguage);translate();});
     translate();
-    function close(){panel.hidden=true;home.classList.remove('cp-info-active');}
+    const videoDetails=panel.querySelector('.cp-info-classroom-video');
+    const videoFrame=videoDetails.querySelector('iframe');
+    videoDetails.addEventListener('toggle',()=>{
+      if(videoDetails.open){videoFrame.src='https://www.youtube-nocookie.com/embed/kKAoRwuJ7OQ?rel=0';}
+      else videoFrame.removeAttribute('src');
+    });
+    function close(){videoDetails.open=false;videoFrame.removeAttribute('src');panel.hidden=true;home.classList.remove('cp-info-active');}
     function open(){
       translate();
       panel.hidden=false;hub.hidden=true;
