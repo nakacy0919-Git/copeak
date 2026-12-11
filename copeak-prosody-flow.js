@@ -22,7 +22,7 @@ if(Math.abs(delta)>11&&Math.abs(delta)<26&&f.confidence<.93)continue;
 clean.push({...f,v});}
 if(!clean.length)return empty;
 const center=quantile(clean.map(f=>f.v),.5),origin=clean[0].t,points=[];let prev=null,last=-1;
-for(let i=0;i<clean.length;i++){const f=clean[i],t=f.t-origin,neighbors=clean.slice(Math.max(0,i-3),i+4).filter(g=>Math.abs(g.t-f.t)<=.11).map(g=>g.v-center);let st=.4*(f.v-center)+.6*quantile(neighbors,.5);const dt=t-last;if(prev!==null&&dt<=.09)st=prev+.52*(st-prev);const gap=prev!==null&&dt>.065;points.push({t,st,breakBefore:prev!==null&&dt>.20,interpolated:gap&&dt<=.20});prev=st;last=t;}
+for(let i=0;i<clean.length;i++){const f=clean[i],t=f.t-origin,neighbors=clean.slice(Math.max(0,i-3),i+4).filter(g=>Math.abs(g.t-f.t)<=.11).map(g=>g.v-center);let st=.4*(f.v-center)+.6*quantile(neighbors,.5);const dt=t-last;if(prev!==null&&dt<=.09)st=prev+.52*(st-prev);const gap=prev!==null&&dt>.065;points.push({t,st,breakBefore:prev!==null&&dt>.26,interpolated:gap&&dt<=.26});prev=st;last=t;}
 const vals=points.map(p=>p.st),span=points.at(-1).t+.025,voiced=clean.length*.025;return {base:2**(center/12),points,range:quantile(vals,.9)-quantile(vals,.1),voiced,confidence:quantile(clean.map(f=>f.confidence),.5),span,coverage:Math.min(1,voiced/Math.max(.025,span))};}
 function evaluate(t,d,final=false){
 const span=d.span||0,duration=final?span:Math.max(t.duration,span);
@@ -31,7 +31,10 @@ const bins=Array.from({length:16},()=>[]);for(const p of d.points){const u=Math.
 const used=bins.filter(x=>x.length>=2).map(x=>({u:quantile(x.map(p=>p.u),.5),st:quantile(x.map(p=>p.st),.5)}));
 const expected=final?16:Math.max(1,Math.ceil(16*Math.min(1,span/duration)));
 if(used.length<Math.max(4,Math.ceil(expected*.42)))return {ok:false,reason:"比較できる区間が不足しています。",duration};
-const gm=quantile(used.map(p=>target(t,p.u)),.5),lm=quantile(used.map(p=>p.st),.5),error=used.reduce((s,p)=>s+Math.abs((p.st-lm)-(target(t,p.u)-gm)),0)/used.length;
-return {ok:true,score:Math.round(100*Math.exp(-Math.max(0,error-.65)/4)),error,duration,final,reason:final?"発声時間を揃えた参考値":"音読中の暫定値"};}
+const gm=quantile(used.map(p=>target(t,p.u)),.5),lm=quantile(used.map(p=>p.st),.5),offset=gm-lm,tolerance=2.5;
+const checks=used.map(p=>({...p,error:Math.abs(p.st+offset-target(t,p.u))}));
+const error=checks.reduce((s,p)=>s+p.error,0)/checks.length;
+const hits=checks.filter(p=>p.error<=tolerance).length;
+return {ok:true,score:Math.round(100*hits/checks.length),error,offset,tolerance,hits,count:checks.length,checks,duration,final,reason:final?"比較できた区間のうちガイド内に入った割合":"音読中の暫定値"};}
 function distance(t,points){const p=points.filter(x=>x.t<=t.duration);if(p.length<20)return null;return p.reduce((s,x)=>s+Math.abs(x.st-target(t,x.t/t.duration)),0)/p.length;}
 const api={templates,anchors,target,smooth,distance,evaluate};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);

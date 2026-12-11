@@ -70,3 +70,12 @@ assert.ok(flow.smooth(spikes).range<12);
 assert.ok(engine.scanLive(tone(120,[0,4,1,-2]),8000).filter(p=>p.hz).length>50);
 assert.ok(engine.scanLive(new Float32Array(16000),8000).every(p=>p.hz===null));
 console.log('V3 score timing robustness passed',good3.score,slow3.score,bad3.score);
+
+const game=flow.evaluate(tmpl,flow.smooth(shaped(120,3.2)),true);
+assert.equal(game.score,Math.round(100*game.hits/game.count));
+assert.ok(game.checks.every(p=>Number.isFinite(p.error)));
+assert.equal(game.tolerance,2.5);
+assert.ok(game.count<=16&&game.count>=7);
+assert.ok(flow.evaluate(tmpl,flow.smooth(shaped(240,5.8)),true).score>=90);
+assert.ok(flow.evaluate(tmpl,flow.smooth(shaped(120,3.2,true)),true).score<game.score);
+console.log('V4 zone scoring checks passed',game.score,game.hits,game.count);
