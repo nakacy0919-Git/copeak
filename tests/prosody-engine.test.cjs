@@ -143,3 +143,22 @@ assert.equal(events8.at(-1).confirmed,2);assert.equal(events8.at(-1).provisional
 Local8.last.onresult({results:[Object.assign([{transcript:'I really'}],{isFinal:true}),Object.assign([{transcript:'want to visit Canada'}],{isFinal:true})]});
 assert.equal(events8.at(-1).complete,true);sess8.finish();assert.equal(events8.at(-1).state,'finished');
 console.log('V8 local-only word evidence checks passed');
+
+const S9=require('../copeak-prosody-stress.js');
+const energy9=engine.frameEnergy(liveTone(120),48000),quiet9=engine.frameEnergy(Float32Array.from(liveTone(120),x=>x*.1),48000);
+assert.ok(Math.abs(energy9-quiet9-20)<.1);
+assert.equal(engine.frameEnergy(new Float32Array(4096).fill(NaN),48000),null);
+assert.ok(engine.frameEnergy(new Float32Array(4096),48000)<-100);
+assert.ok(engine.scanLive(tone(120,[0,4,1,-2]),8000).every(x=>Number.isFinite(x.db)));
+const e9=Array.from({length:120},(_,i)=>{const t=i*.025,amp=Math.max(-42,-16-90*(t-.6)**2,-9-90*(t-1.65)**2);return {t,db:amp,hz:150,confidence:.95};});
+const s9=S9.analyze(e9),s9b=S9.analyze(e9.map(p=>({...p,db:p.db-10,hz:p.hz*2})));
+assert.ok(s9.ok&&s9.regions.length>=2);
+assert.ok(Math.abs(s9.contrast-s9b.contrast)<.001);
+assert.equal(s9.regions.length,s9b.regions.length);
+assert.ok(s9.regions.every(p=>p.duration>=.075&&Number.isFinite(p.pitch)));
+assert.equal(S9.analyze(e9.map(p=>({...p,hz:null}))).ok,false);
+assert.equal(S9.analyze([]).ok,false);
+assert.equal(S9.analyze(e9.map(p=>({...p,db:-90}))).ok,false);
+const unvoiced9=e9.map(p=>({...p,hz:p.t>.4&&p.t<.8?null:p.hz,confidence:p.t>.4&&p.t<.8?null:p.confidence}));
+assert.ok(S9.analyze(unvoiced9).regions.every(p=>Math.abs(p.peakTime-.6)>.08));
+console.log('V9 relative energy and prominence evidence checks passed',JSON.stringify({contrast:s9.contrast,regions:s9.regions.length}));

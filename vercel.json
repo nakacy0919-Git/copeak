@@ -3,7 +3,7 @@
   "git": {
     "deploymentEnabled": false
   },
-  "buildCommand": "for f in reading-entrance.js prosody-lab.js copeak-prosody-live.js copeak-prosody-flow.js copeak-prosody-capture.js; do node --check \"$f\" || exit 1; done && node tests/prosody-engine.test.cjs && node scripts/prepare-reading-release.js",
+  "buildCommand": "for f in reading-entrance.js prosody-lab.js copeak-prosody-live.js copeak-prosody-flow.js copeak-prosody-capture.js copeak-prosody-stress.js; do node --check \"$f\" || exit 1; done && node tests/prosody-engine.test.cjs && node scripts/prepare-reading-release.js",
   "outputDirectory": ".",
   "headers": [
     {

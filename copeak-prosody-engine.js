@@ -61,11 +61,19 @@ for(let i=0;i<n;i++){let s=0,w=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<n
 const p=estimate(filtered,8000,.35);
     return p&&p.hz>=60&&p.hz<=500?{hz:round(p.hz),db:round(db),confidence:round(p.confidence)}:null;
   }
+  // Broadband RMS, including unvoiced sounds. No absolute SPL calibration.
+  function frameEnergy(samples,sampleRate){
+    if(!(samples instanceof Float32Array)||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000||samples.length<Math.floor(sampleRate*.05)||samples.length>16384)return null;
+    const n=Math.floor(sampleRate*.05),start=samples.length-n;let sum=0,power=0,clip=0;
+    for(let i=start;i<samples.length;i++){const x=samples[i];if(!Number.isFinite(x)||Math.abs(x)>1.01)return null;sum+=x;power+=x*x;if(Math.abs(x)>=.99)clip++;}
+    if(clip/n>.02)return null;
+    return round(10*Math.log10(Math.max(1e-12,power/n-(sum/n)**2)));
+  }
   function scanLive(samples,sampleRate){
 if(!(samples instanceof Float32Array)||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000||samples.length/sampleRate>60||samples.length/sampleRate<.5)throw Error("音声形式・長さが対象外です。");
 const size=Math.ceil(sampleRate*.05),hop=Math.round(sampleRate*.025),frames=[];
-for(let i=0;i+size<=samples.length;i+=hop){const p=liveFrame(samples.subarray(i,i+size),sampleRate);frames.push({t:(i+size/2)/sampleRate,hz:p?.hz??null,confidence:p?.confidence??null});}return frames;}
-  return Object.freeze({version:VERSION,analyze,compare,liveFrame,scanLive});
+for(let i=0;i+size<=samples.length;i+=hop){const window=samples.subarray(i,i+size),p=liveFrame(window,sampleRate);frames.push({t:(i+size/2)/sampleRate,hz:p?.hz??null,confidence:p?.confidence??null,db:frameEnergy(window,sampleRate)});}return frames;}
+  return Object.freeze({version:VERSION,analyze,compare,liveFrame,scanLive,frameEnergy});
 };
 const engine=makeEngine();
 if(typeof module==='object'&&module.exports)module.exports=engine;else root.CopeakProsody=engine;
