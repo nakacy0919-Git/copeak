@@ -11,11 +11,12 @@ function message(result){return result.newBest?'NEW PERSONAL BEST!':result.score
 function notes(score){return score>=90?[523.25,659.25,783.99,1046.5]:score>=75?[523.25,659.25,783.99]:[523.25,659.25];}
 function controller({storage,Audio,getMuted=()=>false}={}){
  let history={},persist=false,ctx=null,pending=false,done=false,version=0;
- function enable(){if(persist)return true;try{if(!storage)throw Error('storage');const raw=storage.getItem(KEY);const saved=sanitize(raw?JSON.parse(raw):{});for(const [k,v] of Object.entries(history)){const old=saved[k];saved[k]={recent:[...(old?.recent||[]),...v.recent].slice(-LIMIT),best:Math.max(old?.best??0,v.best)};}storage.setItem(KEY,JSON.stringify(saved));history=saved;persist=true;return true;}catch{return false;}}
+ function enable(){if(persist)return true;try{if(!storage)throw Error('storage');const raw=storage.getItem(KEY);if(raw&&raw.length>32000)throw Error('storage size');const saved=sanitize(raw?JSON.parse(raw):{});for(const [k,v] of Object.entries(history)){const old=saved[k];saved[k]={recent:[...(old?.recent||[]),...v.recent].slice(-LIMIT),best:Math.max(old?.best??0,v.best)};}storage.setItem(KEY,JSON.stringify(saved));history=saved;persist=true;return true;}catch{return false;}}
  function disable(){persist=false;try{storage?.removeItem(KEY);return true;}catch{return false;}}
  function clear(){history={};try{storage?.removeItem(KEY);return true;}catch{return false;}}
  function release(){const old=ctx;ctx=null;if(old)try{Promise.resolve(old.close()).catch(()=>{});}catch{}}
  function cancel(){version++;pending=false;done=false;release();}
+ function forgetSession(){cancel();history={};persist=false;}
  function arm(){cancel();if(!Audio||getMuted())return;try{ctx=new Audio();Promise.resolve(ctx.resume()).catch(()=>{});}catch{release();}}
  function complete(){if(!done)pending=true;}
  function settle(input,key){if(!pending||done)return null;const status=outcome({...input,completed:true});if(status==='wait')return null;done=true;pending=false;
@@ -25,7 +26,7 @@ function controller({storage,Audio,getMuted=()=>false}={}){
  const old=ctx,token=version;if(old&&!getMuted()&&old.state==='running'){try{const at=old.currentTime+.035,seq=notes(result.score);seq.forEach((hz,i)=>{const osc=old.createOscillator(),gain=old.createGain(),t=at+i*.13;osc.type='sine';osc.frequency.value=hz;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.035,t+.025);gain.gain.exponentialRampToValueAtTime(.0001,t+.24);osc.connect(gain);gain.connect(old.destination);osc.start(t);osc.stop(t+.25);});setTimeout(()=>{if(token===version)release();},seq.length*130+320);}catch{release();}}else release();
  return {status:'record',...result,storageFailed,message:message(result)};
  }
- return {arm,cancel,complete,settle,enable,disable,clear,mute:release,isPersistent:()=>persist,getHistory:()=>sanitize(history)};
+ return {arm,cancel,forgetSession,complete,settle,enable,disable,clear,mute:release,isPersistent:()=>persist,getHistory:()=>sanitize(history)};
 }
 const api={sanitize,keyFor,add,outcome,message,notes,controller};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakGame=api;
 })(globalThis);

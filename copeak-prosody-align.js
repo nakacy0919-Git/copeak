@@ -1,8 +1,9 @@
 /* V8: local-only transcript-to-text alignment. Recognition results do not expose word timestamps. */
 (function(root){'use strict';
 const expansions={"i'd":["i","would"],"i'm":["i","am"],"i'll":["i","will"],"we're":["we","are"],"don't":["do","not"],"can't":["can","not"],"it's":["it","is"]};
-function tokens(text){return (String(text).slice(0,4096).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]).flatMap(w=>expansions[w]||[w]).slice(0,128);}
+function tokens(text){return (String(text).slice(0,4096).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]).flatMap(w=>Object.prototype.hasOwnProperty.call(expansions,w)?expansions[w]:[w]).slice(0,128);}
 function align(words,finalText,interimText=''){
+if(!Array.isArray(words)||words.length>40||words.some(w=>typeof w!=='string'||w.length>100))throw Error('不正な練習英文');
 const expected=words.flatMap((w,index)=>tokens(w).map(token=>({token,index}))),final=tokens(finalText),interim=tokens(interimText).slice(0,128-final.length),heard=[...final,...interim],n=expected.length,m=heard.length;
 const d=Array.from({length:n+1},()=>new Uint16Array(m+1)),op=Array.from({length:n+1},()=>new Uint8Array(m+1));
 for(let i=1;i<=n;i++){d[i][0]=i;op[i][0]=2;}for(let j=1;j<=m;j++){d[0][j]=j;op[0][j]=3;}
@@ -20,11 +21,11 @@ const rec=new C();rec.processLocally=true;if(rec.processLocally!==true)throw Err
 rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
 let closed=false,stopping=false,finalText='',interimText='',timeout=null;
 function emit(state,error){if(!closed)notify({...align(words,finalText,interimText),state,error});}
-function close(state,error){if(closed)return;clearTimeout(timeout);interimText='';emit(state,error);closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;}
+function close(state,error){if(closed)return;clearTimeout(timeout);interimText='';closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;notify({...align(words,finalText,''),state,error});}
 rec.onstart=()=>emit('listening');rec.onresult=e=>{if(closed)return;let a=[],b=[];for(let i=0;i<Math.min(e.results.length,128);i++){const item=e.results[i],v=String(item[0]?.transcript||'').slice(0,4096);(item.isFinal?a:b).push(v);}finalText=a.join(' ').slice(0,4096);interimText=b.join(' ').slice(0,4096);emit(stopping?'finishing':'listening');};
-rec.onerror=e=>close('unavailable',String(e.error||'recognition-error'));rec.onend=()=>close('finished');
+rec.onerror=e=>{close('unavailable',String(e.error||'recognition-error'));try{rec.abort()}catch{}};rec.onend=()=>close(stopping?'finished':'unavailable',stopping?undefined:'ended-early');
 emit('starting');try{rec.start(track);}catch(e){close('unavailable','start-failed');throw e;}
-return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('finished');return;}if(!closed)timeout=setTimeout(()=>{close('finished');try{rec.abort()}catch{}},1500);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
+return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('unavailable','stop-failed');try{rec.abort()}catch{}return;}if(!closed)timeout=setTimeout(()=>{close('unavailable','finish-timeout');try{rec.abort()}catch{}},1500);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
 }
 const api={tokens,align,supported,availability,install,session};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakWordAlignment=api;
 })(globalThis);

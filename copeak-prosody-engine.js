@@ -71,6 +71,7 @@ const p=estimate(filtered,8000,.35);
   }
   function scanLive(samples,sampleRate){
 if(!(samples instanceof Float32Array)||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000||samples.length/sampleRate>60||samples.length/sampleRate<.5)throw Error("音声形式・長さが対象外です。");
+for(const x of samples)if(!Number.isFinite(x)||Math.abs(x)>1.01)throw Error('不正なPCMデータです。');
 const size=Math.ceil(sampleRate*.05),hop=Math.round(sampleRate*.025),frames=[];
 for(let i=0;i+size<=samples.length;i+=hop){const window=samples.subarray(i,i+size),p=liveFrame(window,sampleRate);frames.push({t:(i+size/2)/sampleRate,hz:p?.hz??null,confidence:p?.confidence??null,db:frameEnergy(window,sampleRate)});}return frames;}
   return Object.freeze({version:VERSION,analyze,compare,liveFrame,scanLive,frameEnergy});

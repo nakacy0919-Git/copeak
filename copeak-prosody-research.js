@@ -9,7 +9,7 @@ function snapshot({index,mode,assessment,signal,rhythm,stress,offline,words,reco
  return {version:VERSION,example:index+1,mode:index===0?one(mode,['neutral','enthusiasm','subject'],'neutral'):'standard',status:score!==null?'scored':offline?'held':'reanalysis_unavailable',score,band:band(score),voiced_coverage:num(signal?.coverage,0,1),pitch_confidence:num(signal?.confidence,0,1),pitch_range_st:num(signal?.range,0,100),speech_span_s:num(rhythm?.span??signal?.span,0,60),frame_coverage:num(rhythm?.coverage,0,1),pause_count:Number.isInteger(rhythm?.pauses?.length)?rhythm.pauses.length:null,energy_contrast_db:num(stress?.contrast,0,120),word_check:words?.state==='finished'?(words.complete?'complete':'incomplete'):'unconfirmed'};
 }
 function observation(s,review){
- if(!s||s.version!==VERSION||!review?.consent)return null;
+ if(!s||s.version!==VERSION||review?.consent!==true)return null;
  const rating=v=>Number.isInteger(v)&&v>=1&&v<=5?v:null;
  return {...s,teacher_pitch:rating(review.pitch),teacher_stress:rating(review.stress),teacher_rhythm:rating(review.rhythm),device:one(review.device,['tablet','computer','phone','other'],'unspecified'),speaker:one(review.speaker,['english_speaker','english_learner'],'unspecified'),seen_score:review.seen===true?'yes':'not_reported'};
 }
@@ -18,7 +18,7 @@ function stats(rows){const paired=rows.filter(x=>x.band!==null&&x.teacher_pitch!
 }
 function groups(rows,field){if(!['device','speaker','mode'].includes(field))return [];return [...new Set(rows.map(x=>x[field]))].sort().map(key=>({key,...stats(rows.filter(x=>x[field]===key))}));}
 const columns=['version','example','mode','status','score','band','teacher_pitch','teacher_stress','teacher_rhythm','device','speaker','seen_score','voiced_coverage','pitch_confidence','pitch_range_st','speech_span_s','frame_coverage','pause_count','energy_contrast_db','word_check'];
-function csv(rows){const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [columns.join(','),...rows.map(x=>columns.map(k=>esc(x[k])).join(','))].join('\r\n')+'\r\n';}
+function csv(rows){const esc=v=>{let s=String(v??'');if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return [columns.join(','),...rows.map(x=>columns.map(k=>esc(x[k])).join(','))].join('\r\n')+'\r\n';}
 function session(){let rows=[],latest=null,added=false;return {setLatest(s){latest=s;added=false;},resetLatest(){latest=null;added=false;},add(review){if(added||rows.length>=LIMIT)return false;const row=observation(latest,review);if(!row)return false;rows.push(row);added=true;return true;},ready(){return !!latest&&!added&&rows.length<LIMIT;},hasLatest(){return !!latest;},rows(){return rows.map(x=>({...x}));},clear(){rows=[];latest=null;added=false;}};}
 const api={band,snapshot,observation,stats,groups,csv,session};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakResearch=api;
 })(globalThis);
