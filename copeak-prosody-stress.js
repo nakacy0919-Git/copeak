@@ -14,7 +14,8 @@ function analyze(frames){
  // Find local intensity peaks with a minimum separation and voiced evidence.
  const candidates=[];for(let i=1;i<points.length-1;i++){const p=points[i];if(p.db<Math.max(-16,gate-peak)||p.db<points[i-1].db||p.db<points[i+1].db)continue;
  const near=points.slice(Math.max(0,i-4),i+5).filter(x=>Math.abs(x.t-p.t)<=.1&&x.voiced);
- if(near.length>=3)candidates.push(i);}
+ const left=points.slice(Math.max(0,i-12),i).filter(x=>p.t-x.t<=.30).map(x=>x.db),right=points.slice(i+1,i+13).filter(x=>x.t-p.t<=.30).map(x=>x.db);
+ if(near.length>=3&&left.length>=3&&right.length>=3&&p.db-Math.max(Math.min(...left),Math.min(...right))>=2.5)candidates.push(i);}
  const kept=[];for(const i of candidates.sort((i,j)=>points[j].db-points[i].db||i-j)){if(kept.every(j=>Math.abs(points[j].t-points[i].t)>=.18))kept.push(i);}
  kept.sort((i,j)=>i-j);const regions=[];
  for(let k=0;k<kept.length;k++){const i=kept[k],p=points[i],threshold=Math.max(gate-peak,p.db-6);

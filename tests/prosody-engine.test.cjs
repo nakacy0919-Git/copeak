@@ -162,3 +162,7 @@ assert.equal(S9.analyze(e9.map(p=>({...p,db:-90}))).ok,false);
 const unvoiced9=e9.map(p=>({...p,hz:p.t>.4&&p.t<.8?null:p.hz,confidence:p.t>.4&&p.t<.8?null:p.confidence}));
 assert.ok(S9.analyze(unvoiced9).regions.every(p=>Math.abs(p.peakTime-.6)>.08));
 console.log('V9 relative energy and prominence evidence checks passed',JSON.stringify({contrast:s9.contrast,regions:s9.regions.length}));
+
+assert.equal(S9.analyze(e9.map(p=>({...p,db:-20}))).regions.length,0);
+assert.equal(S9.analyze(e9.map(p=>({...p,db:-20+p.t}))).regions.length,0);
+console.log('V9 constant and gradual energy controls passed');
