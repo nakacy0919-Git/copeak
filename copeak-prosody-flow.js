@@ -27,28 +27,45 @@ function target(t,u){u=Math.max(0,Math.min(1,u));const p=anchors(t);for(let i=1;
 function smooth(frames){
 const raw=frames.filter(f=>Number.isFinite(f.hz)&&f.hz>=60&&f.hz<=500&&Number.isFinite(f.confidence)&&f.confidence>=.65);
 const empty={base:null,points:[],range:null,voiced:0,confidence:null,span:0,coverage:0};if(!raw.length)return empty;
-const log=f=>12*Math.log2(f.hz),baseLog=quantile(raw.map(log),.5),clean=[];
-for(let i=0;i<raw.length;i++){const f=raw[i],v=log(f),nearby=raw.slice(Math.max(0,i-8),i+9).filter(g=>g!==f&&Math.abs(g.t-f.t)<=.21).map(log),local=quantile(nearby,.5),delta=v-baseLog;
+const log=f=>12*Math.log2(f.hz),baseLog=quantile(raw.map(log),.5),clean=[];let corrected=0;
+for(let i=0;i<raw.length;i++){const f=raw[i];let v=log(f);
+const left=raw.slice(Math.max(0,i-8),i).filter(g=>f.t-g.t<=.20).map(log),right=raw.slice(i+1,i+9).filter(g=>g.t-f.t<=.20).map(log);
+const nearby=[...left,...right],local=quantile(nearby,.5);
+// Correct an octave only when both sides independently support the same register.
+if(left.length>=3&&right.length>=3){const l=quantile(left,.5),r=quantile(right,.5),delta=v-(l+r)/2,oct=Math.round(delta/12);if(Math.abs(l-r)<2.5&&Math.abs(oct)===1&&Math.abs(delta-oct*12)<2){v-=oct*12;corrected++;}}
 if(nearby.length>=4&&Math.abs(v-local)>8)continue;
-if(Math.abs(delta)>11&&Math.abs(delta)<26&&f.confidence<.93)continue;
+if(Math.abs(v-baseLog)>11&&Math.abs(v-baseLog)<26&&f.confidence<.93)continue;
 clean.push({...f,v});}
 if(!clean.length)return empty;
 const center=quantile(clean.map(f=>f.v),.5),origin=clean[0].t,points=[];let prev=null,last=-1;
 for(let i=0;i<clean.length;i++){const f=clean[i],t=f.t-origin,neighbors=clean.slice(Math.max(0,i-3),i+4).filter(g=>Math.abs(g.t-f.t)<=.11).map(g=>g.v-center);let st=.4*(f.v-center)+.6*quantile(neighbors,.5);const dt=t-last;if(prev!==null&&dt<=.09)st=prev+.52*(st-prev);const gap=prev!==null&&dt>.065;points.push({t,st,breakBefore:prev!==null&&dt>.26,interpolated:gap&&dt<=.26});prev=st;last=t;}
-const vals=points.map(p=>p.st),span=points.at(-1).t+.025,voiced=clean.length*.025;return {base:2**(center/12),points,range:quantile(vals,.9)-quantile(vals,.1),voiced,confidence:quantile(clean.map(f=>f.confidence),.5),span,coverage:Math.min(1,voiced/Math.max(.025,span))};}
+const vals=points.map(p=>p.st),span=points.at(-1).t+.025,voiced=clean.length*.025;return {base:2**(center/12),points,range:quantile(vals,.9)-quantile(vals,.1),voiced,confidence:quantile(clean.map(f=>f.confidence),.5),span,coverage:Math.min(1,voiced/Math.max(.025,span)),corrected};}
 function evaluate(t,d,final=false){
 const span=d.span||0,duration=final?span:Math.max(t.duration,span);
+// Duration is only a plausibility guard, never a word-completeness claim.
+const minDuration=Math.max(.65,t.duration*.40,t.words.length*.18);
+if(final&&span<minDuration)return {ok:false,reason:'発声が短すぎます。英文を最後まで読み直してください。',duration:t.duration};
 if(d.points.length<24||span<.65||d.coverage<.20||d.confidence<.68)return {ok:false,reason:"声の検出量が不足しています。マイク位置を確認して、もう一度読んでください。",duration};
 const bins=Array.from({length:16},()=>[]);for(const p of d.points){const u=Math.max(0,Math.min(.9999,p.t/duration));bins[Math.floor(u*16)].push({u,st:p.st});}
 const used=bins.filter(x=>x.length>=2).map(x=>({u:quantile(x.map(p=>p.u),.5),st:quantile(x.map(p=>p.st),.5)}));
 const expected=final?16:Math.max(1,Math.ceil(16*Math.min(1,span/duration)));
-if(used.length<Math.max(4,Math.ceil(expected*.42)))return {ok:false,reason:"比較できる区間が不足しています。",duration};
+if(used.length<Math.max(4,Math.ceil(expected*(final?.625:.42))))return {ok:false,reason:"比較できる区間が不足しています。",duration};
 const gm=quantile(used.map(p=>target(t,p.u)),.5),lm=quantile(used.map(p=>p.st),.5),offset=gm-lm,tolerance=2.5;
 const checks=used.map(p=>({...p,error:Math.abs(p.st+offset-target(t,p.u))}));
 const error=checks.reduce((s,p)=>s+p.error,0)/checks.length;
-const hits=checks.filter(p=>p.error<=tolerance).length;
-return {ok:true,score:Math.round(100*hits/checks.length),error,offset,tolerance,hits,count:checks.length,checks,duration,final,reason:final?"比較できた区間のうちガイド内に入った割合":"音読中の暫定値"};}
+const hits=checks.filter(p=>p.error<=tolerance).length,zone=hits/checks.length;
+const x=used.map(p=>target(t,p.u)),y=used.map(p=>p.st),mx=x.reduce((a,b)=>a+b,0)/x.length,my=y.reduce((a,b)=>a+b,0)/y.length;
+let cov=0,vx=0,vy=0;for(let i=0;i<x.length;i++){const a=x[i]-mx,b=y[i]-my;cov+=a*b;vx+=a*a;vy+=b*b;}
+const shape=vx>1e-6&&vy>1e-6?Math.max(0,Math.min(1,cov/Math.sqrt(vx*vy))):0;
+const gr=quantile(x,.9)-quantile(x,.1),lr=quantile(y,.9)-quantile(y,.1),ratio=gr>.5?lr/gr:0;
+const range=Math.max(0,Math.min(1,ratio/.65,1.6/Math.max(.01,ratio)));
+const score=Math.round(100*(.55*zone+.30*shape+.15*range));
+// Prevent a near-flat contour from being rewarded by a wide tolerance band.
+const capped=lr<.75&&gr>1.5?Math.min(score,45):score;
+return {ok:true,score:capped,zoneScore:Math.round(zone*100),shapeScore:Math.round(shape*100),rangeScore:Math.round(range*100),error,offset,tolerance,hits,count:checks.length,checks,duration,final,reason:final?"目標帯・上下の流れ・抑揚幅の参考評価":"音読中の暫定値"};}
 function distance(t,points){const p=points.filter(x=>x.t<=t.duration);if(p.length<20)return null;return p.reduce((s,x)=>s+Math.abs(x.st-target(t,x.t/t.duration)),0)/p.length;}
 function modelTarget(t,u){const a=t.modelProfile;if(!a?.length)return null;const p=Math.max(0,Math.min(1,u))*(a.length-1),i=Math.floor(p),k=p-i;return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*k;}
 function demoPoints(t,progress){if(!t.model||!t.modelProfile)return [];const u=Math.max(0,Math.min(1,progress)),duration=t.modelDuration;const pts=Array.from({length:Math.floor(u*160)+1},(_,i)=>({t:i/160*duration,st:modelTarget(t,i/160)}));if(u>0&&u*160%1>1e-8)pts.push({t:u*duration,st:modelTarget(t,u)});return pts;}
-const api={templates,canadaPatterns,practiceTemplate,anchors,target,modelTarget,smooth,distance,evaluate,demoPoints};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);
+// Display-only smoothing, never used by evaluate; no bridging of long silence.
+function displayContour(points){return points.map((p,i)=>{let sum=0,w=0;for(let j=Math.max(0,i-3);j<=Math.min(points.length-1,i+3);j++){const q=points[j],dt=Math.abs(q.t-p.t);if(dt>.085)continue;let separated=false;for(let k=Math.min(i,j)+1;k<=Math.max(i,j);k++)if(points[k].breakBefore||points[k].interpolated){separated=true;break;}if(separated)continue;const weight=1-dt/.1;sum+=q.st*weight;w+=weight;}return {...p,st:w?sum/w:p.st};});}
+const api={templates,canadaPatterns,practiceTemplate,anchors,target,modelTarget,smooth,distance,evaluate,demoPoints,displayContour};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);

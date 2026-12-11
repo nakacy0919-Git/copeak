@@ -72,7 +72,7 @@ assert.ok(engine.scanLive(new Float32Array(16000),8000).every(p=>p.hz===null));
 console.log('V3 score timing robustness passed',good3.score,slow3.score,bad3.score);
 
 const game=flow.evaluate(tmpl,flow.smooth(shaped(120,3.2)),true);
-assert.equal(game.score,Math.round(100*game.hits/game.count));
+assert.equal(game.zoneScore,Math.round(100*game.hits/game.count));
 assert.ok(game.checks.every(p=>Number.isFinite(p.error)));
 assert.equal(game.tolerance,2.5);
 assert.ok(game.count<=16&&game.count>=7);
@@ -102,3 +102,22 @@ assert.ok(Math.abs(flow.modelTarget(neutral6,0)-flow.target(neutral6,0))>5);
 assert.equal(flow.practiceTemplate(1,'subject'),flow.templates[1]);
 for(const t of [neutral6,emph6,contrast6]){const s=flow.smooth(Array.from({length:120},(_,i)=>({t:i*.025,hz:120*2**(flow.target(t,i/120)/12),confidence:.95})));const score=flow.evaluate(t,s,true);assert.ok(score.ok&&score.score>=90);}
 console.log('V6 independent context guides passed');
+
+const t7=flow.practiceTemplate(0),make7=(fn,d=3,base=150)=>Array.from({length:Math.round(d/.025)},(_,i)=>({t:i*.025,hz:base*2**(fn(i*.025/d)/12),confidence:.95}));
+const good7=flow.evaluate(t7,flow.smooth(make7(u=>flow.target(t7,u))),true),flat7=flow.evaluate(t7,flow.smooth(make7(()=>0)),true),inv7=flow.evaluate(t7,flow.smooth(make7(u=>-flow.target(t7,u))),true),short7=flow.evaluate(t7,flow.smooth(make7(u=>flow.target(t7,u),.85)),true);
+assert.ok(good7.ok&&good7.score>=90);
+assert.ok(flat7.ok&&flat7.score<=45);
+assert.ok(inv7.ok&&inv7.score<good7.score-25);
+assert.equal(short7.ok,false);
+const octave7=make7(()=>0).map((p,i)=>i>=50&&i<=52?{...p,hz:p.hz*2}:p);
+const fixed7=flow.smooth(octave7);
+assert.equal(fixed7.corrected,3);
+assert.ok(fixed7.range<.1);
+assert.equal(fixed7.points.length,octave7.length);
+const realChange=flow.smooth(make7(u=>u<.5?0:12));
+assert.ok(realChange.range>10);
+const dp7=flow.displayContour(a2.points);
+assert.equal(dp7.length,a2.points.length);
+assert.equal(dp7.filter(p=>p.breakBefore).length,a2.points.filter(p=>p.breakBefore).length);
+assert.equal(flow.evaluate(t7,flow.smooth(make7(u=>flow.target(t7,u),3,300)),true).score,good7.score);
+console.log('V7 score reliability and octave/display checks passed',JSON.stringify({target:good7.score,flat:flat7.score,inverse:inv7.score,short:short7.ok,corrected:fixed7.corrected}));
