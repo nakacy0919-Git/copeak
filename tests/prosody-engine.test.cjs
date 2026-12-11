@@ -237,3 +237,19 @@ const stat13=V13.stats([row13,held13,V13.observation(snap13,{...rev13,pitch:3})]
 assert.equal(V13.stats([]).exact,null);assert.equal(V13.groups([row13,held13],'device')[0].n,2);assert.ok(!V13.csv([row13]).includes('forbidden'));
 const sess13=V13.session();assert.equal(sess13.add(rev13),false);sess13.setLatest(snap13);assert.equal(sess13.add(rev13),true);assert.equal(sess13.add(rev13),false);sess13.resetLatest();assert.equal(sess13.rows().length,1);sess13.clear();assert.equal(sess13.rows().length,0);
 console.log('V13 research validation, hold denominators and data minimization checks passed');
+
+const L14=require('../copeak-prosody-lesson.js');
+const p14=L14.prepare(['I really want to visit Canada.','She speaks English.'],'reading');
+assert.equal(p14.items.length,2);assert.equal(p14.source,'reading');
+assert.equal(L14.prepare('日本語のみ','manual'),null);
+assert.equal(L14.prepare('<script>alert(1)</script>','manual'),null);
+assert.equal(L14.prepare('English sentence.','bad'),null);
+assert.ok(L14.chunks('one two three four five six seven eight nine ten eleven twelve.').split>0);
+assert.equal(L14.chunks(Array(50).fill('I speak English.')).items.length,40);
+assert.equal(L14.chunks(Array(50).fill('I speak English.')).omitted,10);
+const t14=L14.template(p14.items[0]);assert.equal(t14.words.length,6);assert.equal(t14.em[0],5);assert.equal(t14.custom,true);
+const share14=L14.share('I speak English.');assert.ok(share14.startsWith('#practice='));assert.equal(L14.fromHash(share14).items[0],'I speak English.');assert.equal(L14.fromHash('#practice=bad'),null);
+let saved14=null,nav14=null;const store14={setItem:(_,v)=>saved14=v,getItem:()=>saved14,removeItem:()=>saved14=null};assert.equal(L14.launch('I speak English.','classroom',{sessionStorage:store14,location:{assign:v=>nav14=v}}).ok,true);assert.equal(nav14,'./prosody-lab.html');assert.equal(L14.take(store14).source,'classroom');assert.equal(L14.take(store14),null);
+assert.equal(L14.launch('I speak English.','library',{sessionStorage:{setItem(){throw Error('blocked')}}}).ok,false);
+assert.equal(L14.fromHash('#practice='+encodeURIComponent(JSON.stringify({...p14,source:'classroom'}))),null);
+console.log('V14 local lesson transfer and bounded custom guide checks passed');

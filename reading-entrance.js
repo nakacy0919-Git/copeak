@@ -252,7 +252,7 @@ function selectLesson(id,startFocus=true){
  practiceCache.clear();
  state.lesson=s;const progress=readProgress(s.id);state.answers=progress.answers||{};state.clozeAnswers=progress.clozeAnswers||{};state.graded=progress.graded===true;state.gradingChosen=false;state.activeQuestionId=null;state.practice=progress.practice&&typeof progress.practice==='object'?progress.practice:{};state.quizCursor={};
  state.showAll=false;state.support=false;state.vocabIndex=0;state.vocabChoice=null;state.panel='questions';state.exercise=null;
- $('supportToggle').disabled=false;$('printOpen').disabled=false;$('focusStart').disabled=false;$('examModeStart').disabled=false;
+ $('prosodyPractice').disabled=false;$('supportToggle').disabled=false;$('printOpen').disabled=false;$('focusStart').disabled=false;$('examModeStart').disabled=false;
  $('supportToggle').setAttribute('aria-pressed','false');$('supportToggle').setAttribute('aria-label','読解の根拠段落を表示');
  $('lessonTitle').textContent=s.title+' / '+s.title_ja;
  $('lessonMeta').textContent=label(s.category_id,state.manifest.categories)+' · '+(s.level_ids||[s.level_id]).map(id=>label(id,state.manifest.levels)).join(' / ')+' · '+s.word_count+' words · '+s.questions.length+' questions';
@@ -1237,6 +1237,7 @@ try{state.gradingMode=localStorage.getItem('copeak-reading-grading-mode')==='bat
 
 $('printOpen').addEventListener('click',()=>$('printDialog').showModal());
 $('printPdf').addEventListener('click',printPDF);$('printDocx').addEventListener('click',downloadDocx);
+$('prosodyPractice').onclick=()=>{if(!state.lesson)return;if(['cloze','discourse'].includes(state.exercise)||!$('examOverlay').hidden){status('穴埋め・試験中はプロソディー練習を開けません。');return;}const p=window.CopeakProsodyLesson?.launch(state.lesson.paragraphs.flatMap(p=>p.sentences.map(s=>s.en)),'reading');if(!p?.ok)status(p?.error||'練習機能を読み込めません。');};
 window.CopeakReadingExamContext=()=>({lesson:state.lesson,mode:state.exercise||'questions',sets:practiceCorpus||[state.lesson],direction:$('vocabQuizMode').value});
 try{state.lookupEnabled=localStorage.getItem('copeak-reading-lookup-enabled')!=='false';}catch(_){}
 function updateLookupUI(){

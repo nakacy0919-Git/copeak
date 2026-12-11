@@ -159,7 +159,7 @@ function renderLessonRows(holder,rows){
   var fav=make("button","cpr-fav",starred.has(String(l.id))?"★":"☆");fav.type="button";fav.title="お気に入り";fav.onclick=()=>{var id=String(l.id);starred.has(id)?starred.delete(id):starred.add(id);localStorage.setItem("copeak_reader_starred",JSON.stringify([...starred]));fav.textContent=starred.has(id)?"★":"☆"};
   var move=make("button","cpr-move","⋯");move.type="button";move.title=isClassroomLesson(l)?"Classroom配信教材は自動分類されます":"フォルダを移動";move.disabled=isClassroomLesson(l);move.onclick=e=>{if(!isClassroomLesson(l)&&typeof openMoveLessonModal==="function"){closeFolderDialog();openMoveLessonModal(e,l.id)}};
   var open=make("button","cpr-open","▶");open.type="button";open.title="音読を開始";open.setAttribute("aria-label",String(l.title||"教材")+"の音読を開始");open.onclick=title.onclick;
-  item.append(img,details,fav,move,open);holder.append(item);
+  if(window.CopeakProsodyLesson&&(/^en(?:[-_]|$)/i.test(String(l.lang||''))||String(l.langName||'').toLowerCase()==='english')){const input=l.type==='dialogue'&&Array.isArray(l.dialogue)?l.dialogue.map(d=>d.text):l.eng;if(window.CopeakProsodyLesson.prepare(input,'library')){const p=make('button','cpr-title','♪ Prosody練習（実験）');p.type='button';p.onclick=()=>{const a=window.CopeakProsodyLesson.launch(input,isClassroomLesson(l)?'classroom':'library');if(!a.ok)window.alert(a.error);};details.append(p);}}item.append(img,details,fav,move,open);holder.append(item);
  });
 }
 function lessonsDraw(){
