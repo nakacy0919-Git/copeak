@@ -311,3 +311,10 @@ for(let trial=0;trial<3;trial++){const g=O151.create();assert.equal(g.started(),
 let cloneStopped152=false;const track152={kind:'audio',readyState:'live',clone:()=>({kind:'audio',readyState:'live',stop(){cloneStopped152=true;}})};
 const rec152=A8.session(Local8,track152,w8,()=>{});rec152.finish();assert.equal(cloneStopped152,true);
 console.log('V15.2 soft speech, independent sessions and recognition track release checks passed');
+
+const pcm153=new Float32Array([-.5,1.2,-1.4,.25]);engine.normalizeDecoded(pcm153);assert.ok(Math.abs(pcm153[2])<1);assert.ok(Math.abs(pcm153[1]/pcm153[2]+1.2/1.4)<.001);
+assert.throws(()=>engine.normalizeDecoded(new Float32Array([NaN])));assert.throws(()=>engine.normalizeDecoded(new Float32Array([5])));
+const live153=C15.reading({rhythm:{ok:true,coverage:1,span:3},offline:false,liveFallback:true,expected:6,hasVoice:true});assert.equal(live153.wpm,120);assert.equal(live153.estimated,true);assert.ok(live153.speedNote.includes('ライブ'));
+assert.equal(C15.reading({rhythm:{ok:true,coverage:.5,span:3},offline:false,liveFallback:true,expected:6,hasVoice:true}).wpm,null);
+assert.equal(C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:false,liveFallback:true}).wpm,120);
+console.log('V15.3 decoded PCM and live WPM fallback checks passed');

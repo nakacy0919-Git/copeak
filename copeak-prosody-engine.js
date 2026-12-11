@@ -69,12 +69,19 @@ const p=estimate(filtered,8000,.35);
     if(clip/n>.02)return null;
     return round(10*Math.log10(Math.max(1e-12,power/n-(sum/n)**2)));
   }
+  // Browser-decoded lossy audio can exceed full scale. Scale uniformly, never clip individual samples.
+  function normalizeDecoded(pcm){
+    if(!(pcm instanceof Float32Array)||!pcm.length||pcm.length>5760000)throw Error('音声データの長さが不正です。');
+    let peak=0;for(const x of pcm){if(!Number.isFinite(x)||Math.abs(x)>4)throw Error('音声データの値が不正です。');peak=Math.max(peak,Math.abs(x));}
+    if(peak>1){const gain=.98/peak;for(let i=0;i<pcm.length;i++)pcm[i]*=gain;}
+    return pcm;
+  }
   function scanLive(samples,sampleRate){
 if(!(samples instanceof Float32Array)||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000||samples.length/sampleRate>60||samples.length/sampleRate<.5)throw Error("音声形式・長さが対象外です。");
 for(const x of samples)if(!Number.isFinite(x)||Math.abs(x)>1.01)throw Error('不正なPCMデータです。');
 const size=Math.ceil(sampleRate*.05),hop=Math.round(sampleRate*.025),frames=[];
 for(let i=0;i+size<=samples.length;i+=hop){const window=samples.subarray(i,i+size),p=liveFrame(window,sampleRate);frames.push({t:(i+size/2)/sampleRate,hz:p?.hz??null,confidence:p?.confidence??null,db:frameEnergy(window,sampleRate)});}return frames;}
-  return Object.freeze({version:VERSION,analyze,compare,liveFrame,scanLive,frameEnergy});
+  return Object.freeze({version:VERSION,analyze,compare,liveFrame,scanLive,frameEnergy,normalizeDecoded});
 };
 const engine=makeEngine();
 if(typeof module==='object'&&module.exports)module.exports=engine;else root.CopeakProsody=engine;
