@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const templates=[
-{words:['I','really','want','to','visit','Canada.'],peaks:[0,4,1,-2,1,3],em:[1,5],end:-4,duration:3.2,note:'really と Canada を意識して、文末を自然に下げてみましょう。'},
+{words:['I','really','want','to','visit','Canada.'],peaks:[0,4,1,-2,1,3],em:[1,5],end:-4,duration:2.02,model:true,wordCenters:[.05,.18,.33,.43,.57,.82],profile:[9.68,10.09,10.68,10.89,9.89,7.27,3.8,.84,-.77,-1.08,-.43,.72,1.74,2.29,2.49,2.3,1.47,.21,-.94,-1.64,-1.98,-2.24,-2.6,-3.1,-3.81,-4.74,-5.52,-5.89,-5.97,-5.9,-5.63,-5.12,-4.45,-3.69,-2.88,-2.08,-1.44,-1.18,-1.31,-1.51,-1.59],note:'お手本を聞き、声の高さの変化と語のまとまりをまねてみよう。抑揚は意味や意図を伝える手掛かりです。'},
 {words:['I’d','like','to','study','abroad.'],peaks:[-1,2,-2,3,4],em:[3,4],end:-4,duration:2.8,note:'study abroad をひとまとまりにして、abroad の後半で下げてみましょう。'},
 {words:['How','was','your','weekend?'],peaks:[3,0,-1,3],em:[0,3],end:-3,duration:2.2,note:'How と weekend に変化をつける練習。疑問文でも文脈によって語尾は変わります。'},
 {words:['Do','you','like','music?'],peaks:[0,-1,2,1],em:[2],end:5,duration:2.1,note:'Yes/No 疑問文の上昇調を一例として練習しましょう。'},
@@ -10,8 +10,8 @@ const templates=[
 {words:['Thank','you','for','your','help.'],peaks:[3,0,-2,-1,4],em:[0,4],end:-3,duration:2.4,note:'Thank と help に気持ちを込めて、最後は自然に下げてみましょう。'}
 ];
 const quantile=(a,q)=>{const b=a.slice().sort((x,y)=>x-y);if(!b.length)return null;const i=(b.length-1)*q,k=Math.floor(i);return b[k]+(b[Math.min(k+1,b.length-1)]-b[k])*(i-k)};
-function anchors(t){return [{u:0,v:0},...t.peaks.map((v,i)=>({u:(i+.5)/t.peaks.length,v})),{u:1,v:t.end}];}
-function target(t,u){const p=anchors(t);u=Math.max(0,Math.min(1,u));for(let i=1;i<p.length;i++)if(u<=p[i].u){const a=p[i-1],b=p[i],x=(u-a.u)/(b.u-a.u),k=x*x*(3-2*x);return a.v+(b.v-a.v)*k;}return t.end;}
+function anchors(t){return [{u:0,v:0},...t.peaks.map((v,i)=>({u:t.wordCenters?.[i]??(i+.5)/t.peaks.length,v})),{u:1,v:t.end}];}
+function target(t,u){u=Math.max(0,Math.min(1,u));if(t.profile){const p=u*(t.profile.length-1),i=Math.floor(p),k=p-i;return t.profile[i]+(t.profile[Math.min(i+1,t.profile.length-1)]-t.profile[i])*k;}const p=anchors(t);for(let i=1;i<p.length;i++)if(u<=p[i].u){const a=p[i-1],b=p[i],x=(u-a.u)/(b.u-a.u),k=x*x*(3-2*x);return a.v+(b.v-a.v)*k;}return t.end;}
 function smooth(frames){
 const raw=frames.filter(f=>Number.isFinite(f.hz)&&f.hz>=60&&f.hz<=500&&Number.isFinite(f.confidence)&&f.confidence>=.65);
 const empty={base:null,points:[],range:null,voiced:0,confidence:null,span:0,coverage:0};if(!raw.length)return empty;
@@ -37,4 +37,5 @@ const error=checks.reduce((s,p)=>s+p.error,0)/checks.length;
 const hits=checks.filter(p=>p.error<=tolerance).length;
 return {ok:true,score:Math.round(100*hits/checks.length),error,offset,tolerance,hits,count:checks.length,checks,duration,final,reason:final?"比較できた区間のうちガイド内に入った割合":"音読中の暫定値"};}
 function distance(t,points){const p=points.filter(x=>x.t<=t.duration);if(p.length<20)return null;return p.reduce((s,x)=>s+Math.abs(x.st-target(t,x.t/t.duration)),0)/p.length;}
-const api={templates,anchors,target,smooth,distance,evaluate};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);
+function demoPoints(t,progress){if(!t.model)return [];const u=Math.max(0,Math.min(1,progress));const pts=Array.from({length:Math.floor(u*160)+1},(_,i)=>({t:i/160*t.duration,st:target(t,i/160)}));if(u>0&&u*160%1>1e-8)pts.push({t:u*t.duration,st:target(t,u)});return pts;}
+const api={templates,anchors,target,smooth,distance,evaluate,demoPoints};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);

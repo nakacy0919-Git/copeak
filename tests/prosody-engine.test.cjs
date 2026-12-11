@@ -57,7 +57,7 @@ assert.equal(flow.distance(flow.templates[0],[]),null);
 assert.ok(Number.isFinite(flow.distance(flow.templates[0],a2.points)));
 console.log('Studio flow checks passed');
 
-const tmpl=flow.templates[0];
+const tmpl={words:['I','really','want','to','visit','Canada.'],peaks:[0,4,1,-2,1,3],end:-4,duration:3.2};
 function shaped(base,seconds,invert=false){return Array.from({length:Math.round(seconds/.025)},(_,i)=>({t:i*.025,hz:base*2**((invert?-1:1)*flow.target(tmpl,i*.025/seconds)/12),confidence:.95}));}
 const good3=flow.evaluate(tmpl,flow.smooth(shaped(120,3.2)),true),slow3=flow.evaluate(tmpl,flow.smooth(shaped(240,5.8)),true),bad3=flow.evaluate(tmpl,flow.smooth(shaped(120,3.2,true)),true);
 assert.ok(good3.ok&&good3.score>=90);
@@ -79,3 +79,14 @@ assert.ok(game.count<=16&&game.count>=7);
 assert.ok(flow.evaluate(tmpl,flow.smooth(shaped(240,5.8)),true).score>=90);
 assert.ok(flow.evaluate(tmpl,flow.smooth(shaped(120,3.2,true)),true).score<game.score);
 console.log('V4 zone scoring checks passed',game.score,game.hits,game.count);
+
+const model5=flow.templates[0];
+assert.equal(model5.model,true);
+assert.equal(model5.profile.length,41);
+assert.equal(flow.demoPoints(model5,0).length,1);
+const dp=flow.demoPoints(model5,.57);
+assert.ok(Math.abs(dp.at(-1).t-model5.duration*.57)<1e-8);
+assert.ok(dp.every(p=>Math.abs(p.st-flow.target(model5,p.t/model5.duration))<1e-8));
+assert.equal(flow.demoPoints(flow.templates[1],1).length,0);
+assert.ok(Math.abs(flow.demoPoints(model5,1).at(-1).t-2.02)<1e-8);
+console.log('V5 demo timing and model curve checks passed');
