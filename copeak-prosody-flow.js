@@ -12,7 +12,7 @@ const templates=[
 // Teacher-authored practice contours: illustrative targets, not universal phonetic norms.
 // Select the intended meaning before recording. Never select a target from the learner or model recording.
 const canadaPatterns=[
- {id:'neutral',label:'普通に希望を伝える',peaks:[-1,2,1,-2,1,4],em:[5],end:-4,note:'I と to は軽く、Canada を中心に文末を自然に下げよう。really や visit に軽い変化があってもよい。'},
+ {id:'neutral',label:'普通に希望を伝える',peaks:[-1,2,1,-2,1,4],em:[1,5],end:-4,note:'really は気持ちを込めて、Canada は文の中心として自然に下げよう。I と to は軽く。'},
  {id:'enthusiasm',label:'本当に行きたい！',peaks:[-1,4,1,-2,2,3],em:[1,5],end:-4,note:'really を目立たせ、Canada にも自然な変化をつけよう。強調は高さだけでなく長さ・明瞭さでも伝わる。'},
  {id:'subject',label:'ほかの人でなく私が',peaks:[5,1,0,-2,0,1],em:[0],end:-3,note:'「私が」という対比を伝える場面だけ I を強調する。後ろの語をすべて高く読む必要はない。'}
 ];

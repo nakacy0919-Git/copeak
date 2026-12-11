@@ -19,12 +19,12 @@ function session(C,track,words,notify){
 if(!supported(C)||!track||track.kind!=='audio'||track.readyState!=='live')throw Error('端末内認識が利用できません');
 const rec=new C();rec.processLocally=true;if(rec.processLocally!==true)throw Error('端末内認識を保証できません');
 rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-let closed=false,stopping=false,finalText='',interimText='',timeout=null;
+let closed=false,stopping=false,finalText='',interimText='',timeout=null;const ownTrack=typeof track.clone==='function'?track.clone():null;
 function emit(state,error){if(!closed)notify({...align(words,finalText,interimText),state,error});}
-function close(state,error){if(closed)return;clearTimeout(timeout);interimText='';closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;notify({...align(words,finalText,''),state,error});}
+function close(state,error){if(closed)return;clearTimeout(timeout);interimText='';closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{ownTrack?.stop()}catch{}notify({...align(words,finalText,''),state,error});}
 rec.onstart=()=>emit('listening');rec.onresult=e=>{if(closed)return;let a=[],b=[];for(let i=0;i<Math.min(e.results.length,128);i++){const item=e.results[i],v=String(item[0]?.transcript||'').slice(0,4096);(item.isFinal?a:b).push(v);}finalText=a.join(' ').slice(0,4096);interimText=b.join(' ').slice(0,4096);emit(stopping?'finishing':'listening');};
 rec.onerror=e=>{close('unavailable',String(e.error||'recognition-error'));try{rec.abort()}catch{}};rec.onend=()=>close(stopping?'finished':'unavailable',stopping?undefined:'ended-early');
-emit('starting');try{rec.start(track);}catch(e){close('unavailable','start-failed');throw e;}
+emit('starting');try{rec.start(ownTrack||track);}catch(e){close('unavailable','start-failed');throw e;}
 return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('unavailable','stop-failed');try{rec.abort()}catch{}return;}if(!closed)timeout=setTimeout(()=>{close('unavailable','finish-timeout');try{rec.abort()}catch{}},1500);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
 }
 const api={tokens,align,supported,availability,install,session};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakWordAlignment=api;

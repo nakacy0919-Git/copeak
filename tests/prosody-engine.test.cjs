@@ -291,9 +291,9 @@ for(let i=0;i<80;i++)assert.equal(onset151.push(quiet151(i*.025)).length,0);
 assert.equal(onset151.started(),false);
 assert.equal(onset151.push(voice151(2)).length,0);
 assert.equal(onset151.push({t:2.025,hz:null,confidence:null,db:-70}).length,0);
-for(let i=0;i<4;i++)assert.equal(onset151.push(voice151(2.05+i*.025)).length,0);
-const start151=onset151.push(voice151(2.15));assert.equal(start151.length,5);assert.equal(start151[0].t,0);
-assert.equal(onset151.push(quiet151(2.175))[0].hz,null);
+assert.equal(onset151.push(voice151(2.05)).length,0);
+const start151=onset151.push(voice151(2.075));assert.equal(start151.length,4);assert.equal(start151[0].t,0);
+assert.equal(onset151.push(quiet151(2.1))[0].hz,120);
 const data151=[...Array.from({length:80},(_,i)=>quiet151(i*.025)),...Array.from({length:120},(_,i)=>voice151(2+i*.025))];
 const trim151=O151.filter(data151);assert.equal(trim151[0].t,0);assert.equal(trim151.length,120);
 assert.equal(O151.filter(data151.slice(0,80)).length,0);
@@ -302,3 +302,12 @@ assert.equal(C15.reading({rhythm:{ok:true,coverage:1,span:.4},offline:true,expec
 assert.equal(C15.reading({rhythm:{ok:true,coverage:1,span:3},offline:true,expected:6,hasVoice:false}).wpm,null);
 assert.equal(C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:true,expected:6,hasVoice:true}).estimated,false);
 console.log('V15.1 onset gate and explicitly estimated WPM checks passed');
+
+assert.ok(flow.practiceTemplate(0,'neutral').em.includes(1));assert.ok(flow.practiceTemplate(0,'neutral').em.includes(5));
+const soft152=O151.filter([...Array.from({length:10},(_,i)=>voice151(i*.025)),...Array.from({length:30},(_,i)=>({t:.25+i*.025,hz:140,confidence:.8,db:-56}))]);
+assert.equal(soft152.length,40);assert.equal(soft152.filter(p=>p.hz).length,40);
+assert.equal(O151.filter(Array.from({length:50},(_,i)=>quiet151(i*.025))).length,0);
+for(let trial=0;trial<3;trial++){const g=O151.create();assert.equal(g.started(),false);for(let i=0;i<5;i++)g.push(voice151(i*.025));assert.equal(g.started(),true);}
+let cloneStopped152=false;const track152={kind:'audio',readyState:'live',clone:()=>({kind:'audio',readyState:'live',stop(){cloneStopped152=true;}})};
+const rec152=A8.session(Local8,track152,w8,()=>{});rec152.finish();assert.equal(cloneStopped152,true);
+console.log('V15.2 soft speech, independent sessions and recognition track release checks passed');
