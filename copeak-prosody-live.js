@@ -1,46 +1,22 @@
-/* Copeak live visualization: no audio upload, no live score. */
-(()=>{'use strict';
-const $=id=>document.getElementById(id);
-const example='I really want to visit Canada.';
-let ctx=null,source=null,analyser=null,timer=null,epoch=0,frames=[],start=0,baseline=null,reference=null;
-function median(a){const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null;}
-function guideDraw(){
-const canvas=$('guideCanvas'),parent=$('guideWords'),stage=$('guideStage');if(!canvas||!parent||!stage)return;
-const match=$('text').value.trim()===example;
-$('guideNote').textContent=match?'例文用の手動ガイド。青いラインは一つの読み方の例です。声の高さと強勢は同じものではありません。':'任意の英文では単語位置が未確定のためガイドを表示しません。モデル音声のラインは下のグラフで確認できます。';
-stage.hidden=!match;if(!match)return;
-const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);
-const rect=stage.getBoundingClientRect(),words=Array.from(parent.children).map(el=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2-rect.left,y:b.top+b.height/2-rect.top};});
-if(words.length!==6)return;
-const mid=words[0].y,amp=Math.min(9,h/15),point=(x,v)=>({x,y:mid-v*amp});
-const pts=[point(5,-.5),point(words[0].x,0),point(words[1].x,4),point(words[2].x,1),point(words[3].x,-2),point(words[4].x,1.5),point(words[5].x,3),point(w-5,-3)];
-c.strokeStyle='#adc1df';c.globalAlpha=.45;c.setLineDash([4,5]);c.beginPath();c.moveTo(4,mid);c.lineTo(w-4,mid);c.stroke();c.setLineDash([]);
-function path(){c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=(b.x-a.x)*.48;c.bezierCurveTo(a.x+dx,a.y,b.x-dx,b.y,b.x,b.y);}}
-c.globalAlpha=.12;c.strokeStyle='#295ac7';c.lineWidth=11;c.lineCap='round';c.lineJoin='round';path();c.stroke();
-c.globalAlpha=.76;c.lineWidth=3.5;path();c.stroke();c.globalAlpha=1;
-}
-function render(){
-const canvas=$('liveCanvas');if(!canvas)return;const w=Math.max(100,canvas.clientWidth),h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);
-const elapsed=frames.at(-1)?.t||0,span=8,left=Math.max(0,elapsed-span),right=left+span,pad=30;
-const x=t=>pad+(t-left)*(w-pad-10)/span,y=st=>h/2-Math.max(-12,Math.min(12,st))*(h/2-24)/12;
-c.font='11px system-ui';c.fillStyle='#53677c';c.strokeStyle='#d5e0ed';for(const st of [-12,-6,0,6,12]){c.beginPath();c.moveTo(pad,y(st));c.lineTo(w-10,y(st));c.stroke();c.fillText((st>0?'+':'')+st,3,y(st)+4);}
-for(let t=Math.ceil(left);t<=right;t++){c.fillText(t+'s',x(t),h-4);}
-function trace(points,color,dash){c.strokeStyle=color;c.lineWidth=2.6;c.lineJoin='round';c.lineCap='round';c.setLineDash(dash);c.beginPath();let prev=null;for(const f of points){if(f.t<left||f.t>right||f.st===null||!Number.isFinite(f.st)){prev=null;continue;}if(prev===null||f.t-prev>.17)c.moveTo(x(f.t),y(f.st));else c.lineTo(x(f.t),y(f.st));prev=f.t;}c.stroke();c.setLineDash([]);}
-if(reference?.ok)trace(reference.frames.map(f=>({t:f.time,st:f.st})),'#7795c5',[5,4]);
-if(baseline)trace(frames.map(f=>({t:f.t,st:f.hz?12*Math.log2(f.hz/baseline):null})),'#007f73',[]);
-$('livePitch').textContent=frames.at(-1)?.hz?Math.round(frames.at(-1).hz)+' Hz':'—';
-}
-function stop(){epoch++;clearInterval(timer);timer=null;if(source)try{source.disconnect()}catch{}source=null;analyser=null;const old=ctx;ctx=null;if(old&&old.state!=='closed')old.close().catch(()=>{});if(frames.length){baseline=median(frames.filter(f=>f.hz).map(f=>f.hz));render();$('liveState').textContent='録音終了：全有声音の中央値で補正しました。';}else $('liveState').textContent='待機中';}
-function reset(){stop();frames=[];baseline=null;reference=null;$('liveState').textContent='待機中';render();}
-async function begin(stream){stop();frames=[];baseline=null;render();const token=++epoch;try{
-const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('音声解析非対応');
-const local=new Audio();ctx=local;await local.resume();if(token!==epoch){if(local.state!=='closed')local.close().catch(()=>{});return;}
-if(local.state!=='running')throw Error('音声解析を開始できません');
-source=local.createMediaStreamSource(stream);analyser=local.createAnalyser();analyser.fftSize=local.sampleRate>81920?8192:4096;source.connect(analyser);const pcm=new Float32Array(analyser.fftSize);start=performance.now();$('liveState').textContent='音読中：相対ピッチを描画しています。';
-timer=setInterval(()=>{if(token!==epoch||!analyser)return;const t=(performance.now()-start)/1000;if(t>60||frames.length>=1000){stop();return;}analyser.getFloatTimeDomainData(pcm);const p=window.CopeakProsody.liveFrame(pcm,local.sampleRate);frames.push({t,hz:p?.hz??null});if(p){const voiced=frames.filter(f=>f.hz).map(f=>f.hz);baseline=median(voiced);}$('liveState').textContent=baseline?'音読中：基準ピッチは暫定値です。':'音読中：有声音を待っています。';render();},80);
-}catch(e){if(token===epoch){stop();$('liveState').textContent='ライブ表示を開始できません。録音後の解析は利用できます。';}}}
-function setReference(a){reference=a;render();}
-window.CopeakLive=Object.freeze({begin,stop,reset,setReference});
-$('text').addEventListener('input',guideDraw);window.addEventListener('resize',()=>{guideDraw();render();});guideDraw();render();if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(guideDraw);observer.observe($('guideStage'));}if(document.fonts?.ready)document.fonts.ready.then(guideDraw);
+(()=>{'use strict';const $=id=>document.getElementById(id),F=window.CopeakFlow,E=window.CopeakProsody;let selected=0,frames=[],ctx=null,source=null,node=null,sink=null,timer=null,raf=0,epoch=0,active=false,reference=null,first=null,start=0,lastRender=0;const current=()=>F.templates[selected];
+function canvas(id){const el=$(id),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return null;const d=Math.min(devicePixelRatio||1,2);if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d);}const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);return {c,w,h};}
+function line(c,pts,color,glow=0,dash=[]){if(!pts.length)return;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=(b.x-a.x)*.35;c.bezierCurveTo(a.x+dx,a.y,b.x-dx,b.y,b.x,b.y);}if(pts.length===1)c.lineTo(pts[0].x+.5,pts[0].y);c.strokeStyle=color;c.lineWidth=2.8;c.lineCap='round';c.lineJoin='round';c.shadowColor=color;c.shadowBlur=glow;c.setLineDash(dash);c.stroke();c.setLineDash([]);c.shadowBlur=0;}
+function learnerLine(c,points,map){let seg=[];function flush(){line(c,seg,'#ffdb82',5);seg=[];}for(const p of points){const z=map(p);if(!z){flush();continue;}if(p.breakBefore){flush();}else if(p.interpolated&&seg.length){const a=seg.at(-1);flush();line(c,[a,z],'#e9c77d',0,[3,5]);}seg.push(z);}flush();}
+function render(){const d=F.smooth(frames),t=current(),show=$('showGuide').checked,g=canvas('guideCanvas');if(g){const {c,w,h}=g,rect=$('guideStage').getBoundingClientRect(),words=Array.from($('guideWords').children).map(el=>{const b=el.getBoundingClientRect();return b.left+b.width/2-rect.left});const center=h*.54,amp=Math.min(8,h/16),y=v=>center-Math.max(-8,Math.min(8,v))*amp;const anchors=[{x:6,y:y(0)},...words.map((x,i)=>({x,y:y(t.peaks[i])})),{x:w-6,y:y(t.end)}];if(show)line(c,anchors,'#51e2f4',10);const x=u=>{const a=F.anchors(t);u=Math.max(0,Math.min(1,u));let i=1;while(i<a.length-1&&u>a[i].u)i++;return anchors[i-1].x+(anchors[i].x-anchors[i-1].x)*(u-a[i-1].u)/(a[i].u-a[i-1].u)};learnerLine(c,d.points,p=>p.t<=t.duration?{x:x(p.t/t.duration),y:y(p.st)}:null);}
+const a=canvas('liveCanvas');if(a){const {c,w,h}=a,pad=31,top=13,bottom=h-27,end=Math.max(4,t.duration,reference?.duration||0,Math.ceil((frames.at(-1)?.t||0)+.2));const x=v=>pad+v/end*(w-pad-10),y=v=>top+(12-Math.max(-12,Math.min(12,v)))/24*(bottom-top);c.font='10px system-ui';c.fillStyle='#8daabd';c.strokeStyle='#234052';for(const st of [-12,-6,0,6,12]){c.beginPath();c.moveTo(pad,y(st));c.lineTo(w-9,y(st));c.stroke();c.fillText((st>0?'+':'')+st,4,y(st)+3);}const step=end>20?10:end>8?2:1;for(let i=0;i<=end;i+=step){c.beginPath();c.moveTo(x(i),top);c.lineTo(x(i),bottom);c.stroke();c.fillText(i+'s',x(i),h-7);}if(show)line(c,Array.from({length:65},(_,i)=>({x:x(t.duration*i/64),y:y(F.target(t,i/64))})),'#51e2f4',5);if(reference?.ok){let seg=[];for(const p of reference.frames){if(p.st===null){line(c,seg,'#a6b4ed',0,[4,4]);seg=[];}else seg.push({x:x(p.time),y:y(p.st)});}line(c,seg,'#a6b4ed',0,[4,4]);}learnerLine(c,d.points,p=>({x:x(p.t),y:y(p.st)}));}
+const p=frames.at(-1),enough=d.points.length>=8;$('livePitch').textContent=p?.hz?Math.round(p.hz)+' Hz':'—';$('rangeValue').textContent=enough?d.range.toFixed(1)+' st':'—';$('voicedValue').textContent=d.points.length?d.voiced.toFixed(2)+' s':'—';$('confidenceValue').textContent=enough?Math.round(d.confidence*100)+'%':'—';$('confidenceBar').value=enough?d.confidence*100:0;const diff=F.distance(t,d.points);$('distanceValue').textContent=diff===null?'—':diff.toFixed(1)+' st';$('liveFeedback').textContent=enough?(d.range<2?'測定された抑揚幅は小さめです。強調したい語で高さを変えてみましょう。':'声の高さの変化を検出しています。青い参考線と金色の実測線を見比べてみましょう。'):active?'有声音を検出しています。文章を自然に読んでください。':'録音すると、声の高さと抑揚幅を表示します。';}
+function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render();});}
+function setSentence(i){selected=(i+F.templates.length)%F.templates.length;frames=[];first=null;reference=null;const t=current();$('sentenceSelect').value=String(selected);$('sentenceCount').textContent=String(selected+1).padStart(2,'0')+' / '+String(F.templates.length).padStart(2,'0');$('text').value=t.words.join(' ');$('guideWords').replaceChildren(...t.words.map((word,i)=>{const el=document.createElement(t.em.includes(i)?'strong':'span');el.textContent=word;return el}));$('practiceNote').textContent=t.note;$('guideNote').textContent='手動作成の練習ガイド・モデル音声不要 / 想定 '+t.duration.toFixed(1)+'秒';schedule();}
+function controls(b){for(const id of ['prev','next','sentenceSelect'])$(id).disabled=b;}
+function stop(){epoch++;clearInterval(timer);timer=null;active=false;if(node){try{node.port&&(node.port.onmessage=null);node.disconnect()}catch{}}if(source)try{source.disconnect()}catch{}if(sink)try{sink.disconnect()}catch{}node=source=sink=null;const old=ctx;ctx=null;if(old&&old.state!=='closed')old.close().catch(()=>{});controls(false);$('micOrb').classList.remove('active');$('micCaption').textContent='マイク待機中';$('liveState').textContent=frames.some(f=>f.hz)?'SESSION COMPLETE':'STANDBY';schedule();}
+function reset(){stop();frames=[];first=null;reference=null;$('sampleMode').textContent='待機中';schedule();}
+function receive(pcm,t,sr,token){if(token!==epoch||!active||!Number.isFinite(t)||t>60)return;const p=E.liveFrame(pcm,sr);if(first===null){if(!p)return;first=t;}const elapsed=t-first;if(frames.length>=2500)return;frames.push({t:elapsed,hz:p?.hz??null,confidence:p?.confidence??null});if(performance.now()-lastRender>70){lastRender=performance.now();schedule();}}
+async function begin(stream){stop();frames=[];first=null;active=true;controls(true);const token=++epoch;const Audio=window.AudioContext||window.webkitAudioContext;try{if(!Audio)throw Error('音声解析非対応');const local=new Audio();ctx=local;await local.resume();if(token!==epoch)return;if(local.state!=='running')throw Error('音声解析非対応');source=local.createMediaStreamSource(stream);sink=local.createGain();sink.gain.value=0;sink.connect(local.destination);
+let worklet=false;if(local.audioWorklet&&window.AudioWorkletNode){try{await local.audioWorklet.addModule('./copeak-prosody-capture.js?v=2');if(token!==epoch)return;node=new AudioWorkletNode(local,'copeak-pitch-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});node.port.onmessage=e=>{try{receive(e.data.pcm,e.data.t,local.sampleRate,token)}finally{if(token===epoch)node?.port?.postMessage('ack')}};source.connect(node);node.connect(sink);worklet=true;}catch{if(token!==epoch)return;if(node)try{node.disconnect()}catch{}node=null;}}
+if(!worklet){if(token!==epoch)return;node=local.createAnalyser();node.fftSize=local.sampleRate>81920?8192:4096;source.connect(node);node.connect(sink);const pcm=new Float32Array(node.fftSize);start=performance.now();timer=setInterval(()=>{if(token!==epoch||!node)return;node.getFloatTimeDomainData(pcm);receive(pcm,(performance.now()-start)/1000,local.sampleRate,token)},25);}
+$('sampleMode').textContent=worklet?'AudioWorklet · 25 ms hop':'Analyser fallback · 25 ms目標';$('micOrb').classList.add('active');$('micCaption').textContent='マイク入力中';$('liveState').textContent='LIVE / 相対ピッチ';schedule();}catch{if(token===epoch){stop();$('liveState').textContent='LIVE UNAVAILABLE';$('sampleMode').textContent='録音後の比較は利用できます。';}}}
+for(let i=0;i<F.templates.length;i++){const o=document.createElement('option');o.value=String(i);o.textContent=F.templates[i].words.join(' ');$('sentenceSelect').append(o);}
+function change(i){if(active||$('sentenceSelect').disabled)return;window.CopeakLabReset?.();setSentence(i);}
+$('prev').onclick=()=>change(selected-1);$('next').onclick=()=>change(selected+1);$('sentenceSelect').onchange=()=>change(Number($('sentenceSelect').value));$('showGuide').onchange=schedule;
+window.CopeakLive=Object.freeze({begin,stop,reset,setReference(a){reference=a;schedule();}});window.addEventListener('resize',schedule);if(typeof ResizeObserver==='function'){const o=new ResizeObserver(schedule);o.observe($('guideStage'));o.observe($('liveCanvas'));}setSentence(0);
 })();

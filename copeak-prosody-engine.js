@@ -7,13 +7,13 @@ const makeEngine = function makeEngine(){
   function quantile(a,p){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),i=(s.length-1)*p,j=Math.floor(i);return s[j]+(s[Math.min(j+1,s.length-1)]-s[j])*(i-j);}
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const round=x=>Math.round(x*100)/100;
-  function estimate(x,sr=8000){
+  function estimate(x,sr=8000,threshold=.15){
     const lo=Math.floor(sr/500),hi=Math.ceil(sr/60),n=x.length-hi;
     if(n<120)return null;
     const d=new Float64Array(hi+1);
     let sum=0;
     for(let lag=1;lag<=hi;lag++){let v=0;for(let j=0;j<n;j++){const z=x[j]-x[j+lag];v+=z*z;}sum+=v;d[lag]=sum>1e-12?v*lag/sum:1;}
-    for(let lag=lo;lag<hi;lag++){if(d[lag]<.15){while(lag<hi&&d[lag+1]<d[lag])lag++;const a=d[lag-1],b=d[lag],c=d[Math.min(hi,lag+1)],den=a-2*b+c;const offset=Math.abs(den)>1e-9?clamp(.5*(a-c)/den,-.5,.5):0;return {hz:sr/(lag+offset),confidence:1-b};}}
+    for(let lag=lo;lag<hi;lag++){if(d[lag]<threshold){while(lag<hi&&d[lag+1]<d[lag])lag++;const a=d[lag-1],b=d[lag],c=d[Math.min(hi,lag+1)],den=a-2*b+c;const offset=Math.abs(den)>1e-9?clamp(.5*(a-c)/den,-.5,.5):0;return {hz:sr/(lag+offset),confidence:1-b};}}
     return null;
   }
   function analyze(samples,sampleRate){
@@ -55,8 +55,8 @@ const makeEngine = function makeEngine(){
     let sum=0,power=0,clip=0;
     for(let i=0;i<n;i++){let a=offset+Math.floor(i*ratio),b=offset+Math.floor((i+1)*ratio),v=0;for(let j=a;j<b;j++){const x=samples[j];if(!Number.isFinite(x)||Math.abs(x)>1.01)return null;if(Math.abs(x)>=.99)clip++;v+=x;}pcm[i]=v/Math.max(1,b-a);sum+=pcm[i];power+=pcm[i]*pcm[i];}
     const db=10*Math.log10(Math.max(1e-12,power/n-(sum/n)**2));
-    if(db<-55||clip/Math.floor(n*ratio)>.02)return null;
-    const p=estimate(pcm,8000);
+    if(db<-62||clip/Math.floor(n*ratio)>.02)return null;
+    const p=estimate(pcm,8000,.25);
     return p&&p.hz>=60&&p.hz<=500?{hz:round(p.hz),db:round(db),confidence:round(p.confidence)}:null;
   }
   return Object.freeze({version:VERSION,analyze,compare,liveFrame});

@@ -44,3 +44,15 @@ assert.equal(engine.liveFrame(new Float32Array(4096).fill(NaN),48000),null);
 assert.equal(engine.liveFrame(new Float32Array(128),48000),null);
 assert.equal(engine.liveFrame(liveTone(120),0),null);
 console.log('Live pitch frame checks passed');
+
+const flow=require('../copeak-prosody-flow.js');
+assert.equal(flow.templates.length,8);
+for(const t of flow.templates){assert.equal(t.words.length,t.peaks.length);assert.ok(Number.isFinite(flow.target(t,.5)));}
+const frames=Array.from({length:100},(_,i)=>({t:i*.025,hz:i>=40&&i<55?null:120*2**(Math.sin(i/20)/12),confidence:.9}));
+const a2=flow.smooth(frames),b2=flow.smooth(frames.map(f=>({...f,hz:f.hz===null?null:f.hz*2})));
+assert.ok(Math.abs(a2.range-b2.range)<.001);
+assert.ok(a2.points.some(p=>p.breakBefore));
+assert.equal(flow.smooth([]).base,null);
+assert.equal(flow.distance(flow.templates[0],[]),null);
+assert.ok(Number.isFinite(flow.distance(flow.templates[0],a2.points)));
+console.log('Studio flow checks passed');
