@@ -34,3 +34,13 @@ assert.throws(()=>engine.analyze(new Float32Array(16000),100000));
 assert.throws(()=>engine.analyze(new Float32Array(sr*61),sr));
 assert.throws(()=>engine.analyze(new Array(16000).fill(0),sr));
 console.log('Hardening checks passed');
+
+const liveTone=(hz,sampleRate=48000)=>Float32Array.from({length:4096},(_,i)=>.3*Math.sin(2*Math.PI*hz*i/sampleRate));
+assert.ok(Math.abs(engine.liveFrame(liveTone(120),48000).hz-120)<2);
+assert.ok(Math.abs(engine.liveFrame(liveTone(240),48000).hz-240)<2);
+assert.equal(engine.liveFrame(new Float32Array(4096),48000),null);
+assert.equal(engine.liveFrame(Float32Array.from(liveTone(120),x=>x>0?1:-1),48000),null);
+assert.equal(engine.liveFrame(new Float32Array(4096).fill(NaN),48000),null);
+assert.equal(engine.liveFrame(new Float32Array(128),48000),null);
+assert.equal(engine.liveFrame(liveTone(120),0),null);
+console.log('Live pitch frame checks passed');
