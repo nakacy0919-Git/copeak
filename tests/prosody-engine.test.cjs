@@ -56,3 +56,17 @@ assert.equal(flow.smooth([]).base,null);
 assert.equal(flow.distance(flow.templates[0],[]),null);
 assert.ok(Number.isFinite(flow.distance(flow.templates[0],a2.points)));
 console.log('Studio flow checks passed');
+
+const tmpl=flow.templates[0];
+function shaped(base,seconds,invert=false){return Array.from({length:Math.round(seconds/.025)},(_,i)=>({t:i*.025,hz:base*2**((invert?-1:1)*flow.target(tmpl,i*.025/seconds)/12),confidence:.95}));}
+const good3=flow.evaluate(tmpl,flow.smooth(shaped(120,3.2)),true),slow3=flow.evaluate(tmpl,flow.smooth(shaped(240,5.8)),true),bad3=flow.evaluate(tmpl,flow.smooth(shaped(120,3.2,true)),true);
+assert.ok(good3.ok&&good3.score>=90);
+assert.ok(slow3.ok&&Math.abs(slow3.score-good3.score)<6);
+assert.ok(bad3.ok&&bad3.score<good3.score-15);
+assert.equal(flow.evaluate(tmpl,flow.smooth([]),true).ok,false);
+assert.equal(flow.evaluate(tmpl,flow.smooth(shaped(120,3.2).filter((_,i)=>i%10===0)),true).ok,false);
+const spikes=shaped(120,3.2).map((p,i)=>i>=45&&i<49?{...p,hz:p.hz*2,confidence:.8}:p);
+assert.ok(flow.smooth(spikes).range<12);
+assert.ok(engine.scanLive(tone(120,[0,4,1,-2]),8000).filter(p=>p.hz).length>50);
+assert.ok(engine.scanLive(new Float32Array(16000),8000).every(p=>p.hz===null));
+console.log('V3 score timing robustness passed',good3.score,slow3.score,bad3.score);

@@ -12,10 +12,26 @@ const templates=[
 const quantile=(a,q)=>{const b=a.slice().sort((x,y)=>x-y);if(!b.length)return null;const i=(b.length-1)*q,k=Math.floor(i);return b[k]+(b[Math.min(k+1,b.length-1)]-b[k])*(i-k)};
 function anchors(t){return [{u:0,v:0},...t.peaks.map((v,i)=>({u:(i+.5)/t.peaks.length,v})),{u:1,v:t.end}];}
 function target(t,u){const p=anchors(t);u=Math.max(0,Math.min(1,u));for(let i=1;i<p.length;i++)if(u<=p[i].u){const a=p[i-1],b=p[i],x=(u-a.u)/(b.u-a.u),k=x*x*(3-2*x);return a.v+(b.v-a.v)*k;}return t.end;}
-function smooth(frames){const good=frames.filter(f=>Number.isFinite(f.hz)&&f.hz>0);if(!good.length)return {base:null,points:[],range:null,voiced:0,confidence:null};
-const base=quantile(good.map(f=>f.hz),.5),points=[];let prev=null,last=-1;
-for(let i=0;i<frames.length;i++){const f=frames[i];if(!f.hz)continue;let st=12*Math.log2(f.hz/base);const around=frames.slice(Math.max(0,i-2),i+3).filter(g=>g.hz&&Math.abs(g.t-f.t)<.09).map(g=>12*Math.log2(g.hz/base));const mid=quantile(around,.5);if(around.length>=3&&Math.abs(st-mid)>7)st=mid;else if(around.length>=3)st=.35*st+.65*mid;
-const dt=f.t-last;if(prev!==null&&dt<=.09)st=prev+.45*(st-prev);const gap=prev!==null&&dt>.065;points.push({t:f.t,st,breakBefore:prev!==null&&dt>.20,interpolated:gap&&dt<=.20});prev=st;last=f.t;}
-const vals=points.map(p=>p.st);return {base,points,range:quantile(vals,.9)-quantile(vals,.1),voiced:good.length*.025,confidence:quantile(good.map(f=>f.confidence),.5)};}
+function smooth(frames){
+const raw=frames.filter(f=>Number.isFinite(f.hz)&&f.hz>=60&&f.hz<=500&&Number.isFinite(f.confidence)&&f.confidence>=.65);
+const empty={base:null,points:[],range:null,voiced:0,confidence:null,span:0,coverage:0};if(!raw.length)return empty;
+const log=f=>12*Math.log2(f.hz),baseLog=quantile(raw.map(log),.5),clean=[];
+for(let i=0;i<raw.length;i++){const f=raw[i],v=log(f),nearby=raw.slice(Math.max(0,i-8),i+9).filter(g=>g!==f&&Math.abs(g.t-f.t)<=.21).map(log),local=quantile(nearby,.5),delta=v-baseLog;
+if(nearby.length>=4&&Math.abs(v-local)>8)continue;
+if(Math.abs(delta)>11&&Math.abs(delta)<26&&f.confidence<.93)continue;
+clean.push({...f,v});}
+if(!clean.length)return empty;
+const center=quantile(clean.map(f=>f.v),.5),origin=clean[0].t,points=[];let prev=null,last=-1;
+for(let i=0;i<clean.length;i++){const f=clean[i],t=f.t-origin,neighbors=clean.slice(Math.max(0,i-3),i+4).filter(g=>Math.abs(g.t-f.t)<=.11).map(g=>g.v-center);let st=.4*(f.v-center)+.6*quantile(neighbors,.5);const dt=t-last;if(prev!==null&&dt<=.09)st=prev+.52*(st-prev);const gap=prev!==null&&dt>.065;points.push({t,st,breakBefore:prev!==null&&dt>.20,interpolated:gap&&dt<=.20});prev=st;last=t;}
+const vals=points.map(p=>p.st),span=points.at(-1).t+.025,voiced=clean.length*.025;return {base:2**(center/12),points,range:quantile(vals,.9)-quantile(vals,.1),voiced,confidence:quantile(clean.map(f=>f.confidence),.5),span,coverage:Math.min(1,voiced/Math.max(.025,span))};}
+function evaluate(t,d,final=false){
+const span=d.span||0,duration=final?span:Math.max(t.duration,span);
+if(d.points.length<24||span<.65||d.coverage<.20||d.confidence<.68)return {ok:false,reason:"声の検出量が不足しています。マイク位置を確認して、もう一度読んでください。",duration};
+const bins=Array.from({length:16},()=>[]);for(const p of d.points){const u=Math.max(0,Math.min(.9999,p.t/duration));bins[Math.floor(u*16)].push({u,st:p.st});}
+const used=bins.filter(x=>x.length>=2).map(x=>({u:quantile(x.map(p=>p.u),.5),st:quantile(x.map(p=>p.st),.5)}));
+const expected=final?16:Math.max(1,Math.ceil(16*Math.min(1,span/duration)));
+if(used.length<Math.max(4,Math.ceil(expected*.42)))return {ok:false,reason:"比較できる区間が不足しています。",duration};
+const gm=quantile(used.map(p=>target(t,p.u)),.5),lm=quantile(used.map(p=>p.st),.5),error=used.reduce((s,p)=>s+Math.abs((p.st-lm)-(target(t,p.u)-gm)),0)/used.length;
+return {ok:true,score:Math.round(100*Math.exp(-Math.max(0,error-.65)/4)),error,duration,final,reason:final?"発声時間を揃えた参考値":"音読中の暫定値"};}
 function distance(t,points){const p=points.filter(x=>x.t<=t.duration);if(p.length<20)return null;return p.reduce((s,x)=>s+Math.abs(x.st-target(t,x.t/t.duration)),0)/p.length;}
-const api={templates,anchors,target,smooth,distance};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);
+const api={templates,anchors,target,smooth,distance,evaluate};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);

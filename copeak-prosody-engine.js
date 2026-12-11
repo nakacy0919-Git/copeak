@@ -56,10 +56,16 @@ const makeEngine = function makeEngine(){
     for(let i=0;i<n;i++){let a=offset+Math.floor(i*ratio),b=offset+Math.floor((i+1)*ratio),v=0;for(let j=a;j<b;j++){const x=samples[j];if(!Number.isFinite(x)||Math.abs(x)>1.01)return null;if(Math.abs(x)>=.99)clip++;v+=x;}pcm[i]=v/Math.max(1,b-a);sum+=pcm[i];power+=pcm[i]*pcm[i];}
     const db=10*Math.log10(Math.max(1e-12,power/n-(sum/n)**2));
     if(db<-62||clip/Math.floor(n*ratio)>.02)return null;
-    const p=estimate(pcm,8000,.25);
+    const filtered=new Float32Array(n);
+for(let i=0;i<n;i++){let s=0,w=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<n){const a=4-Math.abs(k);s+=a*pcm[j];w+=a;}}filtered[i]=s/w;}
+const p=estimate(filtered,8000,.35);
     return p&&p.hz>=60&&p.hz<=500?{hz:round(p.hz),db:round(db),confidence:round(p.confidence)}:null;
   }
-  return Object.freeze({version:VERSION,analyze,compare,liveFrame});
+  function scanLive(samples,sampleRate){
+if(!(samples instanceof Float32Array)||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000||samples.length/sampleRate>60||samples.length/sampleRate<.5)throw Error("音声形式・長さが対象外です。");
+const size=Math.ceil(sampleRate*.05),hop=Math.round(sampleRate*.025),frames=[];
+for(let i=0;i+size<=samples.length;i+=hop){const p=liveFrame(samples.subarray(i,i+size),sampleRate);frames.push({t:(i+size/2)/sampleRate,hz:p?.hz??null,confidence:p?.confidence??null});}return frames;}
+  return Object.freeze({version:VERSION,analyze,compare,liveFrame,scanLive});
 };
 const engine=makeEngine();
 if(typeof module==='object'&&module.exports)module.exports=engine;else root.CopeakProsody=engine;
