@@ -24,7 +24,7 @@ function close(state,error){if(closed)return;clearTimeout(timeout);interimText='
 rec.onstart=()=>emit('listening');rec.onresult=e=>{if(closed)return;let a=[],b=[];for(let i=0;i<Math.min(e.results.length,128);i++){const item=e.results[i],v=String(item[0]?.transcript||'').slice(0,4096);(item.isFinal?a:b).push(v);}finalText=a.join(' ').slice(0,4096);interimText=b.join(' ').slice(0,4096);emit(stopping?'finishing':'listening');};
 rec.onerror=e=>close('unavailable',String(e.error||'recognition-error'));rec.onend=()=>close('finished');
 emit('starting');try{rec.start(track);}catch(e){close('unavailable','start-failed');throw e;}
-return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('finished');return;}timeout=setTimeout(()=>{close('finished');try{rec.abort()}catch{}},1500);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
+return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('finished');return;}if(!closed)timeout=setTimeout(()=>{close('finished');try{rec.abort()}catch{}},1500);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
 }
 const api={tokens,align,supported,availability,install,session};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakWordAlignment=api;
 })(globalThis);
