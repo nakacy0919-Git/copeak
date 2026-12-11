@@ -1,0 +1,8 @@
+/* Low-profile experimental link, outside the five primary navigation items. */
+#copeakHomeHub .cp-home-footer-lab{display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,800px) minmax(44px,1fr);align-items:stretch;gap:8px;min-height:0;min-width:0}
+#copeakHomeHub .cp-home-footer-lab .cp-home-bottom{width:100%!important;min-width:0;margin:0!important;grid-column:2}
+#copeakHomeHub .cp-prosody-secret{display:flex;align-items:center;justify-content:center;align-self:center;justify-self:center;gap:7px;min-width:44px;min-height:44px;padding:0 10px;color:#edf8ff;background:rgba(7,29,58,.54);border:1px solid rgba(192,228,255,.36);border-radius:12px;text-decoration:none;opacity:.72;font:700 11px/1.2 system-ui,sans-serif;white-space:nowrap;touch-action:manipulation}
+#copeakHomeHub .cp-prosody-secret svg{width:20px;height:20px;flex:none}
+#copeakHomeHub .cp-prosody-secret:hover,#copeakHomeHub .cp-prosody-secret:focus-visible{opacity:1;border-color:#b6e9ff;outline:2px solid #9bdcff;outline-offset:2px}
+@media(max-width:1100px){#copeakHomeHub .cp-prosody-secret span{display:none}#copeakHomeHub .cp-prosody-secret{padding:0;width:44px}}
+@media(max-width:700px){#copeakHomeHub .cp-home-footer-lab{grid-template-columns:44px minmax(0,1fr);gap:5px}#copeakHomeHub .cp-home-footer-lab .cp-home-bottom{padding-left:2px!important;padding-right:2px!important;gap:1px!important}#copeakHomeHub .cp-home-footer-lab .cp-nav{min-width:0!important;flex:1 1 0;width:auto!important}}

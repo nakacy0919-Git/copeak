@@ -57,13 +57,16 @@
         <div class="cp-extra cp-recent-panel"><h3>◷ 最近の課題</h3><p>この端末の教材・音読履歴</p><div id="cpRecentList" class="cp-recent-list">教材を確認しています…</div></div>
         <div class="cp-extra cp-activity-premium"><h3>学習の記録</h3></div>
       </section>
-      <nav class="cp-home-bottom" aria-label="Primary navigation">
+      <div class="cp-home-footer-lab">
+        <a class="cp-prosody-secret" href="./prosody-lab.html" aria-label="Prosody Lab 音読実証実験" title="Prosody Lab — 実験版"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l3-6 4 12 4-9 3 3h3"/></svg><span>Prosody Lab</span></a>
+        <nav class="cp-home-bottom" aria-label="Primary navigation">
         <button type="button" class="cp-nav" data-cp-action="home" aria-current="page"><span class="cp-nav-icon">⌂</span><span data-cp-t="home">ホーム</span></button>
         <button type="button" class="cp-nav" data-cp-action="read"><span class="cp-nav-icon">📖</span><span data-cp-t="lessons">教材</span></button>
         <button type="button" class="cp-nav" data-cp-action="create"><span class="cp-nav-icon">✎</span><span data-cp-t="make">作成</span></button>
         <a href="challenge.html" class="cp-nav cp-nav-ncc" aria-label="National Copeak Challenge 全国音読チャレンジへ移動" title="National Copeak Challenge"><span class="cp-nav-icon" aria-hidden="true">🏆</span><span>NCC</span></a>
         <button type="button" class="cp-nav" data-cp-action="info"><span class="cp-nav-icon">☷</span><span data-cp-t="menu">Menu</span></button>
-      </nav>`;
+        </nav>
+      </div>`;
     const back = document.createElement('button');
     back.id = 'copeakLegacyBack';
     back.type = 'button';
