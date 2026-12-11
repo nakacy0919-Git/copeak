@@ -333,3 +333,15 @@ Local8.last.onresult({results:[Object.assign([{transcript:'I really'}],{isFinal:
 assert.equal(ev154.at(-1).state,'unavailable');assert.equal(ev154.at(-1).interimTranscript,'I really');assert.equal(C15.reading({words:ev154.at(-1)}).accuracy,null);
 assert.equal(A8.align(["I'd","like"],"I'd like.").transcript,"I'd like.");
 console.log('V15.4 strong guide and bounded timing tolerance, confirmed transcript lifecycle passed');
+
+const M155=require('../copeak-prosody-motion.js');
+const prev155={points:[{t:0,st:0},{t:.025,st:1},{t:.05,st:2}],duration:3,shift:0},next155={points:[{t:0,st:1},{t:.025,st:2},{t:.05,st:3},{t:.075,st:4},{t:.1,st:5}],duration:3.5,shift:1};
+assert.equal(M155.sample(prev155.points,.0125),.5);
+assert.equal(M155.sample(prev155.points,.2),null);
+assert.equal(M155.sample([{t:0,st:1},{t:.2,st:2,interpolated:true}],.1),null);
+assert.equal(M155.frame(prev155,next155,1),next155);
+const mid155=M155.frame(prev155,next155,.25);assert.ok(mid155.points[0].st>0&&mid155.points[0].st<1);assert.ok(mid155.duration>3&&mid155.duration<3.5);assert.ok(mid155.points.at(-1).t<.1);
+const gap155={...next155,points:[{t:0,st:0},{t:.4,st:3,breakBefore:true}]};
+assert.equal(M155.frame(prev155,gap155,.25).points.length,1);
+assert.equal(M155.frame(prev155,gap155,1).points[1].breakBefore,true);
+console.log('V15.5 visual interpolation, no cross-gap pitch and bounded reveal passed');
