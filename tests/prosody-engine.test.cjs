@@ -121,3 +121,25 @@ assert.equal(dp7.length,a2.points.length);
 assert.equal(dp7.filter(p=>p.breakBefore).length,a2.points.filter(p=>p.breakBefore).length);
 assert.equal(flow.evaluate(t7,flow.smooth(make7(u=>flow.target(t7,u),3,300)),true).score,good7.score);
 console.log('V7 score reliability and octave/display checks passed',JSON.stringify({target:good7.score,flat:flat7.score,inverse:inv7.score,short:short7.ok,corrected:fixed7.corrected}));
+
+const A8=require('../copeak-prosody-align.js'),w8=['I','really','want','to','visit','Canada.'];
+assert.equal(A8.align(w8,'I really want to visit Canada').complete,true);
+assert.equal(A8.align(w8,'I really','want to').confirmed,2);
+assert.equal(A8.align(w8,'I really','want to').provisional,2);
+assert.equal(A8.align(w8,'I really want Canada').confirmed,4);
+assert.equal(A8.align(w8,'I really want Canada').complete,false);
+assert.equal(A8.align(w8,'I really really want to visit Canada').extras,1);
+assert.equal(A8.align(["I’d","like","to","study","abroad."],"I would like to study abroad").complete,true);
+assert.equal(A8.align(['go','go'],'go').confirmed,1);
+assert.equal(A8.align(w8,'','').confirmed,0);
+assert.equal(A8.align(w8,'I really want to visit','Canada').complete,false);
+assert.equal(A8.supported(function Remote(){}),false);
+assert.throws(()=>A8.session(function Remote(){},{kind:'audio',readyState:'live'},w8,()=>{}));
+class Local8{static available(){return Promise.resolve('available')}get processLocally(){return this.local}set processLocally(v){this.local=v}start(track){this.track=track;Local8.last=this;this.onstart()}stop(){this.onend()}abort(){}}
+let events8=[];const sess8=A8.session(Local8,{kind:'audio',readyState:'live'},w8,v=>events8.push(v));
+assert.equal(Local8.last.processLocally,true);
+Local8.last.onresult({results:[Object.assign([{transcript:'I really'}],{isFinal:true}),Object.assign([{transcript:'want to'}],{isFinal:false})]});
+assert.equal(events8.at(-1).confirmed,2);assert.equal(events8.at(-1).provisional,2);
+Local8.last.onresult({results:[Object.assign([{transcript:'I really'}],{isFinal:true}),Object.assign([{transcript:'want to visit Canada'}],{isFinal:true})]});
+assert.equal(events8.at(-1).complete,true);sess8.finish();assert.equal(events8.at(-1).state,'finished');
+console.log('V8 local-only word evidence checks passed');

@@ -23,7 +23,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "microphone=(self), camera=(), geolocation=()"
+          "value": "microphone=(self), camera=(), geolocation=(), on-device-speech-recognition=(self)"
         },
         {
           "key": "Content-Security-Policy",
