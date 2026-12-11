@@ -1,6 +1,6 @@
 /* V12: private practice feedback. No audio, transcripts or identities in history. */
 (function(root){'use strict';
-const KEY='copeak-prosody-v12-practice',LIMIT=20;
+const KEY='copeak-prosody-v154-practice',OLD_KEY='copeak-prosody-v12-practice',LIMIT=20;
 const validScore=v=>Number.isInteger(v)&&v>=0&&v<=100;
 const validKey=k=>/^(?:0:(?:neutral|enthusiasm|subject)|[1-7]:standard):(?:verified|unverified)$/.test(k);
 function sanitize(raw){const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;for(const [k,v] of Object.entries(raw)){if(!validKey(k)||!v||!Array.isArray(v.recent))continue;const recent=v.recent.filter(validScore).slice(-LIMIT);if(!recent.length)continue;out[k]={recent,best:Math.max(...recent,validScore(v.best)?v.best:0)};}return out;}
@@ -12,8 +12,8 @@ function notes(score){return score>=90?[523.25,659.25,783.99,1046.5]:score>=75?[
 function controller({storage,Audio,getMuted=()=>false}={}){
  let history={},persist=false,ctx=null,pending=false,done=false,version=0;
  function enable(){if(persist)return true;try{if(!storage)throw Error('storage');const raw=storage.getItem(KEY);if(raw&&raw.length>32000)throw Error('storage size');const saved=sanitize(raw?JSON.parse(raw):{});for(const [k,v] of Object.entries(history)){const old=saved[k];saved[k]={recent:[...(old?.recent||[]),...v.recent].slice(-LIMIT),best:Math.max(old?.best??0,v.best)};}storage.setItem(KEY,JSON.stringify(saved));history=saved;persist=true;return true;}catch{return false;}}
- function disable(){persist=false;try{storage?.removeItem(KEY);return true;}catch{return false;}}
- function clear(){history={};try{storage?.removeItem(KEY);return true;}catch{return false;}}
+ function disable(){persist=false;try{storage?.removeItem(KEY);storage?.removeItem(OLD_KEY);return true;}catch{return false;}}
+ function clear(){history={};try{storage?.removeItem(KEY);storage?.removeItem(OLD_KEY);return true;}catch{return false;}}
  function release(){const old=ctx;ctx=null;if(old)try{Promise.resolve(old.close()).catch(()=>{});}catch{}}
  function cancel(){version++;pending=false;done=false;release();}
  function forgetSession(){cancel();history={};persist=false;}

@@ -318,3 +318,18 @@ const live153=C15.reading({rhythm:{ok:true,coverage:1,span:3},offline:false,live
 assert.equal(C15.reading({rhythm:{ok:true,coverage:.5,span:3},offline:false,liveFallback:true,expected:6,hasVoice:true}).wpm,null);
 assert.equal(C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:false,liveFallback:true}).wpm,120);
 console.log('V15.3 decoded PCM and live WPM fallback checks passed');
+
+assert.ok(flow.target(flow.practiceTemplate(0),.23)-flow.target(flow.practiceTemplate(0),.06)>=5);
+assert.ok(flow.target(flow.practiceTemplate(0),.82)-flow.target(flow.practiceTemplate(0),.50)>=7);
+const timing154=flow.evaluate(t7,flow.smooth(make7(u=>flow.target(t7,u+.06*Math.sin(Math.PI*u)))),true);
+assert.ok(timing154.ok&&timing154.score>=85);
+assert.ok(Math.abs(timing154.timingWarp)<=.06);
+assert.ok(timing154.checks.every(p=>Math.abs(p.targetU-p.u)<=.060001));
+let ev154=[];const ss154=A8.session(Local8,{kind:'audio',readyState:'live'},w8,v=>ev154.push(v));
+Local8.last.onresult({results:[Object.assign([{transcript:'I really want to visit Canada.'}],{isFinal:true})]});
+Local8.last.onend();assert.equal(ev154.at(-1).state,'finished');assert.equal(ev154.at(-1).transcript,'I really want to visit Canada.');ss154.finish();
+ev154=[];const si154=A8.session(Local8,{kind:'audio',readyState:'live'},w8,v=>ev154.push(v));
+Local8.last.onresult({results:[Object.assign([{transcript:'I really'}],{isFinal:false})]});si154.finish();
+assert.equal(ev154.at(-1).state,'unavailable');assert.equal(ev154.at(-1).interimTranscript,'I really');assert.equal(C15.reading({words:ev154.at(-1)}).accuracy,null);
+assert.equal(A8.align(["I'd","like"],"I'd like.").transcript,"I'd like.");
+console.log('V15.4 strong guide and bounded timing tolerance, confirmed transcript lifecycle passed');

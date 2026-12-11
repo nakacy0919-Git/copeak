@@ -1,6 +1,6 @@
 /* V13: session-only validation; no raw audio, transcripts, identifiers or timestamps. */
 (function(root){'use strict';
-const LIMIT=500,VERSION='v13-pitch-v7',one=(v,a,def)=>a.includes(v)?v:def;
+const LIMIT=500,VERSION='v154-pitch-warp',one=(v,a,def)=>a.includes(v)?v:def;
 const num=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max?Math.round(v*1000)/1000:null;
 function band(s){return s===null||!Number.isInteger(s)||s<0||s>100?null:s>=90?5:s>=75?4:s>=60?3:s>=40?2:1;}
 function snapshot({index,mode,assessment,signal,rhythm,stress,offline,words,recorded}){
