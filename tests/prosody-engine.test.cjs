@@ -22,3 +22,15 @@ const silent=engine.analyze(new Float32Array(sr*2),sr);
 assert.equal(silent.ok,false);
 assert.equal(engine.compare(a,silent).ok,false);
 console.log({matched:matched.pitchContourSimilarity,reversed:reversed.pitchContourSimilarity,silenceRejected:!silent.ok});
+
+assert.equal(engine.version,'0.2.0');
+assert.equal(engine.compare({...a,frames:[]},b).ok,false);
+assert.equal(engine.compare({...a,frames:a.frames.map(x=>({...x,st:Infinity}))},b).ok,false);
+assert.equal(engine.compare(a,engine.analyze(tone(120,[0,4,1,-2],5),sr)).ok,false);
+assert.equal(engine.compare(engine.analyze(tone(120,[0,0,0,0]),sr),b).ok,false);
+assert.equal(engine.analyze(Float32Array.from(tone(120,[0,4,1,-2]),v=>v>0?1:-1),sr).ok,false);
+assert.throws(()=>engine.analyze(Float32Array.from({length:16000},()=>NaN),sr));
+assert.throws(()=>engine.analyze(new Float32Array(16000),100000));
+assert.throws(()=>engine.analyze(new Float32Array(sr*61),sr));
+assert.throws(()=>engine.analyze(new Array(16000).fill(0),sr));
+console.log('Hardening checks passed');
