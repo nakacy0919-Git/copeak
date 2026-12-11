@@ -166,3 +166,17 @@ console.log('V9 relative energy and prominence evidence checks passed',JSON.stri
 assert.equal(S9.analyze(e9.map(p=>({...p,db:-20}))).regions.length,0);
 assert.equal(S9.analyze(e9.map(p=>({...p,db:-20+p.t}))).regions.length,0);
 console.log('V9 constant and gradual energy controls passed');
+
+const R10=require('../copeak-prosody-rhythm.js');
+const rFrames=Array.from({length:160},(_,i)=>{const quiet=i>=48&&i<64||i>=100&&i<106;return {t:i*.025,db:quiet?-85:-18,hz:quiet?null:150,confidence:quiet?null:.95};});
+const rs=R10.analyze(rFrames,{ok:true,regions:[{peakTime:.3,duration:.12},{peakTime:.8,duration:.2},{peakTime:2,duration:.13},{peakTime:2.6,duration:.15}]});
+assert.ok(rs.ok);assert.equal(rs.pauses.length,1);assert.ok(Math.abs(rs.pauseSeconds-.4)<.001);assert.equal(rs.groups.length,2);assert.equal(rs.intervals.length,2);assert.ok(Math.abs(rs.medianInterval-.55)<.001);
+const gap=R10.analyze(rFrames.filter((_,i)=>i<48||i>=64));assert.ok(gap.ok);assert.equal(gap.pauses.length,0);assert.equal(gap.unknown.length,1);assert.ok(Math.abs(gap.unknown[0].duration-.4)<.001);
+const padded=[...Array.from({length:20},(_,i)=>({t:i*.025,db:-90,hz:null})),...rFrames.map(p=>({...p,t:p.t+.5})),...Array.from({length:20},(_,i)=>({t:4.5+i*.025,db:-90,hz:null}))];assert.ok(Math.abs(R10.analyze(padded).span-rs.span)<.001);
+assert.equal(R10.analyze(rFrames.map(p=>({...p,db:p.db-8,hz:p.hz?p.hz*2:null}))).pauses.length,1);
+assert.equal(R10.analyze(rFrames.filter((_,i)=>i%3===0)).ok,false);
+assert.equal(R10.analyze([]).ok,false);
+assert.equal(R10.analyze(rFrames.map(p=>({...p,hz:null}))).ok,false);
+assert.equal(R10.analyze(rFrames.map(p=>({...p,hz:150,confidence:.95,db:-18}))).pauses.length,0);
+assert.equal(R10.guides.length,8);
+console.log('V10 rhythm and missing-data controls passed',JSON.stringify({pause:rs.pauseSeconds,groups:rs.groups.length,interval:rs.medianInterval,unknown:gap.unknown.length}));
