@@ -1,0 +1,47 @@
+/* Copeak Prosody Engine v0.1 — experimental acoustic comparison; no pronunciation grade. */
+(function(root){
+const makeEngine = function makeEngine(){
+  "use strict";
+  const VERSION="0.1.0";
+  const median=a=>quantile(a,.5);
+  function quantile(a,p){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),i=(s.length-1)*p,j=Math.floor(i);return s[j]+(s[Math.min(j+1,s.length-1)]-s[j])*(i-j);}
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const round=x=>Math.round(x*100)/100;
+  function estimate(x,sr=8000){
+    const lo=Math.floor(sr/500),hi=Math.ceil(sr/60),n=x.length-hi;
+    if(n<120)return null;
+    const d=new Float64Array(hi+1);
+    let sum=0;
+    for(let lag=1;lag<=hi;lag++){let v=0;for(let j=0;j<n;j++){const z=x[j]-x[j+lag];v+=z*z;}sum+=v;d[lag]=sum>1e-12?v*lag/sum:1;}
+    for(let lag=lo;lag<hi;lag++){if(d[lag]<.15){while(lag<hi&&d[lag+1]<d[lag])lag++;const a=d[lag-1],b=d[lag],c=d[Math.min(hi,lag+1)],den=a-2*b+c;const offset=Math.abs(den)>1e-9?clamp(.5*(a-c)/den,-.5,.5):0;return {hz:sr/(lag+offset),confidence:1-b};}}
+    return null;
+  }
+  function analyze(samples,sampleRate){
+    if(!samples||!Number.isFinite(sampleRate)||sampleRate<8000||samples.length/sampleRate>60||samples.length/sampleRate<.5)throw Error("0.5–60秒の音声を使用してください。");
+    const sr=8000,ratio=sampleRate/sr,n=Math.floor(samples.length/ratio),pcm=new Float32Array(n);
+    for(let i=0;i<n;i++){let a=Math.floor(i*ratio),b=Math.min(samples.length,Math.floor((i+1)*ratio)),s=0;for(let j=a;j<b;j++)s+=samples[j]||0;pcm[i]=s/Math.max(1,b-a);}
+    const size=400,hop=160,frames=[];let clipping=0;
+    for(const s of pcm)if(Math.abs(s)>=.99)clipping++;
+    for(let i=0;i+size<=pcm.length;i+=hop){const frame=pcm.subarray(i,i+size);let mean=0,power=0;for(const s of frame)mean+=s;mean/=size;for(const s of frame)power+=(s-mean)**2;const db=10*Math.log10(Math.max(power/size,1e-12));frames.push({time:(i+size/2)/sr,db,pitch:null,confidence:0});}
+    const peak=quantile(frames.map(f=>f.db),.95),gate=Math.max(-65,peak-32);
+    for(let k=0;k<frames.length;k++){const f=frames[k];if(f.db<gate)continue;const p=estimate(pcm.subarray(k*hop,k*hop+size),sr);if(p){f.pitch=p.hz;f.confidence=p.confidence;}}
+    const voiced=frames.filter(f=>f.pitch!==null),base=median(voiced.map(f=>f.pitch));
+    for(const f of frames)f.st=f.pitch===null?null:12*Math.log2(f.pitch/base);
+    const first=voiced[0]?.time??0,last=voiced[voiced.length-1]?.time??0,active=frames.filter(f=>f.time>=first&&f.time<=last);
+    const contour=voiced.map(f=>f.st),range=contour.length?quantile(contour,.9)-quantile(contour,.1):null;
+    let pauses=0,run=0;for(const f of active){if(f.db<gate){run++;}else{if(run>=10)pauses++;run=0;}}
+    const reasons=[];if(voiced.length<20)reasons.push("有声音が不足しています");if(peak<-55)reasons.push("入力音量が小さすぎます");if(clipping/n>.02)reasons.push("音割れが多すぎます");if(voiced.length/Math.max(1,active.length)<.25)reasons.push("有声音の割合が低すぎます");
+    return {version:VERSION,ok:!reasons.length,reasons,baseHz:base===null?null:round(base),rangeSt:range===null?null:round(range),duration:round(Math.max(0,last-first+.02)),voicedSeconds:round(voiced.length*.02),pauses,frames:active.map(f=>({time:round(f.time-first),st:f.st===null?null:round(f.st),relativeDb:round(f.db-peak)}))};
+  }
+  function compare(reference,learner){
+    if(!reference?.ok||!learner?.ok)return {version:VERSION,ok:false,reasons:[...(reference?.reasons||[]),...(learner?.reasons||[])]};
+    const sample=(a,n=64)=>Array.from({length:n},(_,i)=>{const p=i*(a.length-1)/(n-1),j=Math.floor(p);return a[j]+(a[Math.min(a.length-1,j+1)]-a[j])*(p-j);});
+    const r=sample(reference.frames.filter(f=>f.st!==null).map(f=>f.st)),l=sample(learner.frames.filter(f=>f.st!==null).map(f=>f.st));
+    const mae=r.reduce((s,x,i)=>s+Math.abs(x-l[i]),0)/r.length;
+    return {version:VERSION,ok:true,pitchContourSimilarity:round(100*Math.exp(-mae/4)),meanPitchDifferenceSt:round(mae),referenceRangeSt:reference.rangeSt,learnerRangeSt:learner.rangeSt,durationRatio:round(learner.duration/reference.duration),referencePauses:reference.pauses,learnerPauses:learner.pauses,referenceContour:r.map(round),learnerContour:l.map(round),note:"有声音順の概略比較。単語・音素の一致や自然さ、発音、強勢の評価ではありません。"};
+  }
+  return Object.freeze({version:VERSION,analyze,compare});
+};
+const engine=makeEngine();
+if(typeof module==='object'&&module.exports)module.exports=engine;else root.CopeakProsody=engine;
+})(typeof globalThis!=='undefined'?globalThis:this);
