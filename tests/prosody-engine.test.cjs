@@ -270,3 +270,17 @@ const pr14=G12.controller({storage:store12});pr14.arm();pr14.complete();pr14.set
 assert.equal(V13.observation(snap13,{...rev13,consent:'yes'}),null);assert.ok(V13.csv([{...row13,device:'=1+1'}]).includes("'=1+1"));
 assert.throws(()=>engine.scanLive(new Float32Array(8000).fill(NaN),8000));
 console.log('V14.1 security and lifecycle regression checks passed');
+
+const C15=require('../copeak-prosody-coach.js');
+const word15={...A8.align(w8,'I really want to visit Canada'),state:'finished'};
+const m15=C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:true});
+assert.equal(m15.accuracy,100);assert.equal(m15.wpm,120);
+assert.equal(C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:false}).wpm,null);
+assert.equal(C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:true,demo:true}).accuracy,null);
+assert.equal(C15.reading({words:{...word15,state:'listening'},offline:true}).accuracy,null);
+assert.equal(C15.reading({words:{...word15,confirmed:3},offline:true}).accuracy,50);
+assert.equal(A8.align(["I'd","like"],"I'd like").finalWordCount,2);
+const advice15=C15.feedback({template:t11,pitch:{rangeScore:98,shapeScore:14,zoneScore:38,offset:0,checks:[.1,.15,.2,.4,.45,.5,.75,.8,.9].map(u=>({u,st:flow.target(t11,u)+(u>.33&&u<.67?4:0)}))},assessment:{showScore:true,advice:'test'},target:flow.target});
+assert.ok(advice15.good.includes('抑揚の幅'));assert.ok(advice15.detail.includes('中盤'));assert.ok(advice15.next.includes('低め'));
+assert.equal(C15.feedback({assessment:{showScore:false,advice:'保留'}}).good,'');
+console.log('V15 learner metrics and evidence-based coaching checks passed');

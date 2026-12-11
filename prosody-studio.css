@@ -26,3 +26,39 @@ main{padding:12px 18px;display:flex;flex-direction:column;gap:10px;max-width:160
 /* V13 separate validation workspace */.research-panel{border:1px solid #426477;border-radius:10px;padding:12px;margin:10px 0;background:#102b3d}.research-panel summary{font-weight:800;color:#9edce9;cursor:pointer}.research-panel p{line-height:1.5}.research-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.research-form label{display:grid;gap:4px}.research-form select{width:100%;min-width:0;font-size:12px}.research-check{display:flex;gap:7px;align-items:flex-start;margin:8px 0}.research-actions{display:flex;gap:8px;flex-wrap:wrap}.research-panel .metric strong{font-size:16px}@media(max-width:600px){.research-form{grid-template-columns:1fr}}
 
 /* V14 opt-in lesson practice */.lesson-source{font-size:10px;color:#a4c9db;line-height:1.25}.guide-words.custom-words{font-size:clamp(9px,calc(30vw / var(--custom-count)),30px);gap:2px;letter-spacing:-.3px}.guide-words.custom-words>*{min-width:0;padding:0 1px}.practice-only #matchValue{font-size:28px}.practice-only .score-breakdown,.practice-only #hitCount,.practice-only progress{display:none}#customDialog textarea,#customLink{width:100%;box-sizing:border-box;margin:8px 0}#gameSummary[hidden],#researchPanel[hidden],#standardBack[hidden],#customLink[hidden]{display:none!important}@media(max-width:759px){.guide-words.custom-words{font-size:clamp(9px,calc(64vw / var(--custom-count)),20px)}}
+
+/* V15 learner-first, Aurora-style result gauges. Keep diagnostic graphs in the details dialog. */
+main{max-width:1360px;gap:10px;padding:12px 22px}
+.workspace{grid-template-columns: minmax(0,1fr);grid-template-rows:auto auto auto;align-items:stretch}
+.workspace>.learner-results{grid-column:1;grid-row:1;display:block;padding:12px 18px}
+.workspace>.learner-coach{grid-column:1;grid-row:2;padding:8px 16px}
+.workspace>.recording{grid-column:1;grid-row:3}
+.result-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.result-heading #detailsOpen{width:auto;border:1px solid #38586a;border-radius:9px;padding:6px 12px;margin:0;min-height:32px;font-size:12px}
+.scorehero.learner-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 12px;margin:6px 0;background:radial-gradient(ellipse at 50% 0,#273948 0,transparent 85%),#111e29;border-color:#365364;min-height:0}
+.learner-gauge{text-align:center;min-width:0;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:2px}
+.learner-gauge+.learner-gauge{border-left:1px solid #324553}
+.gauge-name{font-size:13px;font-weight:750;color:#d9e7ef}
+.gauge-figure{position:relative;width:min(100%,168px);aspect-ratio:200/115}
+.gauge-figure svg{width:100%;height:100%;display:block}
+.gauge-rail,.gauge-fill{fill:none;stroke-width:12;stroke-linecap:round}
+.gauge-rail{stroke:#405160}.gauge-fill{stroke:var(--gauge);filter:drop-shadow(0 0 4px var(--gauge))}
+.learner-gauge .gauge-figure strong,.learner-gauge #matchValue,.learner-gauge #matchValue:not(.great){position:absolute;inset:auto 0 12% 0;font-size:clamp(25px,3.2vw,44px);line-height:1;color:var(--gauge);letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gauge-caption{font-size:12px;font-weight:650;color:#e0e9f0}.learner-gauge small{font-size:10px;line-height:1.35;color:#b3c6d1;min-height:2.7em;max-width:100%;overflow-wrap:anywhere}
+.learner-results .game-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:none;border:0;padding:2px 0}
+.learner-results .game-stats{display:flex;gap:14px}.learner-results .game-stats span{flex-direction:row;align-items:center;gap:5px}.game-result{color:#c8dbdf}
+.learner-coach .quick-feedback .lower{margin:0;grid-template-columns:1.3fr 1fr;gap:10px}
+.learner-coach .quick-feedback .panel{padding:8px 12px;background:transparent;border:0;box-shadow:none}
+.learner-coach .quick-feedback h2{display:block;font-size:15px;margin-bottom:4px}.learner-coach .quick-feedback p{font-size:14px;line-height:1.5;margin:3px 0;color:#e5f1f5}
+.learner-coach .quick-feedback p:before{content:none}.learner-coach .quick-feedback .assessment-state{font-size:10px;color:#aec5d2}
+.learner-coach .coach-good{color:#8ce5b5!important;font-weight:650}.learner-coach .coach-detail{color:#c7d9e4!important;font-size:12px!important}
+.learner-coach .notes{border-left:1px solid #375266!important;border-radius:0!important}
+.guide-stage{min-height:clamp(120px,20vh,176px);background:linear-gradient(180deg,#142c3d,#0b1e2d);padding-bottom:8px}
+.guide-words{align-self:end;padding-bottom:5px;font-size:clamp(16px,3.3vw,39px)}
+.learner-legend{display:flex;gap:9px;flex:none}.learner-legend b:first-child{color:#51e2f4}.learner-legend b:last-child{color:#ffe08a}
+.word-key{display:none}.sentence-controls #customOpen,.sentence-controls #standardBack{font-size:12px;line-height:1.3}
+.detailed-graphs #liveCanvas{height:180px!important;min-height:180px;flex:none}.detailed-graphs .hint{display:block}.detailed-graphs{margin:10px 0}
+.practice-only .learner-gauge:last-of-type .gauge-figure strong{font-size:25px}
+@media(min-width:760px) and (min-height:540px) and (orientation:landscape){main{height:auto;min-height:100dvh}.workspace{flex:1;grid-template-rows:auto minmax(0,1fr) auto}.guide-stage{min-height:clamp(110px,18vh,168px)}}
+@media(max-height:690px) and (min-width:760px) and (orientation:landscape){main{padding:6px 12px;gap:6px}.workspace>.learner-results{padding:6px 12px}.gauge-figure{width:112px}.learner-gauge .gauge-figure strong,.learner-gauge #matchValue,.learner-gauge #matchValue:not(.great){font-size:28px}.guide-stage{min-height:100px}.learner-gauge small{min-height:0}.learner-coach .quick-feedback p{font-size:12px}.learner-coach .quick-feedback .panel{padding:3px 8px}.workspace>.learner-coach{padding:4px 10px}.scorehero.learner-gauges{padding:4px 8px;gap:5px}}
+@media(max-width:759px){main{padding:8px}.workspace{display:flex;flex-direction:column}.workspace>.recording{order:0}.workspace>.learner-results{order:1;padding:10px 8px}.workspace>.learner-coach{order:2;padding:8px}.scorehero.learner-gauges{padding:6px 2px;gap:4px}.learner-gauge .gauge-figure strong,.learner-gauge #matchValue,.learner-gauge #matchValue:not(.great){font-size:clamp(20px,5vw,35px)}.gauge-caption{font-size:10px}.learner-gauge small{font-size:9px}.learner-coach .quick-feedback .lower{grid-template-columns:1fr}.learner-coach .notes{border-left:0!important;border-top:1px solid #375266!important}.line-footer{flex-wrap:wrap}.guide-words{font-size:clamp(12px,3.5vw,25px)}}

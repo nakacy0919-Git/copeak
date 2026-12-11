@@ -10,7 +10,7 @@ for(let i=1;i<=n;i++){d[i][0]=i;op[i][0]=2;}for(let j=1;j<=m;j++){d[0][j]=j;op[0
 for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const same=expected[i-1].token===heard[j-1],diag=d[i-1][j-1]+(same?0:2),del=d[i-1][j]+1,ins=d[i][j-1]+1;const best=Math.min(diag,del,ins);d[i][j]=best;op[i][j]=same&&diag===best?1:del===best?2:ins===best?3:4;}
 const matched=Array(n).fill(0);let i=n,j=m,extras=0;while(i||j){const k=op[i][j];if(k===1){matched[i-1]=j<=final.length?2:1;i--;j--;}else if(k===2)i--;else if(k===3){extras++;j--;}else{i--;j--;extras++;}}
 const states=words.map((_,k)=>{const a=expected.map((p,i)=>p.index===k?matched[i]:null).filter(v=>v!==null);return a.length&&a.every(v=>v===2)?'final':a.length&&a.every(v=>v>0)?'interim':'unconfirmed';});
-return {states,confirmed:states.filter(v=>v==='final').length,provisional:states.filter(v=>v==='interim').length,total:words.length,extras,complete:states.every(v=>v==='final')&&words.length>0,transcript:heard.join(' ')};
+return {states,confirmed:states.filter(v=>v==='final').length,provisional:states.filter(v=>v==='interim').length,total:words.length,finalWordCount:(String(finalText).slice(0,4096).match(/[a-z]+(?:['’][a-z]+)*/gi)||[]).length,extras,complete:states.every(v=>v==='final')&&words.length>0,transcript:heard.join(' ')};
 }
 function supported(C){return typeof C==='function'&&typeof C.available==='function'&&'processLocally' in C.prototype;}
 async function availability(C){if(!supported(C))return 'unsupported';try{return await C.available({langs:['en-US'],processLocally:true});}catch{return 'unavailable';}}
