@@ -253,3 +253,20 @@ let saved14=null,nav14=null;const store14={setItem:(_,v)=>saved14=v,getItem:()=>
 assert.equal(L14.launch('I speak English.','library',{sessionStorage:{setItem(){throw Error('blocked')}}}).ok,false);
 assert.equal(L14.fromHash('#practice='+encodeURIComponent(JSON.stringify({...p14,source:'classroom'}))),null);
 console.log('V14 local lesson transfer and bounded custom guide checks passed');
+
+assert.equal(L14.validate({source:'reading',items:['I speak English.',{}]}),null);
+assert.equal(L14.validate({source:'reading',items:['a'.repeat(101)]}),null);
+assert.equal(L14.chunks(['I speak English.','x'.repeat(25000)]).truncated,true);
+assert.equal(L14.launch('I speak English.','library',{sessionStorage:store14,location:{assign(){}}},1000).ok,true);
+assert.equal(L14.take(store14,121001),null);assert.equal(saved14,null);
+assert.equal(L14.launch('I speak English.','library',{sessionStorage:store14,location:{assign(){}}},1000).ok,true);
+assert.equal(L14.take(store14,999),null);
+saved14='x'.repeat(12001);assert.equal(L14.take(store14),null);assert.equal(saved14,null);
+assert.equal(L14.launch('I speak English.','library',{sessionStorage:store14,location:{assign(){throw Error('failed')}}}).ok,false);assert.equal(saved14,null);
+assert.equal(A8.tokens('constructor')[0],'constructor');
+assert.throws(()=>A8.align(Array(41).fill('word'),'word'));
+const as14=[];const sr14=A8.session(Local8,{kind:'audio',readyState:'live'},w8,x=>as14.push(x));Local8.last.onend();assert.equal(as14.at(-1).state,'unavailable');sr14.abort();
+const pr14=G12.controller({storage:store12});pr14.arm();pr14.complete();pr14.settle(ok12,k12);pr14.enable();pr14.forgetSession();assert.equal(Object.keys(pr14.getHistory()).length,0);assert.equal(pr14.isPersistent(),false);assert.ok(stored12.includes('85'));pr14.disable();
+assert.equal(V13.observation(snap13,{...rev13,consent:'yes'}),null);assert.ok(V13.csv([{...row13,device:'=1+1'}]).includes("'=1+1"));
+assert.throws(()=>engine.scanLive(new Float32Array(8000).fill(NaN),8000));
+console.log('V14.1 security and lifecycle regression checks passed');
