@@ -225,3 +225,15 @@ let stored12=null;const store12={getItem:()=>stored12,setItem:(_,v)=>{stored12=v
 const ctl12=G12.controller({storage:store12});ctl12.arm();ctl12.complete();assert.equal(ctl12.settle(ok12,k12).score,85);assert.equal(ctl12.settle(ok12,k12),null);assert.equal(stored12,null);assert.equal(ctl12.enable(),true);assert.ok(stored12.includes('85'));assert.equal(ctl12.disable(),true);assert.equal(stored12,null);assert.equal(ctl12.getHistory()[k12].best,85);ctl12.clear();assert.equal(Object.keys(ctl12.getHistory()).length,0);
 ctl12.arm();ctl12.complete();ctl12.cancel();assert.equal(ctl12.settle(ok12,k12),null);
 console.log('V12 private history, eligibility and one-shot reward checks passed');
+
+const V13=require('../copeak-prosody-research.js'),base13={index:0,mode:'neutral',assessment:{state:'good',showScore:true,score:88},signal:{coverage:.8,confidence:.9,range:4},rhythm:{span:3,coverage:1,pauses:[]},stress:{contrast:12},offline:true,recorded:true};
+assert.equal(V13.band(39),1);assert.equal(V13.band(40),2);assert.equal(V13.band(60),3);assert.equal(V13.band(75),4);assert.equal(V13.band(90),5);assert.equal(V13.band(null),null);
+const snap13=V13.snapshot(base13);assert.equal(snap13.band,4);assert.equal(V13.snapshot({...base13,recorded:false}),null);assert.equal(V13.snapshot({...base13,assessment:{state:'live',showScore:true,score:88}}),null);assert.equal(V13.snapshot({...base13,offline:false}).score,null);
+const rev13={consent:true,pitch:4,stress:3,rhythm:5,device:'tablet',speaker:'english_learner',seen:true,name:'forbidden',transcript:'forbidden'};
+assert.equal(V13.observation(snap13,{...rev13,consent:false}),null);
+const row13=V13.observation(snap13,rev13);assert.equal(row13.teacher_pitch,4);assert.equal(row13.name,undefined);assert.equal(row13.transcript,undefined);
+const held13=V13.observation(V13.snapshot({...base13,assessment:{state:'hold',showScore:false}}),rev13);
+const stat13=V13.stats([row13,held13,V13.observation(snap13,{...rev13,pitch:3})]);assert.equal(stat13.n,3);assert.equal(stat13.held,1);assert.equal(stat13.paired,2);assert.equal(stat13.exact,.5);assert.equal(stat13.withinOne,1);assert.equal(stat13.meanBandDiff,.5);
+assert.equal(V13.stats([]).exact,null);assert.equal(V13.groups([row13,held13],'device')[0].n,2);assert.ok(!V13.csv([row13]).includes('forbidden'));
+const sess13=V13.session();assert.equal(sess13.add(rev13),false);sess13.setLatest(snap13);assert.equal(sess13.add(rev13),true);assert.equal(sess13.add(rev13),false);sess13.resetLatest();assert.equal(sess13.rows().length,1);sess13.clear();assert.equal(sess13.rows().length,0);
+console.log('V13 research validation, hold denominators and data minimization checks passed');
