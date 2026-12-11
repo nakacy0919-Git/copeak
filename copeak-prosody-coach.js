@@ -1,7 +1,7 @@
 /* V15 learner-facing metrics. Word matching and reading speed are not phoneme accuracy. */
 (function(root){'use strict';
 function reading({words,rhythm,active,refining,demo,offline,expected,hasVoice}){
- const empty={accuracy:null,wpm:null,estimated:false,caption:'端末内単語認識が必要です。',speedNote:'発声区間を測定すると表示します。'};
+ const empty={accuracy:null,wpm:null,estimated:false,caption:'英語認識の設定が必要です。',speedNote:'発声区間を測定すると表示します。'};
  if(demo)return {...empty,caption:'参考音声は測定しません。',speedNote:'参考音声は測定しません。'};
  if(active||refining||['starting','listening','finishing'].includes(words?.state))return {...empty,caption:'音読・分析中',speedNote:'録音終了後に表示'};
  const recognized=words?.state==='finished'&&Number.isInteger(words.total)&&words.total>0&&Number.isInteger(words.confirmed)&&words.confirmed>=0&&words.confirmed<=words.total;
