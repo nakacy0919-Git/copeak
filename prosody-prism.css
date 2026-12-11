@@ -30,3 +30,30 @@ dialog{color:#173653;background:#fff;border-color:#b9d1e5;color-scheme:light}.di
 @media(max-width:899px){main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.workspace>.recording{position:fixed;left:8px;right:8px;bottom:max(6px,env(safe-area-inset-bottom));width:auto}.recording #status{max-height:2.6em;overflow:auto}.guide-words.custom-words{font-size:clamp(9px,calc(55vw / var(--custom-count)),18px)}}
 
 /* Keep the pitch graph entirely above the sentence, including strong words. */.guide-stage{min-height:clamp(135px,21dvh,195px)}.guide-words{padding-bottom:3px}.recording #status{overflow-wrap:anywhere;line-height:1.35}@media(max-height:700px) and (min-width:760px){.guide-stage{min-height:108px}}@media(max-width:899px){.guide-stage{min-height:115px}}
+
+/* V15.4 — calm, learner-first practice, compact and centered controls. */
+[hidden]{display:none!important}
+main{grid-template-rows:auto auto minmax(0,1fr);gap:8px}
+.brand small,.topright .tag,.diagnostic-only,.lesson-source,.learner-coach .assessment-state,.recording #recordSub{display:none!important}
+.guide-stage{min-height:clamp(145px,24dvh,230px);background:linear-gradient(180deg,#edf8fe 0%,#f9fcff 70%,#fff 100%);border-color:#d5e6f1;box-shadow:inset 0 1px 4px #d7e8f440}
+.guide-words strong{background:linear-gradient(180deg,#fff5d8,#ffebba);color:#9d5b08!important;box-shadow:0 2px 0 #edc671}
+.guide-words strong.word-final{color:#9d5b08!important;box-shadow:inset 0 -3px #45ad84}
+.guide-words span.word-final{color:#168059!important}
+.heard-row{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-top:4px;border-radius:9px;background:#f0f7fc;border:1px solid #dce9f3;min-width:0}
+.heard-label{font-size:12px;font-weight:800;color:#41739a;flex:none;letter-spacing:.2px}
+.heard-text{font-size:14px;line-height:1.35;color:#657b90;flex:1;min-width:0;overflow-wrap:anywhere;max-height:3.6em;overflow:auto}
+.heard-text.has-text{font-size:clamp(15px,1.5vw,21px);font-weight:650;color:#183b56}
+.heard-state{font-size:11px;color:#517994;flex:none}
+.line-footer{margin-top:3px}.voice-start{font-size:12px;margin:2px 0}
+.learner-coach .quick-feedback .lower{gap:5px}.learner-coach .quick-feedback p{font-size:clamp(15px,1.7vw,21px)}
+.learner-coach .coach-detail{font-size:clamp(14px,1.4vw,17px)!important}
+.learner-coach .quick-feedback h2{font-size:clamp(18px,1.8vw,23px)}
+.learner-gauge small{font-size:11px}.learner-gauge .gauge-figure{width:min(100%,160px,20dvh)}
+.workspace>.recording{grid-template-columns:minmax(75px,1fr) minmax(175px,1.7fr) minmax(75px,1fr);grid-template-rows:auto auto;align-items:center;text-align:center}
+.recording #record{grid-area:1/2;min-height:52px;font-size:clamp(17px,2vw,22px);color:white!important;box-shadow:0 3px 9px #1a78be28}
+.recording #record:hover:not(:disabled){color:white!important;filter:brightness(1.06)}
+.recording .buttonrow{grid-area:1/1;justify-self:stretch}.recording .buttonrow #replay{width:100%;min-height:42px}
+.recording #clear{grid-area:1/3;justify-self:center}
+.recording #status{grid-area:2/1/3/4;font-size:11px;margin:0;text-align:center;line-height:1.3;min-height:0}
+@media(max-height:700px) and (min-width:760px){.guide-stage{min-height:112px}.heard-row{padding:4px 7px}.heard-text.has-text{font-size:15px}.recording #record{min-height:42px}.learner-gauge .gauge-figure{width:min(100%,105px,17dvh)}.learner-coach .quick-feedback p{font-size:15px}.learner-coach .notes p{font-size:13px}}
+@media(max-width:899px){main{grid-template-rows:auto auto auto;padding-bottom:calc(100px + env(safe-area-inset-bottom))}.guide-stage{min-height:clamp(112px,16dvh,165px)}.workspace>.recording{grid-template-columns:minmax(63px,1fr) minmax(140px,1.8fr) minmax(63px,1fr)}.recording #record{font-size:16px;min-height:45px}.recording #status{max-height:2.6em;overflow:auto}.learner-coach .quick-feedback p{font-size:16px}.learner-coach .notes p{font-size:13px}.heard-text.has-text{font-size:15px}.heard-row{gap:6px;padding:5px 7px}.heard-label{font-size:11px}.learner-gauge .gauge-figure{width:min(100%,110px,15dvh)}}
