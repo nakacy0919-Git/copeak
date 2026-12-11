@@ -82,11 +82,23 @@ console.log('V4 zone scoring checks passed',game.score,game.hits,game.count);
 
 const model5=flow.templates[0];
 assert.equal(model5.model,true);
-assert.equal(model5.profile.length,41);
+assert.equal(model5.modelProfile.length,41);
 assert.equal(flow.demoPoints(model5,0).length,1);
 const dp=flow.demoPoints(model5,.57);
-assert.ok(Math.abs(dp.at(-1).t-model5.duration*.57)<1e-8);
-assert.ok(dp.every(p=>Math.abs(p.st-flow.target(model5,p.t/model5.duration))<1e-8));
+assert.ok(Math.abs(dp.at(-1).t-model5.modelDuration*.57)<1e-8);
+assert.ok(dp.every(p=>Math.abs(p.st-flow.modelTarget(model5,p.t/model5.modelDuration))<1e-8));
 assert.equal(flow.demoPoints(flow.templates[1],1).length,0);
 assert.ok(Math.abs(flow.demoPoints(model5,1).at(-1).t-2.02)<1e-8);
 console.log('V5 demo timing and model curve checks passed');
+
+const neutral6=flow.practiceTemplate(0,'neutral'), emph6=flow.practiceTemplate(0,'enthusiasm'), contrast6=flow.practiceTemplate(0,'subject');
+assert.ok(flow.target(neutral6,.82)>flow.target(neutral6,.06));
+assert.ok(flow.target(emph6,.23)>flow.target(emph6,.06));
+assert.ok(flow.target(contrast6,.06)>flow.target(contrast6,.82));
+assert.ok(flow.target(neutral6,1)<flow.target(neutral6,.82));
+assert.equal(flow.target({...neutral6,modelProfile:[100,200]},.23),flow.target(neutral6,.23));
+assert.equal(flow.target({...neutral6,profile:[100,200]},.23),flow.target(neutral6,.23));
+assert.ok(Math.abs(flow.modelTarget(neutral6,0)-flow.target(neutral6,0))>5);
+assert.equal(flow.practiceTemplate(1,'subject'),flow.templates[1]);
+for(const t of [neutral6,emph6,contrast6]){const s=flow.smooth(Array.from({length:120},(_,i)=>({t:i*.025,hz:120*2**(flow.target(t,i/120)/12),confidence:.95})));const score=flow.evaluate(t,s,true);assert.ok(score.ok&&score.score>=90);}
+console.log('V6 independent context guides passed');
