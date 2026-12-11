@@ -1,0 +1,24 @@
+const assert = require('node:assert/strict');
+const engine = require('../copeak-prosody-engine.js');
+const sr=8000;
+function tone(base,pattern,seconds=2){
+  return Float32Array.from({length:sr*seconds},(_,i)=>{
+    const t=i/sr,k=Math.min(pattern.length-1,Math.floor(t/seconds*pattern.length));
+    let phase=0;
+    for(let j=0;j<k;j++)phase+=base*2**(pattern[j]/12)*seconds/pattern.length;
+    phase+=base*2**(pattern[k]/12)*(t-k*seconds/pattern.length);
+    return .3*Math.sin(2*Math.PI*phase);
+  });
+}
+const a=engine.analyze(tone(120,[0,4,1,-2]),sr);
+const b=engine.analyze(tone(240,[0,4,1,-2]),sr);
+const c=engine.analyze(tone(120,[0,-4,-1,2]),sr);
+assert.ok(a.ok && b.ok && c.ok);
+assert.ok(Math.abs(b.baseHz/a.baseHz-2)<.03);
+const matched=engine.compare(a,b), reversed=engine.compare(a,c);
+assert.ok(matched.pitchContourSimilarity>90);
+assert.ok(reversed.pitchContourSimilarity<matched.pitchContourSimilarity-15);
+const silent=engine.analyze(new Float32Array(sr*2),sr);
+assert.equal(silent.ok,false);
+assert.equal(engine.compare(a,silent).ok,false);
+console.log({matched:matched.pitchContourSimilarity,reversed:reversed.pitchContourSimilarity,silenceRejected:!silent.ok});
