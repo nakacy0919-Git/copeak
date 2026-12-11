@@ -48,7 +48,18 @@ const makeEngine = function makeEngine(){
     const mae=r.reduce((s,x,i)=>s+Math.abs(x-l[i]),0)/r.length;
     return {version:VERSION,ok:true,pitchContourSimilarity:round(100*Math.exp(-mae/4)),meanPitchDifferenceSt:round(mae),referenceRangeSt:reference.rangeSt,learnerRangeSt:learner.rangeSt,durationRatio:round(learner.duration/reference.duration),referencePauses:reference.pauses,learnerPauses:learner.pauses,referencePauseSeconds:reference.pauseSeconds,learnerPauseSeconds:learner.pauseSeconds,referenceContour:r.map(round),learnerContour:l.map(round),note:"有声音順の概略比較。単語・音素の一致や自然さ、発音、強勢の評価ではありません。"};
   }
-  return Object.freeze({version:VERSION,analyze,compare});
+  // One bounded 50 ms window for live visual feedback; no grading.
+  function liveFrame(samples,sampleRate){
+    if(!(samples instanceof Float32Array)||!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000||samples.length<Math.floor(sampleRate*.05)||samples.length>16384)return null;
+    const n=400,ratio=sampleRate/8000,offset=samples.length-Math.floor(n*ratio),pcm=new Float32Array(n);
+    let sum=0,power=0,clip=0;
+    for(let i=0;i<n;i++){let a=offset+Math.floor(i*ratio),b=offset+Math.floor((i+1)*ratio),v=0;for(let j=a;j<b;j++){const x=samples[j];if(!Number.isFinite(x)||Math.abs(x)>1.01)return null;if(Math.abs(x)>=.99)clip++;v+=x;}pcm[i]=v/Math.max(1,b-a);sum+=pcm[i];power+=pcm[i]*pcm[i];}
+    const db=10*Math.log10(Math.max(1e-12,power/n-(sum/n)**2));
+    if(db<-55||clip/Math.floor(n*ratio)>.02)return null;
+    const p=estimate(pcm,8000);
+    return p&&p.hz>=60&&p.hz<=500?{hz:round(p.hz),db:round(db),confidence:round(p.confidence)}:null;
+  }
+  return Object.freeze({version:VERSION,analyze,compare,liveFrame});
 };
 const engine=makeEngine();
 if(typeof module==='object'&&module.exports)module.exports=engine;else root.CopeakProsody=engine;
