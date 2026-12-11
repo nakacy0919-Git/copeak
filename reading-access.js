@@ -68,7 +68,7 @@
       // Render the lightweight catalog first. Heavy tools load only when
       // an actual passage is chosen, not when opening the 15-category menu.
       await loadScript('reading-practice-engine.js?v=20261119-selectionfix1');
-      await loadScript('reading-entrance.js?v=20261119-lazycatalog1');
+      await loadScript('reading-entrance.js?v=20261212-prosody14');
       const view=window.CopeakReadingExamContext?.();
       if(view?.lesson)window.CopeakReadingInk?.syncStudy(view.lesson.id,view.mode||'questions');
     } catch (error) {
