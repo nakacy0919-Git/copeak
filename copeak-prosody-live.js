@@ -2,14 +2,24 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const example='I really want to visit Canada.';
-const guide=[0,0.5,2,4,3,1.5,2,0,-1,0,2,3,1,-1,-3];
 let ctx=null,source=null,analyser=null,timer=null,epoch=0,frames=[],start=0,baseline=null,reference=null;
 function median(a){const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null;}
-function guideDraw(){const canvas=$('guideCanvas'),parent=$('guideWords');if(!canvas||!parent)return;const match=$('text').value.trim()===example;
-$('guideNote').textContent=match?'例文用の練習ガイド（手動作成した一例）。強調する語や文脈によって自然な抑揚は変わります。':'任意の英文では単語位置が未確定のためガイドを表示しません。モデル音声のラインは下のグラフで確認できます。';
-parent.hidden=!match;canvas.hidden=!match;if(!match)return;
-const w=Math.max(100,canvas.clientWidth),h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);const y=v=>h/2-v*7;
-c.strokeStyle='#b9cbe4';c.setLineDash([4,4]);c.beginPath();c.moveTo(0,y(0));c.lineTo(w,y(0));c.stroke();c.setLineDash([]);c.strokeStyle='#295ac7';c.lineWidth=3;c.lineJoin='round';c.lineCap='round';c.beginPath();guide.forEach((v,i)=>{const x=12+i*(w-24)/(guide.length-1);i?c.lineTo(x,y(v)):c.moveTo(x,y(v));});c.stroke();}
+function guideDraw(){
+const canvas=$('guideCanvas'),parent=$('guideWords'),stage=$('guideStage');if(!canvas||!parent||!stage)return;
+const match=$('text').value.trim()===example;
+$('guideNote').textContent=match?'例文用の手動ガイド。青いラインは一つの読み方の例です。声の高さと強勢は同じものではありません。':'任意の英文では単語位置が未確定のためガイドを表示しません。モデル音声のラインは下のグラフで確認できます。';
+stage.hidden=!match;if(!match)return;
+const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);
+const rect=stage.getBoundingClientRect(),words=Array.from(parent.children).map(el=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2-rect.left,y:b.top+b.height/2-rect.top};});
+if(words.length!==6)return;
+const mid=words[0].y,amp=Math.min(9,h/15),point=(x,v)=>({x,y:mid-v*amp});
+const pts=[point(5,-.5),point(words[0].x,0),point(words[1].x,4),point(words[2].x,1),point(words[3].x,-2),point(words[4].x,1.5),point(words[5].x,3),point(w-5,-3)];
+c.strokeStyle='#adc1df';c.globalAlpha=.45;c.setLineDash([4,5]);c.beginPath();c.moveTo(4,mid);c.lineTo(w-4,mid);c.stroke();c.setLineDash([]);
+function path(){c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=(b.x-a.x)*.48;c.bezierCurveTo(a.x+dx,a.y,b.x-dx,b.y,b.x,b.y);}}
+c.globalAlpha=.12;c.strokeStyle='#295ac7';c.lineWidth=11;c.lineCap='round';c.lineJoin='round';path();c.stroke();
+c.globalAlpha=.76;c.lineWidth=3.5;path();c.stroke();c.globalAlpha=1;
+}
 function render(){
 const canvas=$('liveCanvas');if(!canvas)return;const w=Math.max(100,canvas.clientWidth),h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);
 const elapsed=frames.at(-1)?.t||0,span=8,left=Math.max(0,elapsed-span),right=left+span,pad=30;
@@ -32,5 +42,5 @@ timer=setInterval(()=>{if(token!==epoch||!analyser)return;const t=(performance.n
 }catch(e){if(token===epoch){stop();$('liveState').textContent='ライブ表示を開始できません。録音後の解析は利用できます。';}}}
 function setReference(a){reference=a;render();}
 window.CopeakLive=Object.freeze({begin,stop,reset,setReference});
-$('text').addEventListener('input',guideDraw);window.addEventListener('resize',()=>{guideDraw();render();});guideDraw();render();
+$('text').addEventListener('input',guideDraw);window.addEventListener('resize',()=>{guideDraw();render();});guideDraw();render();if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(guideDraw);observer.observe($('guideStage'));}if(document.fonts?.ready)document.fonts.ready.then(guideDraw);
 })();
