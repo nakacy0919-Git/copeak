@@ -284,3 +284,21 @@ const advice15=C15.feedback({template:t11,pitch:{rangeScore:98,shapeScore:14,zon
 assert.ok(advice15.good.includes('抑揚の幅'));assert.ok(advice15.detail.includes('中盤'));assert.ok(advice15.next.includes('低め'));
 assert.equal(C15.feedback({assessment:{showScore:false,advice:'保留'}}).good,'');
 console.log('V15 learner metrics and evidence-based coaching checks passed');
+
+const O151=require('../copeak-prosody-onset.js');
+const onset151=O151.create(),quiet151=t=>({t,hz:120,confidence:.98,db:-58}),voice151=t=>({t,hz:180,confidence:.95,db:-22});
+for(let i=0;i<80;i++)assert.equal(onset151.push(quiet151(i*.025)).length,0);
+assert.equal(onset151.started(),false);
+assert.equal(onset151.push(voice151(2)).length,0);
+assert.equal(onset151.push({t:2.025,hz:null,confidence:null,db:-70}).length,0);
+for(let i=0;i<4;i++)assert.equal(onset151.push(voice151(2.05+i*.025)).length,0);
+const start151=onset151.push(voice151(2.15));assert.equal(start151.length,5);assert.equal(start151[0].t,0);
+assert.equal(onset151.push(quiet151(2.175))[0].hz,null);
+const data151=[...Array.from({length:80},(_,i)=>quiet151(i*.025)),...Array.from({length:120},(_,i)=>voice151(2+i*.025))];
+const trim151=O151.filter(data151);assert.equal(trim151[0].t,0);assert.equal(trim151.length,120);
+assert.equal(O151.filter(data151.slice(0,80)).length,0);
+const fallback151=C15.reading({rhythm:{ok:true,coverage:1,span:3},offline:true,expected:6,hasVoice:true});assert.equal(fallback151.wpm,120);assert.equal(fallback151.estimated,true);assert.equal(fallback151.accuracy,null);
+assert.equal(C15.reading({rhythm:{ok:true,coverage:1,span:.4},offline:true,expected:6,hasVoice:true}).wpm,null);
+assert.equal(C15.reading({rhythm:{ok:true,coverage:1,span:3},offline:true,expected:6,hasVoice:false}).wpm,null);
+assert.equal(C15.reading({words:word15,rhythm:{ok:true,coverage:1,span:3},offline:true,expected:6,hasVoice:true}).estimated,false);
+console.log('V15.1 onset gate and explicitly estimated WPM checks passed');

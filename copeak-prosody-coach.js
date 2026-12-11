@@ -1,13 +1,17 @@
 /* V15 learner-facing metrics. Word matching and reading speed are not phoneme accuracy. */
 (function(root){'use strict';
-function reading({words,rhythm,active,refining,demo,offline}){
- const empty={accuracy:null,wpm:null,caption:'単語認識を有効にして音読すると測定します。',speedNote:'確定した認識語数から計算'};
- if(demo)return {...empty,caption:'参考音声は測定しません。'};
- if(active||refining||['starting','listening','finishing'].includes(words?.state))return {...empty,caption:'音読・分析中'};
- if(words?.state!=='finished'||!Number.isInteger(words.total)||words.total<1||!Number.isInteger(words.confirmed)||words.confirmed<0||words.confirmed>words.total)return empty;
- const accuracy=Math.round(100*words.confirmed/words.total);
- const usable=offline&&rhythm?.ok&&rhythm.coverage>=.8&&Number.isFinite(rhythm.span)&&rhythm.span>=1&&rhythm.span<=60&&Number.isInteger(words.finalWordCount)&&words.finalWordCount>0;
- return {accuracy,wpm:usable?Math.round(60*words.finalWordCount/rhythm.span):null,caption:words.confirmed+' / '+words.total+' 語が一致',speedNote:usable?'認識語数 ÷ 発声区間（短文は参考）':'発声時間・認識語数の確定が必要'};
+function reading({words,rhythm,active,refining,demo,offline,expected,hasVoice}){
+ const empty={accuracy:null,wpm:null,estimated:false,caption:'端末内単語認識が必要です。',speedNote:'発声区間を測定すると表示します。'};
+ if(demo)return {...empty,caption:'参考音声は測定しません。',speedNote:'参考音声は測定しません。'};
+ if(active||refining||['starting','listening','finishing'].includes(words?.state))return {...empty,caption:'音読・分析中',speedNote:'録音終了後に表示'};
+ const recognized=words?.state==='finished'&&Number.isInteger(words.total)&&words.total>0&&Number.isInteger(words.confirmed)&&words.confirmed>=0&&words.confirmed<=words.total;
+ const accuracy=recognized?Math.round(100*words.confirmed/words.total):null;
+ const caption=recognized?words.confirmed+' / '+words.total+' 語が一致':empty.caption;
+ const usable=offline&&rhythm?.ok&&rhythm.coverage>=.8&&Number.isFinite(rhythm.span)&&rhythm.span>=1&&rhythm.span<=60;
+ if(usable&&recognized&&Number.isInteger(words.finalWordCount)&&words.finalWordCount>0){const wpm=Math.round(60*words.finalWordCount/rhythm.span);return {...empty,accuracy,caption,wpm:wpm<=500?wpm:null,speedNote:wpm<=500?'認識語数 ÷ 発声区間（短文は参考）':'認識語数または時間を確認できません'};}
+ if(usable&&!recognized&&hasVoice&&Number.isInteger(expected)&&expected>0&&expected<=40&&rhythm.span>=Math.max(1,expected*.18)){
+ const wpm=Math.round(60*expected/rhythm.span);return {...empty,accuracy,caption,wpm,estimated:true,speedNote:'全文を読んだ場合の目安・単語未確認'};}
+ return {...empty,accuracy,caption,speedNote:'十分な発声時間・認識語数が必要'};
 }
 function feedback({template,pitch,assessment,rhythm,stress,target,active,refining,demo,custom}){
  const focus=(template?.em||[]).map(i=>template.words[i]).filter(Boolean).join('・');
