@@ -80,3 +80,5 @@
  .workspace>.recording #clear{grid-area:1/3}
  .workspace>.recording #status{grid-area:2/1/3/4}
 }
+
+@media(max-width:899px){.result-heading .level-actions{flex:1 1 auto;justify-content:flex-end;gap:5px}.level-actions select{font-size:12px;min-height:40px;padding:5px 7px;max-width:100%}.result-heading #detailsOpen{font-size:11px;padding:5px 7px}.result-heading{align-items:center}.result-title h2{font-size:16px}}
