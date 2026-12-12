@@ -358,3 +358,22 @@ Local8.last.onresult({results:[res156('I really',true),res156('want to',false)]}
 assert.equal(e156.at(-1).state,'unavailable');assert.equal(e156.at(-1).finalTranscript,'I really');assert.equal(e156.at(-1).interimTranscript,'want to');assert.equal(C15.reading({words:e156.at(-1)}).accuracy,null);
 for(let i=0;i<3;i++){let ev=[];const s=A8.session(Local8,{kind:'audio',readyState:'live'},w8,x=>ev.push(x));assert.equal(ev[0].transcript,'');Local8.last.onresult({results:[res156('I really want to visit Canada',true)]});s.finish();assert.equal(ev.at(-1).confirmed,6);assert.equal(ev.at(-1).state,'finished');}
 console.log('V15.6 immutable final transcript, partial recognition and repeated session checks passed');
+
+class Browser158{start(...args){this.args=args;Browser158.last=this;this.onstart()}stop(){this.onend()}abort(){}}
+const tr158={kind:'audio',readyState:'live',clone(){throw Error('browser recognition must use default microphone')}};
+assert.equal(A8.chooseMode(Local8,'available',false),'local');
+assert.equal(A8.chooseMode(Browser158,'unsupported',false),'none');
+assert.equal(A8.chooseMode(Browser158,'unsupported',true),'browser');
+assert.equal(A8.chooseMode(undefined,'unsupported',true),'none');
+assert.throws(()=>A8.session(Browser158,tr158,w8,()=>{},{mode:'browser'}));
+assert.throws(()=>A8.session(Browser158,tr158,w8,()=>{},{mode:'browser',consent:false}));
+let b158=[];const ss158=A8.session(Browser158,tr158,w8,x=>b158.push(x),{mode:'browser',consent:true});
+assert.equal(Browser158.last.args.length,0);assert.equal(b158.at(-1).source,'browser');
+Browser158.last.onresult({results:[res156('I really want to visit Canada',true)]});ss158.finish();
+assert.equal(b158.at(-1).state,'finished');assert.equal(b158.at(-1).confirmed,6);assert.equal(b158.at(-1).source,'browser');
+const metrics158=C15.reading({words:b158.at(-1),rhythm:{ok:true,coverage:1,span:3},offline:true,expected:6,hasVoice:true});
+assert.equal(metrics158.accuracy,100);assert.equal(metrics158.wpm,120);assert.equal(metrics158.estimated,false);
+for(let i=0;i<3;i++){let e=[];const s=A8.session(Browser158,tr158,w8,x=>e.push(x),{mode:'browser',consent:true});assert.equal(e[0].transcript,'');Browser158.last.onresult({results:[res156('I really want to visit Canada',true)]});Browser158.last.onend();assert.equal(e.at(-1).state,'finished');s.finish();}
+assert.equal(C15.reading({words:{state:'unavailable',error:'consent-declined'}}).accuracy,null);
+assert.equal(C15.reading({words:{state:'unavailable',error:'unsupported'}}).caption,'このブラウザは音声認識非対応');
+console.log('V15.8 local-first automatic browser recognition, consent gating and measured Accuracy/WPM passed');

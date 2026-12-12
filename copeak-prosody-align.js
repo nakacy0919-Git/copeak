@@ -1,4 +1,4 @@
-/* V8: local-only transcript-to-text alignment. Recognition results do not expose word timestamps. */
+/* Local-first recognition; browser service only after explicit per-page consent. Word timestamps are unavailable. */
 (function(root){'use strict';
 const expansions={"i'd":["i","would"],"i'm":["i","am"],"i'll":["i","will"],"we're":["we","are"],"don't":["do","not"],"can't":["can","not"],"it's":["it","is"]};
 function tokens(text){return (String(text).slice(0,4096).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]).flatMap(w=>Object.prototype.hasOwnProperty.call(expansions,w)?expansions[w]:[w]).slice(0,128);}
@@ -23,17 +23,21 @@ function transcriptBuffer(){
  interim=partial.join(' ').slice(0,4096);
  },read(){return {finalText:[...final.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').slice(0,4096),interimText:interim};}};
 }
-function session(C,track,words,notify){
-if(!supported(C)||!track||track.kind!=='audio'||track.readyState!=='live')throw Error('端末内認識が利用できません');
-const rec=new C();rec.processLocally=true;if(rec.processLocally!==true)throw Error('端末内認識を保証できません');
+function chooseMode(C,pack,consent=false){if(supported(C)&&pack==='available')return 'local';if(typeof C==='function'&&consent===true)return 'browser';return 'none';}
+function session(C,track,words,notify,options={}){
+const mode=options.mode==='browser'?'browser':'local';
+if(typeof C!=='function'||!track||track.kind!=='audio'||track.readyState!=='live')throw Error('音声認識が利用できません');
+if(mode==='browser'&&options.consent!==true)throw Error('ブラウザ認識には同意が必要です');
+if(mode==='local'&&!supported(C))throw Error('端末内認識が利用できません');
+const rec=new C();if(mode==='local'){rec.processLocally=true;if(rec.processLocally!==true)throw Error('端末内認識を保証できません');}else if('processLocally' in rec){rec.processLocally=false;}
 rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-let closed=false,stopping=false,finalText='',interimText='',timeout=null;const buffer=transcriptBuffer();const ownTrack=typeof track.clone==='function'?track.clone():null;
-function emit(state,error){if(!closed)notify({...align(words,finalText,interimText),state,error});}
-function close(state,error){if(closed)return;clearTimeout(timeout);const result=align(words,finalText,interimText);if(state==='unavailable'&&result.complete&&result.confirmed===words.length&&result.extras===0&&!result.interimTranscript){state='finished';error=undefined;}else if(state==='finished'&&(!result.finalTranscript||result.interimTranscript)){state='unavailable';error=result.interimTranscript?'partial-final-result':'no-final-result';}closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{ownTrack?.stop()}catch{}notify({...result,state,error});}
+let closed=false,stopping=false,finalText='',interimText='',timeout=null;const buffer=transcriptBuffer();const ownTrack=mode==='local'&&typeof track.clone==='function'?track.clone():null;
+function emit(state,error){if(!closed)notify({...align(words,finalText,interimText),state,error,source:mode});}
+function close(state,error){if(closed)return;clearTimeout(timeout);const result=align(words,finalText,interimText);if(state==='unavailable'&&result.complete&&result.confirmed===words.length&&result.extras===0&&!result.interimTranscript){state='finished';error=undefined;}else if(state==='finished'&&(!result.finalTranscript||result.interimTranscript)){state='unavailable';error=result.interimTranscript?'partial-final-result':'no-final-result';}closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{ownTrack?.stop()}catch{}notify({...result,state,error,source:mode});}
 rec.onstart=()=>emit(stopping?'finishing':'listening');rec.onresult=e=>{if(closed)return;buffer.update(e);({finalText,interimText}=buffer.read());emit(stopping?'finishing':'listening');};
 rec.onerror=e=>{close('unavailable',String(e.error||'recognition-error'));try{rec.abort()}catch{}};rec.onend=()=>close(stopping?'finished':'unavailable',stopping?undefined:'ended-early');
-emit('starting');try{rec.start(ownTrack||track);}catch(e){close('unavailable','start-failed');throw e;}
+emit('starting');try{if(mode==='local')rec.start(ownTrack||track);else rec.start();}catch(e){close('unavailable','start-failed');throw e;}
 return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('unavailable','stop-failed');try{rec.abort()}catch{}return;}if(!closed)timeout=setTimeout(()=>{close('unavailable','finish-timeout');try{rec.abort()}catch{}},3000);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
 }
-const api={tokens,align,supported,availability,install,session,transcriptBuffer};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakWordAlignment=api;
+const api={tokens,align,supported,availability,install,session,transcriptBuffer,chooseMode};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakWordAlignment=api;
 })(globalThis);
