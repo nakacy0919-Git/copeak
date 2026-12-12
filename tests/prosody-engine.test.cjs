@@ -442,3 +442,9 @@ assert.equal(G12.add(hp162,G12.keyFor(10,'neutral',true,'basic'),95).best,95);
 assert.equal(G12.add(hp162,G12.keyFor(11,'neutral',true,'basic'),95),null);
 assert.equal(G12.add(hp162,G12.keyFor(0,'neutral',true,'basic'),88).previous,null);
 console.log('V16.2 authored passage targets and isolated sentence history passed');
+
+assert.equal(N16.evidence({signal:{range:4.21},rhythm:{ok:true,pauses:[]},assessment:{quality:{ok:true}},words:{state:'finished',confirmed:6,total:6}}),'6 / 6 語を確認 ・ 声の高低幅 4.2 半音 ・ 長い休止なし');
+assert.equal(N16.evidence({signal:{range:4},rhythm:{ok:true,pauses:[]},assessment:{quality:{ok:false}},words:{state:'finished',confirmed:4,total:6}}),'4 / 6 語を確認');
+assert.equal(N16.evidence({signal:{range:3},rhythm:{ok:true,pauses:[{duration:.8},{duration:1.2},{duration:.3}]},assessment:{quality:{ok:true}}}),'声の高低幅 3.0 半音 ・ 長い休止 2 回（最長 1.2 秒）');
+assert.equal(N16.evidence({words:{state:'listening',confirmed:6,total:6}}),'');
+console.log('V16.2 evidence feedback does not infer word stress or report unreliable acoustic data');
