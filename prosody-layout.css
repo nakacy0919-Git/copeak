@@ -50,3 +50,30 @@
 
 .passage-parts{position:relative}.passage-part{white-space:normal}.learner-coach .coach-detail:not([hidden]){padding:5px 8px;border-radius:7px;background:#eaf5fa;font-size:clamp(11px,1vw,13px)!important;line-height:1.4;margin:5px 0!important}.learner-coach .coach-detail[hidden]{display:none!important}
 @media(min-width:900px) and (max-width:1100px){.sentence-controls{flex-wrap:wrap}.workspace>.learner-results{padding:8px}.learner-results .gauge-name{font-size:13px}.learner-results .gauge-icon{width:15px;height:15px}.learner-results .gauge-figure strong,.learner-results #matchValue,.learner-results #matchValue:not(.great){font-size:28px}}
+
+/* V16.3 classroom passage reader; the text is the focus, not a pitch trace. */
+.passage-mode .line-footer{display:none}
+.passage-mode .passage-panel{padding:clamp(12px,2vw,24px);gap:12px;background:linear-gradient(150deg,#fff,#f3f9ff);border-radius:17px}
+.passage-mode .passage-head{justify-content:space-between;align-items:center;gap:10px}
+.passage-kicker{display:block;color:#6587a1;font-size:10px;letter-spacing:1.5px;font-weight:750;margin-bottom:3px}
+.passage-mode .passage-head strong{font-size:clamp(18px,2vw,26px);color:#163c5c}
+#passageProgress{font-size:12px;color:#406781;background:#e6f3fc;border-radius:20px;padding:5px 10px;font-weight:700}
+.reading-body{display:flex;flex-direction:column;gap:clamp(6px,1.2dvh,14px);min-width:0;max-width:100%;padding:clamp(5px,1.4vw,18px) 0}
+.reading-line{margin:0;color:#183c57;line-height:1.8;font-size:clamp(21px,2.7vw,39px);font-weight:550;letter-spacing:-.025em;overflow-wrap:anywhere}
+.reading-word{display:inline;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.accent-word{font-weight:800;background:#fff0c8;color:#925b08;padding:0 .13em}
+.chunk-mark{color:#7e9bb0;font-weight:400;padding-inline:.1em}
+.intonation-mark{font-size:.77em;color:#5287a8;font-weight:650}
+.read-confirmed{text-decoration:underline;text-decoration-color:#43ae88;text-decoration-thickness:.075em;text-underline-offset:.19em}
+.read-pending{text-decoration:underline dotted #83a9bb;text-underline-offset:.19em}
+.read-unconfirmed{text-decoration:underline dotted #b78952;text-underline-offset:.19em}
+.passage-guide{display:flex;gap:6px 16px;flex-wrap:wrap;color:#4c6c83;font-size:12px}
+.passage-guide b{color:#926012;font-weight:750}
+#passageLimit{font-size:11px;line-height:1.5}
+.passage-mode:not(.passage-result) .workspace>.learner-results,.passage-mode:not(.passage-result) .workspace>.learner-coach{display:none!important}
+.passage-mode:not(.passage-result) .workspace{grid-template-rows:auto;align-content:end}
+.passage-mode .heard-text{max-height:4.2em}
+#passageReview{margin-top:9px;border-top:1px solid #d6e5ef;padding-top:7px;font-size:13px;color:#315d7c}
+#passageReview summary{cursor:pointer;font-weight:700}#passageReview ul{padding-left:20px;margin:5px 0;line-height:1.6}
+@media(min-width:900px){.passage-mode:not(.passage-result) .reading-body{min-height:clamp(120px,28dvh,290px);justify-content:center}.passage-mode .workspace>.recording{grid-column:1/-1}.passage-mode .guide-stage[hidden]{display:none!important}}
+@media(max-width:899px){.passage-mode .passage-panel{padding:12px 10px;gap:8px}.reading-line{font-size:clamp(19px,4.6vw,31px);line-height:1.85}.reading-body{gap:8px}.passage-guide{font-size:10px;gap:4px 10px}.passage-mode .sentence-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.passage-mode .heard-text{font-size:14px}.passage-mode .practice .panelhead h2{font-size:17px}}

@@ -264,7 +264,7 @@ assert.equal(L14.take(store14,999),null);
 saved14='x'.repeat(12001);assert.equal(L14.take(store14),null);assert.equal(saved14,null);
 assert.equal(L14.launch('I speak English.','library',{sessionStorage:store14,location:{assign(){throw Error('failed')}}}).ok,false);assert.equal(saved14,null);
 assert.equal(A8.tokens('constructor')[0],'constructor');
-assert.throws(()=>A8.align(Array(41).fill('word'),'word'));
+assert.throws(()=>A8.align(Array(61).fill('word'),'word'));
 const as14=[];const sr14=A8.session(Local8,{kind:'audio',readyState:'live'},w8,x=>as14.push(x));Local8.last.onend();assert.equal(as14.at(-1).state,'unavailable');sr14.abort();
 const pr14=G12.controller({storage:store12});pr14.arm();pr14.complete();pr14.settle(ok12,k12);pr14.enable();pr14.forgetSession();assert.equal(Object.keys(pr14.getHistory()).length,0);assert.equal(pr14.isPersistent(),false);assert.ok(stored12.includes('85'));pr14.disable();
 assert.equal(V13.observation(snap13,{...rev13,consent:'yes'}),null);assert.ok(V13.csv([{...row13,device:'=1+1'}]).includes("'=1+1"));
@@ -439,7 +439,7 @@ assert.equal(flow.passageTemplates.length,3);
 for(const t of flow.passageTemplates){assert.equal(t.words.length,t.peaks.length);assert.ok(t.em.every(i=>i>=0&&i<t.words.length));assert.ok(t.words.length<=10&&t.duration>0);assert.ok(Number.isFinite(flow.target(t,.5)));}
 const hp162={};assert.equal(G12.add(hp162,G12.keyFor(8,'neutral',true,'basic'),90).best,90);
 assert.equal(G12.add(hp162,G12.keyFor(10,'neutral',true,'basic'),95).best,95);
-assert.equal(G12.add(hp162,G12.keyFor(11,'neutral',true,'basic'),95),null);
+assert.equal(G12.add(hp162,G12.keyFor(12,'neutral',true,'basic'),95),null);
 assert.equal(G12.add(hp162,G12.keyFor(0,'neutral',true,'basic'),88).previous,null);
 console.log('V16.2 authored passage targets and isolated sentence history passed');
 
@@ -448,3 +448,15 @@ assert.equal(N16.evidence({signal:{range:4},rhythm:{ok:true,pauses:[]},assessmen
 assert.equal(N16.evidence({signal:{range:3},rhythm:{ok:true,pauses:[{duration:.8},{duration:1.2},{duration:.3}]},assessment:{quality:{ok:true}}}),'声の高低幅 3.0 半音 ・ 長い休止 2 回（最長 1.2 秒）');
 assert.equal(N16.evidence({words:{state:'listening',confirmed:6,total:6}}),'');
 console.log('V16.2 evidence feedback does not infer word stress or report unreliable acoustic data');
+
+const P163=require('../copeak-prosody-passage.js'),p163=P163.combine(flow.passageTemplates);
+assert.equal(p163.words.length,19);assert.equal(p163.rows.length,3);assert.equal(p163.rows[1].start,7);
+assert.equal(A8.align(p163.words,p163.words.join(' ')).confirmed,19);
+assert.equal(A8.align(Array(60).fill("I'd"),Array(60).fill("I'd").join(' ')).confirmed,60);
+assert.equal(P163.review(p163,Array(19).fill('final'))[2].confirmed,6);
+assert.equal(P163.review(p163,Array(8).fill('final'))[1].confirmed,1);
+const g163=P163.group(Array(20).fill(flow.passageTemplates[0]));assert.equal(g163.flat().length,20);assert.ok(g163.every(g=>P163.combine(g).words.length<=60));
+assert.equal(G12.add({},G12.keyFor(11,'neutral',true,'basic'),95).best,95);
+const score163=N16.assess({...input16,template:p163,words:{state:'finished',complete:true,confirmed:19,total:19},signal:{...s16,span:12},rhythm:{...r16,span:12,pauses:[{duration:1.2}]},level:'advanced'});
+assert.equal(score163.level,'basic');assert.equal(score163.score,100);
+console.log('V16.3 full passage, extended alignment, bounded groups and passage pause goals passed');

@@ -9,7 +9,7 @@ function reading({words,rhythm,active,refining,demo,offline,expected,hasVoice,li
  const caption=recognized?words.confirmed+' / '+words.total+' 語が一致':words?.error==='consent-declined'?'音声認識を許可していません':words?.error==='unsupported'?'このブラウザは音声認識非対応':words?.error==='no-final-result'?'確定した文字起こしなし':words?.error==='not-allowed'||words?.error==='service-not-allowed'?'音声認識の許可を確認':words?.state==='unavailable'?'認識未確定・再挑戦':empty.caption;
  const usable=(offline||liveFallback)&&rhythm?.ok&&rhythm.coverage>=.8&&Number.isFinite(rhythm.span)&&rhythm.span>=1&&rhythm.span<=60;
  if(usable&&recognized&&Number.isInteger(words.finalWordCount)&&words.finalWordCount>0){const wpm=Math.round(60*words.finalWordCount/rhythm.span);return {...empty,accuracy,caption,wpm:wpm<=500?wpm:null,speedNote:wpm<=500?(offline?'認識語数 ÷ 発声区間（短文は参考）':'ライブ測定の参考WPM'):'認識語数または時間を確認できません'};}
- if(usable&&!recognized&&hasVoice&&Number.isInteger(expected)&&expected>0&&expected<=40&&rhythm.span>=Math.max(1,expected*.18)){
+ if(usable&&!recognized&&hasVoice&&Number.isInteger(expected)&&expected>0&&expected<=60&&rhythm.span>=Math.max(1,expected*.18)){
  const wpm=Math.round(60*expected/rhythm.span);return {...empty,accuracy,caption,wpm,estimated:true,speedNote:offline?'全文を読んだ場合の目安・単語未確認':'ライブ測定からの推定・単語未確認'};}
  return {...empty,accuracy,caption,speedNote:'十分な発声時間・認識語数が必要'};
 }

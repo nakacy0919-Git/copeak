@@ -28,7 +28,7 @@ function quality({signal,frames,rhythm,background,template}){
  return {ok:true,reason:separation===null?'発声前の雑音は未測定':'発声前と発声中の入力レベル差を確認',separation,coverage:signal.coverage};
 }
 function assess({template,pitch,signal,frames,rhythm,background,words,active=false,refining=false,demo=false,hasAudio=false,offline=false,custom=false,level:requested}){
- const mode=level(requested),profile=levels[mode],focus=(template?.em||[]).map(i=>template.words[i]).filter(Boolean).join('・');
+ const mode=template?.passage?'basic':level(requested),profile=levels[mode],focus=(template?.em||[]).map(i=>template.words[i]).filter(Boolean).join('・');
  const focusTip=focus?'「'+focus+'」に気持ちを込めて読んでみましょう。':'意味の中心になる語に気持ちを込めましょう。';
  const verified=words?.state==='finished'&&words.complete===true&&words.confirmed===template?.words?.length&&words.total===template?.words?.length;
  const wordGood=verified?'英文の全ての語が認識されました。':'';
@@ -44,15 +44,15 @@ function assess({template,pitch,signal,frames,rhythm,background,words,active=fal
  const span=signal.range;
  // Basic accepts a broad range of natural pitch variation. Extreme changes do not earn extra credit.
  const variation=clamp(Math.min(span/2.5,12/Math.max(span,.01)));
- const pausePenalty=rhythm.pauses.reduce((sum,p)=>sum+(finite(p.duration)?Math.max(0,p.duration-.65):0),0);
+ const pausePenalty=rhythm.pauses.reduce((sum,p)=>sum+(finite(p.duration)?Math.max(0,p.duration-(template?.passage?1.5:.65)):0),0);
  const flow=clamp(1-pausePenalty/Math.max(.8,rhythm.span*.4||.8));
  let score,components,good=wordGood,next=focusTip;
  if(mode==='basic'){
   components={variation:Math.round(variation*100),flow:Math.round(flow*100)};
   score=Math.round(70*variation+30*flow);
   if(variation>=.8)good='声の高低に変化をつけて読めています。';
-  else if(flow>=.9)good='長い休止が少なく、ひとまとまりで読めています。';
-  next=variation<.8?'声の高低に少し変化をつけてみましょう。'+focusTip:flow<.9?'短い英文を意味のまとまりでつないで読みましょう。':'次は強調する語を少し長く、明瞭に読んでみましょう。';
+  else if(flow>=.9)good=template?.passage?'長い休止が少なく、文章の流れを保てています。':'長い休止が少なく、ひとまとまりで読めています。';
+  next=variation<.8?(span>12?'声の高低が大きく変化しています。無理に上下させず自然に読みましょう。':'声の高低に少し変化をつけてみましょう。'+(template?.passage?'色付きの語を意識しましょう。':focusTip)):flow<.9?'意味のまとまりでつないで読みましょう。':'次は強調する語を少し長く、明瞭に読んでみましょう。';
  }else{
   if(!pitch?.ok||!finite(pitch.rangeScore)||!finite(pitch.shapeScore)||!Array.isArray(pitch.checks)||pitch.checks.length<10)return make('hold','比較区間不足','曲線を比較できる声の区間が足りません。もう一度読んでみましょう。',{quality:q});
   if(mode==='standard'){

@@ -1,10 +1,10 @@
 /* Local-first recognition; browser service only after explicit per-page consent. Word timestamps are unavailable. */
 (function(root){'use strict';
 const expansions={"i'd":["i","would"],"i'm":["i","am"],"i'll":["i","will"],"we're":["we","are"],"don't":["do","not"],"can't":["can","not"],"it's":["it","is"]};
-function tokens(text){return (String(text).slice(0,4096).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]).flatMap(w=>Object.prototype.hasOwnProperty.call(expansions,w)?expansions[w]:[w]).slice(0,128);}
+function tokens(text){return (String(text).slice(0,4096).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]).flatMap(w=>Object.prototype.hasOwnProperty.call(expansions,w)?expansions[w]:[w]).slice(0,256);}
 function align(words,finalText,interimText=''){
-if(!Array.isArray(words)||words.length>40||words.some(w=>typeof w!=='string'||w.length>100))throw Error('不正な練習英文');
-const expected=words.flatMap((w,index)=>tokens(w).map(token=>({token,index}))),final=tokens(finalText),interim=tokens(interimText).slice(0,128-final.length),heard=[...final,...interim],n=expected.length,m=heard.length;
+if(!Array.isArray(words)||words.length>60||words.some(w=>typeof w!=='string'||w.length>100))throw Error('不正な練習英文');
+const expected=words.flatMap((w,index)=>tokens(w).map(token=>({token,index}))),final=tokens(finalText),interim=tokens(interimText).slice(0,256-final.length),heard=[...final,...interim],n=expected.length,m=heard.length;
 const d=Array.from({length:n+1},()=>new Uint16Array(m+1)),op=Array.from({length:n+1},()=>new Uint8Array(m+1));
 for(let i=1;i<=n;i++){d[i][0]=i;op[i][0]=2;}for(let j=1;j<=m;j++){d[0][j]=j;op[0][j]=3;}
 for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const same=expected[i-1].token===heard[j-1],diag=d[i-1][j-1]+(same?0:2),del=d[i-1][j]+1,ins=d[i][j-1]+1;const best=Math.min(diag,del,ins);d[i][j]=best;op[i][j]=same&&diag===best?1:del===best?2:ins===best?3:4;}
