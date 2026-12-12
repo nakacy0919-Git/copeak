@@ -492,3 +492,8 @@ assert.ok(bt17.events.every((e,i)=>e.end>e.start&&(!i||e.start>=bt17.events[i-1]
 assert.ok(bt17.events.every(e=>e.word>=0&&e.word<19));
 assert.ok(B17.geometry(B17.word('Sunday',2).segments[0]).includes(' 4 '));
 console.log('V17 authored syllable spelling, stress guides, bounded rhythm timeline and unknown-word handling passed');
+
+for(const row of bp17)for(const w of row.items)for(const seg of w.segments){if(seg.nucleus){assert.ok(seg.nucleus[0]>=0&&seg.nucleus[1]<=seg.text.length);assert.ok(seg.level>0);}}
+const custom17=B17.plan({words:['unknownword','Sunday'],em:[0,1]},{imported:true});assert.equal(custom17[0].items[0].segments[0].level,0);assert.equal(custom17[0].items[1].segments[0].level,2);
+assert.equal(B17.position(bt17,bt17.events[0].end).segment,0);
+console.log('V17 nucleus bounds and imported word safety passed');

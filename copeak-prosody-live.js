@@ -43,14 +43,14 @@ let guideRaf=0,guideFrom=null,guideTo=null,guideShown=null,guideAt=0,guideMs=130
 const svgNS='http://www.w3.org/2000/svg';
 function svgEl(name,attrs){const el=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;}
 function beatWord(el,w,index){
- el.replaceChildren();el.classList.add('beat-word');el.setAttribute('aria-label',w.text);
+ el.replaceChildren();el.classList.add('beat-word');el.classList.toggle('beat-unknown-word',!w.known);const sr=document.createElement('span');sr.className='beat-sr';sr.textContent=w.text;el.append(sr);
  for(const [i,s] of w.segments.entries()){
   const seg=document.createElement('span');seg.className='beat-syllable beat-strength-'+s.level;seg.setAttribute('aria-hidden','true');
   const svg=svgEl('svg',{viewBox:'0 0 100 32',preserveAspectRatio:'none',class:'beat-arc','aria-hidden':'true'});
-  const d=B.geometry(s),fill=svgEl('path',{d:d+' L100 32 L0 32 Z',class:'beat-fill'}),path=svgEl('path',{d,class:'beat-path', 'vector-effect':'non-scaling-stroke'}),dot=svgEl('circle',{cx:0,cy:28,r:3.4,class:'beat-dot'});
-  svg.append(fill,path,dot);const txt=document.createElement('span');txt.className='beat-text';
+  const d=B.geometry(s),fill=svgEl('path',{d:d+' L100 32 L0 32 Z',class:'beat-fill'}),path=svgEl('path',{d,class:'beat-path', 'vector-effect':'non-scaling-stroke'}),dot=document.createElement('span');dot.className='beat-dot';
+  svg.append(fill,path);const txt=document.createElement('span');txt.className='beat-text';
   if(s.nucleus){const [a,b]=s.nucleus,n=document.createElement('span');n.className='beat-nucleus';n.textContent=s.text.slice(a,b);txt.append(document.createTextNode(s.text.slice(0,a)),n,document.createTextNode(s.text.slice(b)));}else txt.textContent=s.text;
-  seg.append(svg,txt);el.append(seg);beatNodes.set(index+':'+i,{seg,path,dot,svg});
+  seg.append(svg,dot,txt);el.append(seg);beatNodes.set(index+':'+i,{seg,path,dot,svg});
  }
 }
 function buildBeat(t=current()){
@@ -71,9 +71,9 @@ function syncBeatUI(){
  $('beatPitchOption').textContent=long?'本文のみ':'Pitch Guide';$('beatBothOption').hidden=long;
  $('beatMode').value=beatMode;
  const locked=$('sentenceSelect').disabled;
- $('beatPlay').disabled=locked||!enabled||!beatNodes.size;$('beatSpeed').disabled=locked||!!beatTimeline;
+ $('beatPlay').disabled=locked||!enabled||!beatNodes.size||!beatRows.some(row=>row.items.some(w=>w.known&&w.segments.some(s=>s.level>0)));$('beatSpeed').disabled=locked||!!beatTimeline;
  $('beatMode').disabled=locked;$('beatTools').hidden=!enabled;
- $('beatHint').textContent=long?'色付きの音節を少し長く、機能語は軽く。赤い山はリズムの一例です。':'赤い山は強勢の例。母音を中心に少し長く、明瞭に読みましょう。';
+ $('beatHint').textContent=custom?'登録済み語の強勢位置を参考にした自動提案です。':long?'色付きの音節を少し長く、機能語は軽く。赤い山はリズムの一例です。':'赤い山は強勢の例。母音を中心に少し長く、明瞭に読みましょう。';
  if(locked&&beatTimeline)stopBeat();
 }
 function updateBeatWords(){if(passageActive())return;for(const el of $('beatWords').children){const state=wordResult?.states?.[Number(el.dataset.word)];el.classList.toggle('read-confirmed',!demoActive&&state==='final');el.classList.toggle('read-pending',!demoActive&&state==='interim');}}
@@ -90,7 +90,7 @@ function beatTick(now){
  if(elapsed>=beatTimeline.duration){stopBeat(true);return;}
  const p=B.position(beatTimeline,elapsed),next=p?beatNodes.get(p.word+':'+p.segment):null;
  if(next!==beatCurrent){beatCurrent?.seg.classList.remove('beat-active');beatCurrent=next||null;beatCurrent?.seg.classList.add('beat-active');}
- if(next&&p&&!reduced()){try{const v=next.path.getPointAtLength(next.path.getTotalLength()*p.progress);next.dot.setAttribute('cx',v.x);next.dot.setAttribute('cy',v.y);}catch{}}
+ if(next&&p&&!reduced()){try{const v=next.path.getPointAtLength(next.path.getTotalLength()*p.progress);next.dot.style.left=v.x+'%';next.dot.style.top=(v.y/32*.74)+'em';}catch{}}
  $('beatProgress').value=100*elapsed/beatTimeline.duration;beatRaf=requestAnimationFrame(beatTick);
 }
 function playBeat(){

@@ -46,3 +46,13 @@ body.beat-enabled:not(.passage-mode) #guideStage[hidden]~.voice-start{display:no
 body.beat-enabled:not(.passage-mode):has(#guideStage[hidden]) .line-footer{display:none}
 @media(max-width:899px){.beat-toolbar{gap:6px;padding:4px 0}.beat-mode-label>span{display:none}.beat-tools{gap:5px}.beat-toolbar select,.beat-tools #beatPlay{min-height:38px}.beat-panel{padding:8px 9px}.beat-words{font-size:clamp(20px,5.3vw,32px);gap:8px 10px;justify-content:center}.beat-key{font-size:10px}.beat-enabled .reading-body{gap:7px}.beat-enabled .reading-line{line-height:1.6}#beatProgress{width:48px}#beatStatus{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.beat-text,.beat-fill{transition:none}.beat-dot{display:none}}
+
+/* Keep words intact across lines; screen readers get one complete word. */
+.beat-word{position:relative}
+.beat-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.beat-syllable .beat-dot{position:absolute;left:0;top:.65em;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:#ce4e3f;box-shadow:0 0 5px #ed7969b0;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.beat-unknown-word .beat-arc,.beat-unknown-word .beat-dot{visibility:hidden}
+.beat-unknown-word .beat-text{color:inherit}
+.beat-unknown-word .beat-active .beat-text{background:none;box-shadow:none}
+body:not(.beat-enabled) .reading-word .beat-dot{display:none}
+@media(max-width:899px){.beat-syllable .beat-dot{width:6px;height:6px}.beat-words{row-gap:10px}.beat-enabled .reading-line{overflow-wrap:normal}.beat-enabled .reading-word{max-width:100%;white-space:normal}.beat-enabled .reading-word.beat-unknown-word{display:inline;overflow-wrap:anywhere}.beat-enabled .beat-unknown-word .beat-syllable{display:inline;padding-top:0}.beat-enabled .beat-unknown-word .beat-text{display:inline;overflow-wrap:anywhere}}
