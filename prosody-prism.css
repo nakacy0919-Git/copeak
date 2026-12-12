@@ -137,3 +137,6 @@ main{position:relative;z-index:1;max-width:1600px;gap:9px}
 /* V16 learning level selector, compact across layouts */
 .level-actions{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;justify-content:flex-end}.level-actions select{min-height:36px;max-width:100%;font-size:13px;font-weight:750;padding:6px 10px;border-radius:11px;background:linear-gradient(180deg,#fff,#e9f5ff);color:#205a81;border:1px solid #c3ddeb}.level-actions select:focus-visible{outline:3px solid #80b9e2;outline-offset:2px}.goal-detail{border:1px solid #cbddec;border-radius:10px;background:#f0f7ff;padding:8px;margin:8px 0}.goal-detail h3{margin:0 0 5px}.goal-detail p{margin:4px 0;line-height:1.4}.learner-coach .coach-good{overflow-wrap:anywhere}
 @media(min-width:900px) and (max-width:1200px){.level-actions{gap:4px}.level-actions select{font-size:11px;padding:5px 6px;min-height:32px}.result-title h2{font-size:16px}}
+
+/* V16.1: legend differentiates measured pitch and display-only interpolation. */
+.learner-legend b:nth-child(2){color:#b97815}.learner-legend .bridge-legend{color:#926d31;font-weight:600}.learner-legend .bridge-legend::before{content:'';display:inline-block;width:14px;height:3px;border-radius:2px;background:#dfb65b;margin:0 4px 2px 3px;vertical-align:middle}

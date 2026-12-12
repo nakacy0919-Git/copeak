@@ -39,7 +39,7 @@ clean.push({...f,v});}
 if(!clean.length)return empty;
 const center=quantile(clean.map(f=>f.v),.5),origin=clean[0].t,points=[];let prev=null,last=-1;
 for(let i=0;i<clean.length;i++){const f=clean[i],t=f.t-origin,neighbors=clean.slice(Math.max(0,i-3),i+4).filter(g=>Math.abs(g.t-f.t)<=.11).map(g=>g.v-center);let st=.4*(f.v-center)+.6*quantile(neighbors,.5);const dt=t-last;if(prev!==null&&dt<=.09)st=prev+.52*(st-prev);const gap=prev!==null&&dt>.065;points.push({t,st,breakBefore:prev!==null&&dt>.26,interpolated:gap&&dt<=.26});prev=st;last=t;}
-const vals=points.map(p=>p.st),span=points.at(-1).t+.025,voiced=clean.length*.025;return {base:2**(center/12),points,range:quantile(vals,.9)-quantile(vals,.1),voiced,confidence:quantile(clean.map(f=>f.confidence),.5),span,coverage:Math.min(1,voiced/Math.max(.025,span)),corrected};}
+const vals=points.map(p=>p.st),span=points.at(-1).t+.025,voiced=clean.length*.025;return {base:2**(center/12),points,range:quantile(vals,.9)-quantile(vals,.1),voiced,confidence:quantile(clean.map(f=>f.confidence),.5),span,coverage:Math.min(1,voiced/Math.max(.025,span)),corrected,origin};}
 function evaluate(t,d,final=false){
 const span=d.span||0,duration=final?span:Math.max(t.duration,span);
 // Duration is only a plausibility guard, never a word-completeness claim.

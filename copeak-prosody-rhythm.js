@@ -26,7 +26,7 @@ function analyze(frames,stress){
  const pauseSeconds=pauses.reduce((s,p)=>s+p.duration,0),unknownSeconds=unknown.reduce((s,p)=>s+p.duration,0);
  const regions=(stress?.ok&&Array.isArray(stress.regions)?stress.regions:[]).filter(p=>Number.isFinite(p.peakTime)&&p.peakTime>=0&&p.peakTime<=span&&Number.isFinite(p.duration)&&p.duration>0).sort((a,b)=>a.peakTime-b.peakTime);
  const intervals=[];for(let i=1;i<regions.length;i++){const a=regions[i-1].peakTime,b=regions[i].peakTime;if(b>a&&groups.some(g=>a>=g.start&&b<g.end))intervals.push({start:a,end:b,duration:b-a});}
- return {ok:true,reason:'音響的な区間・低エネルギー休止の参考測定',span,pauses,groups,unknown,intervals,pauseSeconds,activeSeconds:Math.max(0,span-pauseSeconds-unknownSeconds),coverage,medianInterval:q(intervals.map(p=>p.duration),.5),medianRegion:q(regions.map(p=>p.duration),.5),gate};
+ return {ok:true,reason:'音響的な区間・低エネルギー休止の参考測定',span,origin,pauses,groups,unknown,intervals,pauseSeconds,activeSeconds:Math.max(0,span-pauseSeconds-unknownSeconds),coverage,medianInterval:q(intervals.map(p=>p.duration),.5),medianRegion:q(regions.map(p=>p.duration),.5),gate};
 }
 const guides=[
  'I really want to visit Canada.｜ひとまとまりで読む練習。to は軽く短く。',
