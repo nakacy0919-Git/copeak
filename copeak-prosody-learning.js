@@ -74,11 +74,11 @@ function assess({template,pitch,signal,frames,rhythm,background,words,active=fal
  return make('goal',verified?'練習目標の達成度':'練習参考値・全文未確認',next,{quality:q,showScore:true,score:Math.round(Math.max(0,Math.min(100,score))),components,good,offline});
 }
 // Concrete descriptive evidence, not word-aligned stress or a new score.
-function evidence({signal,rhythm,assessment,words}){
+function evidence({signal,rhythm,assessment,words,passage=false}){
  const parts=[];
  if(words?.state==='finished'&&Number.isInteger(words.confirmed)&&Number.isInteger(words.total)&&words.total>0)parts.push(words.confirmed+' / '+words.total+' 語を確認');
  if(assessment?.quality?.ok&&finite(signal?.range)&&signal.range>=0)parts.push('声の高低幅 '+signal.range.toFixed(1)+' 半音');
- if(assessment?.quality?.ok&&rhythm?.ok&&Array.isArray(rhythm.pauses)){const long=rhythm.pauses.filter(p=>finite(p.duration)&&p.duration>=.65);parts.push(long.length?'長い休止 '+long.length+' 回（最長 '+Math.max(...long.map(p=>p.duration)).toFixed(1)+' 秒）':'長い休止なし');}
+ if(assessment?.quality?.ok&&rhythm?.ok&&Array.isArray(rhythm.pauses)){const long=rhythm.pauses.filter(p=>finite(p.duration)&&p.duration>=(passage?1.5:.65));parts.push(long.length?'長い休止 '+long.length+' 回（最長 '+Math.max(...long.map(p=>p.duration)).toFixed(1)+' 秒）':'長い休止なし');}
  return parts.join(' ・ ');
 }
 const api={levels,level,quality,assess,evidence};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakLearning=api;

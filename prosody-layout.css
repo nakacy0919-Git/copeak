@@ -77,3 +77,5 @@
 #passageReview summary{cursor:pointer;font-weight:700}#passageReview ul{padding-left:20px;margin:5px 0;line-height:1.6}
 @media(min-width:900px){.passage-mode:not(.passage-result) .reading-body{min-height:clamp(120px,28dvh,290px);justify-content:center}.passage-mode .workspace>.recording{grid-column:1/-1}.passage-mode .guide-stage[hidden]{display:none!important}}
 @media(max-width:899px){.passage-mode .passage-panel{padding:12px 10px;gap:8px}.reading-line{font-size:clamp(19px,4.6vw,31px);line-height:1.85}.reading-body{gap:8px}.passage-guide{font-size:10px;gap:4px 10px}.passage-mode .sentence-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.passage-mode .heard-text{font-size:14px}.passage-mode .practice .panelhead h2{font-size:17px}}
+
+#passageResultLink{border:1px solid #bfdfeb;background:#e7f7ff;color:#126b86;padding:6px 12px;border-radius:10px;font-weight:750;min-height:36px}.passage-mode .learner-results{scroll-margin-top:12px}.passage-mode .detailed-graphs .legend .cyan,.passage-mode .detailed-graphs .hitlegend{display:none}.passage-mode .reading-body{user-select:text}

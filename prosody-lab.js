@@ -56,7 +56,7 @@ function startWords(s,token){
    if(mode==='local'&&result.state==='unavailable'&&['start-failed','language-not-supported','service-not-allowed','audio-capture'].includes(result.error))localFailed=true;
    ended=true;wordSession=finishingWords=null;controls();
   }
- },{mode,consent:browserConsent===true});if(!ended)wordSession=session;
+ },{mode,consent:browserConsent===true,passage:window.CopeakLive?.isPassage()===true});if(!ended)wordSession=session;
  }catch{if(mode==='local')localFailed=true;window.CopeakLive?.setWordResult({...W.align(words,''),state:'unavailable',error:'start-failed',source:mode},'音声認識を開始できませんでした');}
 }
 function metadata(blob){return new Promise((resolve,reject)=>{const audio=document.createElement('audio'),url=URL.createObjectURL(blob);let done=false;const finish=(err,d)=>{if(done)return;done=true;clearTimeout(timeout);audio.onloadedmetadata=audio.onerror=null;audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url);err?reject(err):resolve(d);};const timeout=setTimeout(()=>finish(Error('音声の情報を確認できませんでした。')),8000);audio.preload='metadata';audio.onloadedmetadata=()=>{const d=audio.duration;if(!Number.isFinite(d)||d<.5||d>60)finish(Error('長さを確認できる0.5〜60秒の音声を使用してください。'));else finish(null,d);};audio.onerror=()=>finish(Error('対応していない音声形式です。'));audio.src=url;});}

@@ -457,6 +457,15 @@ assert.equal(P163.review(p163,Array(19).fill('final'))[2].confirmed,6);
 assert.equal(P163.review(p163,Array(8).fill('final'))[1].confirmed,1);
 const g163=P163.group(Array(20).fill(flow.passageTemplates[0]));assert.equal(g163.flat().length,20);assert.ok(g163.every(g=>P163.combine(g).words.length<=60));
 assert.equal(G12.add({},G12.keyFor(11,'neutral',true,'basic'),95).best,95);
-const score163=N16.assess({...input16,template:p163,words:{state:'finished',complete:true,confirmed:19,total:19},signal:{...s16,span:12},rhythm:{...r16,span:12,pauses:[{duration:1.2}]},level:'advanced'});
+const score163=N16.assess({...input16,template:p163,words:{state:'finished',complete:true,confirmed:19,total:19},signal:{...s16,points:s16.points.map(p=>({...p,t:p.t*4})),span:12},rhythm:{...r16,span:12,pauses:[{duration:1.2}]},level:'advanced'});
 assert.equal(score163.level,'basic');assert.equal(score163.score,100);
 console.log('V16.3 full passage, extended alignment, bounded groups and passage pause goals passed');
+
+let events163=[];const ses163=A8.session(Browser158,tr158,p163.words,x=>events163.push(x),{mode:'browser',consent:true,passage:true});
+Browser158.last.onresult({results:[res156(p163.rows[0].words.join(' '),true)]});Browser158.last.onend();
+assert.equal(events163.at(-1).state,'listening');assert.equal(events163.at(-1).confirmed,7);
+Browser158.last.onresult({results:[res156(p163.words.slice(7).join(' '),true)]});ses163.finish();
+assert.equal(events163.at(-1).state,'finished');assert.equal(events163.at(-1).confirmed,19);
+assert.equal(events163.at(-1).transcript,p163.words.join(' '));
+assert.equal(N16.evidence({passage:true,assessment:{quality:{ok:true}},rhythm:{ok:true,pauses:[{duration:1.2}]}}),'長い休止なし');
+console.log('V16.3 resumed continuous passage recognition and passage-specific pause evidence passed');
