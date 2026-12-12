@@ -1,0 +1,82 @@
+/* V15.7 — mobile layout isolation. Desktop visuals and scoring are unchanged. */
+/* Legacy .metrics align-items:start at <=1050px collapses intrinsic-width
+   containers when their children use inline-size containment. */
+@media(max-width:1050px){
+ .workspace>.learner-results{align-items:stretch;min-width:0}
+ .learner-results>.scorehero.learner-gauges{width:100%;min-width:0;align-self:stretch}
+ .learner-results>.result-heading,.learner-results>.game-summary{min-width:0;width:100%}
+ .learner-gauge{min-width:0;width:100%}
+}
+@media(max-width:899px){
+ main{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:100%;height:auto;min-height:100dvh;gap:8px;padding:8px max(8px,env(safe-area-inset-right)) calc(180px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .top,.practice,.workspace{width:100%;min-width:0;max-width:100%}
+ .top{flex-wrap:wrap;gap:6px}.brand{min-width:0;gap:6px}.brand>div{min-width:0}.brand svg{flex:none;width:32px;height:32px}.wordmark{font-size:clamp(14px,3.8vw,21px);line-height:1.2}.topright{flex-wrap:wrap;gap:4px}.topright a{white-space:nowrap}
+ .panel.practice{padding:10px;flex:none}
+ .practice .panelhead{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
+ .practice .panelhead h2{font-size:18px}
+ .sentence-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;min-width:0;gap:6px;align-items:stretch}
+ .sentence-controls .demo-button{width:100%;min-width:0;min-height:40px;white-space:normal}
+ .lesson-nav{justify-content:center;min-width:0;gap:3px}
+ .lesson-nav button{flex:none;min-width:28px}
+ .sentence-controls .picker-wrap{min-width:0;width:100%;max-width:none}
+ .sentence-controls .premium-picker,.sentence-controls select{width:100%;min-width:0;max-width:none;min-height:42px}
+ .sentence-controls .picker-wrap:has(>#focusPicker[hidden]):has(>#focusMode[hidden]){display:none}
+ .sentence-controls #standardBack:not([hidden]){grid-column:1/-1}
+ .guide-stage{min-height:clamp(108px,18dvh,158px);margin:4px 0 2px;padding-inline:4px}
+ .guide-words{font-size:clamp(11px,3.7vw,24px);gap:1px;letter-spacing:-.4px;min-width:0}
+ .guide-words>*{min-width:0;padding-inline:1px}
+ .guide-words.custom-words{font-size:clamp(8px,calc(55vw / var(--custom-count)),18px)}
+ .voice-start[hidden]{display:none!important}
+ .heard-row{min-width:0;gap:6px;border-radius:12px;margin-top:5px;padding:7px}
+ .heard-text,.heard-text.has-text{min-width:0;font-size:14px;overflow-wrap:anywhere}
+ .heard-label{font-size:11px;padding-right:6px;gap:4px}
+ .heard-state{font-size:10px;padding:2px 5px}
+ .line-footer{flex-wrap:wrap;gap:4px;font-size:10px}
+ .workspace{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-height:0;margin:0;flex:none}
+ .workspace>.learner-results,.workspace>.learner-coach{display:flex;flex-direction:column;align-items:stretch;align-self:stretch;width:100%;min-width:0;max-width:100%;height:auto;min-height:0;overflow:visible;flex:none;padding:10px;grid-area:auto}
+ .workspace>.learner-results{order:1}
+ .workspace>.learner-coach{order:2}
+ .result-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+ .result-title{min-width:0;flex-wrap:wrap;gap:5px}
+ .result-title h2{font-size:17px;white-space:nowrap}
+ #scorePhase:empty{display:none}
+ .result-heading #detailsOpen{margin:0;min-height:40px;flex:none;font-size:12px}
+ .learner-results>.scorehero.learner-gauges{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-items:stretch;align-content:start;justify-items:stretch;flex:none;width:100%;max-width:100%;min-width:0;padding:2px 0;gap:6px;margin:6px 0}
+ .learner-results .learner-gauge,.learner-results .learner-gauge+.learner-gauge{container-type:normal;display:grid;grid-template-columns:minmax(90px,36%) minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:center;align-items:center;justify-items:start;width:100%;min-width:0;max-width:100%;min-height:96px;padding:8px 10px;gap:2px 10px;border-radius:12px;text-align:left}
+ .learner-results .learner-gauge .gauge-figure{grid-column:1;grid-row:1/5;width:100%;max-width:136px;aspect-ratio:200/115;justify-self:center;align-self:center;margin:0;flex:none}
+ .learner-results .learner-gauge .gauge-figure svg{display:block;width:100%;height:100%}
+ .learner-results .learner-gauge .gauge-figure strong,.learner-results .learner-gauge #matchValue,.learner-results .learner-gauge #matchValue:not(.great){font-size:clamp(24px,7vw,34px);letter-spacing:-1px;line-height:1;text-align:center;white-space:nowrap;overflow-wrap:normal}
+ .learner-results .learner-gauge .gauge-name{grid-column:2;grid-row:1;justify-content:flex-start;font-size:16px;white-space:nowrap;gap:5px;max-width:100%}
+ .learner-results .learner-gauge .gauge-icon{width:16px;height:16px;flex:none}
+ .learner-results .learner-gauge .gauge-caption{grid-column:2;grid-row:2;font-size:12px;line-height:1.3;white-space:normal}
+ .learner-results .learner-gauge small{grid-column:2;grid-row:3;min-height:0;min-width:0;max-width:100%;font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+ .learner-results #accuracySetup{grid-column:2;grid-row:4;font-size:11px;min-height:32px;max-width:100%;white-space:normal}
+ .learner-results .game-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px 10px}
+ .game-result{flex-basis:100%;font-size:11px}.game-stats{flex-wrap:wrap}.game-sound{font-size:11px}
+ .learner-coach .quick-feedback,.learner-coach .quick-feedback .lower{width:100%;min-width:0;display:flex;flex-direction:column;gap:6px}
+ .learner-coach .quick-feedback .panel{width:100%;min-width:0}
+ .learner-coach .quick-feedback h2{font-size:17px}
+ .learner-coach .quick-feedback p{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+ .learner-coach .notes p{font-size:14px}
+ .workspace>.recording{order:3;position:fixed;z-index:5;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:auto;min-width:0;max-width:none;grid-area:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px;padding:8px;align-items:center;background:linear-gradient(150deg,#fff,#eef8ff);box-shadow:0 -3px 20px #1a57872c;border-radius:16px}
+ .workspace>.recording #record{grid-area:1/1/2/3;width:100%;min-height:48px;font-size:18px;white-space:normal}
+ .workspace>.recording .buttonrow{grid-area:2/1;display:block;width:100%;min-width:0;margin:0}
+ .workspace>.recording #replay{width:100%;min-height:40px;font-size:13px}
+ .workspace>.recording #clear{grid-area:2/2;width:100%;min-width:0;min-height:40px;font-size:12px;white-space:normal;line-height:1.25;padding:5px}
+ .workspace>.recording #status{grid-area:3/1/4/3;min-width:0;min-height:0;max-height:2.7em;overflow:auto;font-size:11px;line-height:1.3;margin:0}
+}
+@media(max-width:359px){
+ .learner-results .learner-gauge,.learner-results .learner-gauge+.learner-gauge{grid-template-columns:minmax(80px,34%) minmax(0,1fr);padding:7px;column-gap:7px}
+ .learner-results .learner-gauge .gauge-name{font-size:14px}
+ .learner-results .learner-gauge .gauge-figure strong,.learner-results .learner-gauge #matchValue,.learner-results .learner-gauge #matchValue:not(.great){font-size:23px}
+ .heard-label .heading-icon{display:none}
+}
+/* Landscape phones: keep controls reachable without covering a short viewport. */
+@media(max-width:899px) and (orientation:landscape) and (max-height:450px){
+ main{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .workspace>.recording{position:static;order:0;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto}
+ .workspace>.recording #record{grid-area:1/2}
+ .workspace>.recording .buttonrow{grid-area:1/1}
+ .workspace>.recording #clear{grid-area:1/3}
+ .workspace>.recording #status{grid-area:2/1/3/4}
+}
