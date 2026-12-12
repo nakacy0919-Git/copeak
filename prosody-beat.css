@@ -1,0 +1,48 @@
+/* V17: beat notation, separate from the pitch canvas. */
+.beat-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 13px;padding:5px 0 7px;color:#536d83;min-width:0}
+.beat-mode-label{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700}
+.beat-mode-label>span{font-size:10px;letter-spacing:1px;color:#627c91;white-space:nowrap}
+.beat-toolbar select{font-size:12px;min-height:36px;color:#274d6b;padding:5px 10px;border:1px solid #cbdfea;border-radius:10px;background:#fff}
+.beat-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.beat-tools #beatPlay{background:linear-gradient(130deg,#fff3ee,#ffe2d8);color:#a63e2e;border:1px solid #efb5a6;border-radius:20px;padding:7px 14px;font-weight:750;min-height:36px;box-shadow:0 2px 6px #a63e2e10}
+.beat-tools #beatPlay[aria-pressed=true]{background:#c45142;color:#fff}
+#beatProgress{width:74px;height:6px;accent-color:#cf594a}
+#beatStatus,#beatHint,#beatUnknown{font-size:11px;line-height:1.35}
+#beatHint{flex:1 1 240px}
+#beatUnknown{color:#95651f}
+.beat-panel{border-radius:16px;border:1px solid #d5e8f2;background:linear-gradient(155deg,#f0f9ff,#fff 85%);padding:10px 16px;min-width:0}
+.beat-words{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-around;gap:4px 16px;padding:4px 0 9px;font-size:clamp(22px,3.5vw,49px);font-weight:600;color:#21445e;line-height:1.35}
+.beat-token,.beat-enabled .reading-word{display:inline-flex;align-items:end;white-space:nowrap;gap:0;vertical-align:bottom;max-width:100%;border-radius:7px}
+.beat-syllable{position:relative;display:inline-flex;flex-direction:column;align-items:stretch;min-width:0;padding-top:.82em;line-height:1.2;isolation:isolate}
+.beat-text{position:relative;display:block;z-index:1}
+.beat-arc{position:absolute;top:0;left:0;width:100%;height:.74em;overflow:visible;pointer-events:none}
+.beat-path{fill:none;stroke:#c6a099;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.beat-fill{fill:#e87a6920;opacity:0}
+.beat-strength-1 .beat-path{stroke:#de7564;stroke-width:2.2}
+.beat-strength-2 .beat-path{stroke:#c84637;stroke-width:2.8}
+.beat-strength-1 .beat-fill,.beat-strength-2 .beat-fill{opacity:1}
+.beat-strength-1 .beat-text{color:#7e4237;font-weight:700}
+.beat-strength-2 .beat-text{color:#963c28;font-weight:800}
+.beat-nucleus{background:#ffe6c6;border-radius:4px;text-decoration:underline;text-decoration-color:#d9784a;text-underline-offset:.11em;text-decoration-thickness:1.5px}
+.beat-dot{fill:#ce4e3f;stroke:white;stroke-width:1;opacity:0}
+.beat-active .beat-dot{opacity:1}
+.beat-active .beat-text{background:#ffe8dc;border-radius:5px;box-shadow:0 0 0 3px #f4af9a45}
+.beat-active .beat-path{stroke:#c34231;stroke-width:3}
+.beat-active .beat-fill{fill:#e5735b55;opacity:1}
+.beat-text,.beat-fill{transition:background-color .18s,box-shadow .18s,fill .18s}
+.beat-key{display:flex;gap:6px 16px;flex-wrap:wrap;color:#76564e;font-size:11px}
+.beat-enabled .reading-word.accent-word{padding:0;background:none;color:inherit;font-weight:inherit}
+.beat-enabled .reading-line{line-height:1.65}
+.beat-enabled .reading-body{gap:10px}
+.beat-enabled .reading-word{margin-bottom:.1em}
+body:not(.beat-enabled) .reading-word .beat-syllable{display:inline;padding:0}
+body:not(.beat-enabled) .reading-word .beat-arc{display:none}
+body:not(.beat-enabled) .reading-word .beat-text{display:inline;color:inherit;font-weight:inherit}
+body:not(.beat-enabled) .reading-word .beat-nucleus{background:none;text-decoration:none}
+.beat-enabled .read-confirmed{text-decoration:none}.beat-enabled .read-confirmed .beat-text{text-decoration:underline;text-decoration-color:#43ae88;text-underline-offset:.2em;text-decoration-thickness:.07em}
+.beat-enabled .read-pending .beat-text{text-decoration:underline dotted #83a9bb;text-underline-offset:.2em}
+.beat-enabled .read-unconfirmed .beat-text{text-decoration:underline dotted #b78952;text-underline-offset:.2em}
+body.beat-enabled:not(.passage-mode) #guideStage[hidden]~.voice-start{display:none}
+body.beat-enabled:not(.passage-mode):has(#guideStage[hidden]) .line-footer{display:none}
+@media(max-width:899px){.beat-toolbar{gap:6px;padding:4px 0}.beat-mode-label>span{display:none}.beat-tools{gap:5px}.beat-toolbar select,.beat-tools #beatPlay{min-height:38px}.beat-panel{padding:8px 9px}.beat-words{font-size:clamp(20px,5.3vw,32px);gap:8px 10px;justify-content:center}.beat-key{font-size:10px}.beat-enabled .reading-body{gap:7px}.beat-enabled .reading-line{line-height:1.6}#beatProgress{width:48px}#beatStatus{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.beat-text,.beat-fill{transition:none}.beat-dot{display:none}}

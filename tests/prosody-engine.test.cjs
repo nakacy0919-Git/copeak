@@ -469,3 +469,26 @@ assert.equal(events163.at(-1).state,'finished');assert.equal(events163.at(-1).co
 assert.equal(events163.at(-1).transcript,p163.words.join(' '));
 assert.equal(N16.evidence({passage:true,assessment:{quality:{ok:true}},rhythm:{ok:true,pauses:[{duration:1.2}]}}),'長い休止なし');
 console.log('V16.3 resumed continuous passage recognition and passage-specific pause evidence passed');
+
+const B17=require('../copeak-prosody-beat.js');
+assert.equal(B17.word('Sunday,',2).segments.map(s=>s.text).join(''),'Sunday,');
+assert.equal(B17.word('Sunday,',2).segments[0].level,2);
+assert.equal(B17.word('Sunday,',2).segments[1].level,0);
+assert.equal(B17.word('wonderful',2).segments[0].level,2);
+assert.equal(B17.word('together.',2).segments[1].level,2);
+assert.equal(B17.word('Canada.',2).segments[0].text,'Ca');
+assert.equal(B17.word('unknownword',2).known,false);
+assert.equal(B17.word('I’d',0).segments.map(s=>s.text).join(''),'I’d');
+const bp17=B17.plan(P163.combine(flow.passageTemplates));
+assert.equal(bp17[0].items[0].segments[0].level,1);
+assert.equal(bp17[0].items[2].segments[0].level,0);
+assert.equal(bp17[0].items[1].segments[0].level,2);
+assert.equal(B17.plan(flow.practiceTemplate(0,'subject'))[0].items[0].segments[0].level,2);
+assert.equal(B17.plan(flow.passageTemplates[0],{imported:true})[0].items[0].segments[0].level,0);
+for(const t of [...flow.templates,...flow.passageTemplates])for(const w of t.words){const b=B17.word(w,2);assert.ok(b.known);assert.equal(b.segments.map(s=>s.text).join(''),w);}
+const bt17=B17.timeline(bp17),slow17=B17.timeline(bp17,.75);
+assert.ok(slow17.duration>bt17.duration);assert.equal(B17.position(bt17,0).word,0);assert.equal(B17.position(bt17,bt17.duration),null);
+assert.ok(bt17.events.every((e,i)=>e.end>e.start&&(!i||e.start>=bt17.events[i-1].end)));
+assert.ok(bt17.events.every(e=>e.word>=0&&e.word<19));
+assert.ok(B17.geometry(B17.word('Sunday',2).segments[0]).includes(' 4 '));
+console.log('V17 authored syllable spelling, stress guides, bounded rhythm timeline and unknown-word handling passed');
