@@ -509,3 +509,8 @@ assert.equal(e18({step:4}).state,'review');assert.equal(e18({step:4,self:true}).
 assert.equal(e18({step:4,self:true,hasAudio:false}).state,'idle');assert.equal(J18.stage(5),1);
 const hist18=J18.controller(null);hist18.record('s0:neutral:1',e18({}));hist18.record('s0:neutral:2',e18({step:2}));hist18.record('s0:neutral:2',e18({step:2,rhythm:{...base18.rhythm,pauses:[{duration:1}]}}));assert.equal(hist18.get('s0:neutral:2').best,0);assert.equal(hist18.get('s0:neutral:1').best,100);assert.equal(hist18.get('s0:neutral:4'),null);hist18.record('s0:neutral:4',e18({step:4,self:true}));assert.equal(hist18.get('s0:neutral:4').best,null);assert.equal(hist18.get('s0:neutral:4').cleared,true);
 console.log('V18 stage-specific evidence, self-review, isolated best and no speed threshold passed');
+
+assert.equal(J18.chunks(0,['I','really','want','to','visit','Canada.']).filter(w=>w.breakAfter)[0].text,'want');
+assert.equal(e18({step:2,template:{...base18.template,passage:true},rhythm:{...base18.rhythm,pauses:[{duration:1.2}]}}).state,'clear');
+const saved18=new Map(),storage18={getItem:k=>saved18.get(k)||null,setItem:(k,v)=>saved18.set(k,v),removeItem:k=>saved18.delete(k)};const c18=J18.controller(storage18);c18.record('s0:neutral:1',e18({}));assert.equal(saved18.size,0);assert.equal(c18.enable(),true);assert.equal(saved18.size,1);const c182=J18.controller(storage18);assert.equal(c182.enable(),true);assert.equal(c182.get('s0:neutral:1').best,100);assert.equal(c182.disable(),true);assert.equal(saved18.size,0);
+console.log('V18 optional local persistence and stage-specific passage pause allowance passed');

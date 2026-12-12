@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const stages=[
  ['Accuracy','正しく読む','単語を飛ばさず、ゆっくりでも最後まで読もう。'],
- ['Fluency','滑らかに読む','意味のまとまりで語をつなげよう。速さを競う必要はありません。'],
+ ['Fluency','滑らかに読む','意味のまとまりで語をつなげよう。/ は区切りの例で、必ず止まる必要はありません。'],
  ['Intonation','抑揚をつけて読む','声の上がり下がりを意識しよう。曲線は読み方の一例です。'],
  ['Expression','表現豊かに読む','大切な語を少し長く、明瞭に。気持ちや意味を伝えよう。']
 ];
@@ -25,7 +25,7 @@ function evaluate({step,metrics,words,rhythm,assessment,signal,template,finished
  const v=clamp(100*Math.min(signal.range/2.5,12/Math.max(.01,signal.range)));
  return out(v>=80?'clear':'practice',v>=80?'高低の変化を確認！':'高低を意識してみよう',v>=80?'次は大切な語に気持ちを込めよう。':signal.range>12?'無理に声を上下させず自然に読もう。':'声の高低に少し変化をつけよう。',v);
 }
-const cuts=[[1],[1],[],[],[2],[2],[],[1]];
+const cuts=[[2],[1],[],[],[2],[3],[],[1]];
 function chunks(index,words){return words.map((text,i)=>({text,breakAfter:(cuts[index]||[]).includes(i)&&i<words.length-1}));}
 const KEY='copeak-journey-v18',valid=k=>/^(?:s[0-7]:(?:neutral|enthusiasm|subject)|p[0-9]{1,2}):[1-4]$/.test(k);
 function sanitize(raw){const o={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return o;for(const [k,v] of Object.entries(raw)){if(!valid(k)||!v||!Number.isInteger(v.attempts)||v.attempts<1||v.attempts>9999)continue;o[k]={attempts:v.attempts,cleared:v.cleared===true,best:Number.isInteger(v.best)&&v.best>=0&&v.best<=100?v.best:null};}return o;}

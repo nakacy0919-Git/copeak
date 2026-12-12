@@ -109,11 +109,11 @@ function armJourney(){resetJourney();if(!$('journeySound').checked)return;const 
 function chime(){const a=journeySound;if(!a||a.state!=='running'||!$('journeySound').checked){releaseJourneySound();return;}try{[523.25,659.25,783.99].forEach((hz,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.04+i*.12;o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.23);});setTimeout(()=>{if(journeySound===a)releaseJourneySound();},650);}catch{releaseJourneySound();}}
 function syncJourney(){
  const locked=$('sentenceSelect').disabled,s=J.stages[step-1];document.body.dataset.journeyStage=String(step);
- $('journeyTitle').textContent=s[1];$('journeyGoal').textContent=s[2];$('journeyStageNumber').textContent='STAGE 0'+step;
+ $('journeyTitle').textContent=s[1];$('scoreLabel').textContent='Intonation';$('intonationCaption').textContent='声の高低の目標';$('journeyGoal').textContent=s[2];$('journeyStageNumber').textContent='STAGE 0'+step;
  for(const b of $('journeyStages').querySelectorAll('button')){const n=Number(b.dataset.stage),rec=journeyStore().get(journeyKey(n));b.disabled=locked;b.setAttribute('aria-current',String(n===step));b.classList.toggle('journey-cleared',!!rec?.cleared);b.querySelector('.stage-mark').textContent=rec?.cleared?'✓':String(n).padStart(2,'0');}
  $('journeyNext').disabled=locked;$('journeyNext').textContent=step===4?'Stage 1 に戻る ↗':'Stage '+(step+1)+' へ →';$('journeyRetry').disabled=locked;
  $('journeySelf').disabled=locked||!journeyPlayed||!journeyFinished||journeySelf;$('journeySelf').hidden=step!==4||!journeyFinished||journeySelf;$('journeyReplayHint').hidden=step!==4||!journeyFinished||journeyPlayed||journeySelf;
- $('journeySave').disabled=locked||!!custom;$('journeyClear').disabled=locked;
+ $('journeySettings').disabled=locked;$('journeySave').disabled=locked||!!custom;$('journeyClear').disabled=locked;
 }
 function buildPlain(t){const box=$('journeyPlain');box.replaceChildren();if(passageActive())return;for(const [i,w] of J.chunks(selected,t.words).entries()){const el=document.createElement('span');el.dataset.word=String(i);el.className='plain-word';el.textContent=w.text;box.append(el,document.createTextNode(' '));if(w.breakAfter){const slash=document.createElement('span');slash.className='journey-chunk';slash.textContent='/';slash.setAttribute('aria-hidden','true');box.append(slash,document.createTextNode(' '));}}}
 function selectStage(n){if(active||$('sentenceSelect').disabled)return;n=J.stage(n);if(n===step)return;window.CopeakLabReset?.();step=n;beatMode=n===4?'beat':'pitch';passageSignature='';setSentence(selected);}
@@ -129,14 +129,14 @@ function renderJourney(t,m,assessment,rhythm,signal,stress,rawAssessment){
  if(step===3&&!custom&&!passage&&offline){research.setLatest(V.snapshot({index:selected,mode:$('focusMode').value,assessment:assessment.quality?.ok?rawAssessment:{state:'hold',showScore:false},signal,stress,rhythm,offline,words:wordResult,recorded:true}));resetReview();renderResearch();}
  if(result.state==='clear'){$('journeyOutcome').classList.add('journey-celebrate');chime();}else releaseJourneySound();}
  if(result.state==='review')releaseJourneySound();
- const rec=journeyStore().get(journeyKey());$('journeyBest').textContent=rec?.best==null?(rec?.cleared?'自己確認済み':''):'BEST '+rec.best+(step===2?' 回':'%');syncJourney();
+ const rec=journeyStore().get(journeyKey());$('journeyBest').textContent=rec?.best==null?(rec?.cleared?'自己確認済み':''):(step===2?'最少休止候補 ':'BEST ')+rec.best+(step===2?' 回':'%');syncJourney();
 }
 $('journeyStages').addEventListener('click',e=>{const b=e.target.closest('button[data-stage]');if(b&&!b.disabled)selectStage(Number(b.dataset.stage));});
 $('journeyNext').onclick=()=>selectStage(step===4?1:step+1);
 $('journeyRetry').onclick=()=>{$('clear').click();$('record').focus();};
-$('journeySelf').onclick=()=>{if(step===4&&journeyFinished&&journeyPlayed&&!$('sentenceSelect').disabled&&!journeySelf){journeySelf=true;schedule();}};
+$('journeySelf').onclick=()=>{if(step===4&&journeyFinished&&journeyPlayed&&!$('sentenceSelect').disabled&&!journeySelf){if($('journeySound').checked){const Audio=window.AudioContext||window.webkitAudioContext;if(Audio)try{journeySound=new Audio();Promise.resolve(journeySound.resume()).catch(()=>{});}catch{releaseJourneySound();}}journeySelf=true;schedule();}};
 $('learnAudio').addEventListener('ended',()=>{if(step===4&&journeyFinished){journeyPlayed=true;syncJourney();}});
-$('journeySound').onchange=()=>{if(!$('journeySound').checked)releaseJourneySound();};
+$('journeySettings').onclick=()=>{if(!$('journeySettings').disabled)$('detailsOpen').click();};$('journeySound').onchange=()=>{if(!$('journeySound').checked)releaseJourneySound();};
 $('journeySave').onchange=()=>{const on=$('journeySave').checked,ok=on?journey.enable():journey.disable();$('journeySave').checked=on&&ok;$('journeyStorageNote').textContent=ok?(on?'標準教材の点数・クリア状況のみ端末保存中。':'端末保存を削除しました。'):'端末保存を操作できません。サイトデータを確認してください。';syncJourney();};
 $('journeyClear').onclick=()=>{const ok=journey.clear();customJourney.clear();syncJourney();$('journeyBest').textContent='';$('journeyStorageNote').textContent=ok?'練習履歴を消去しました。':'端末保存を削除できませんでした。';};
 
