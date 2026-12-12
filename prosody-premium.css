@@ -1,0 +1,34 @@
+/* V19: reading-first UI; all capture and scoring remain local and unchanged. */
+body{background:#edf3fb;color:#152b49;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.aurora-art{display:none!important}main{max-width:1440px;margin:auto;padding:12px clamp(10px,2vw,24px)!important;gap:12px!important}
+.top{background:linear-gradient(115deg,#102b58,#153c78 64%,#352c77)!important;color:#fff!important;border:0!important;border-radius:18px!important;padding:12px 18px!important;box-shadow:0 5px 18px #17366626}
+.top .brand,.top .wordmark,.top .wordmark b,.top small,.top a{color:#fff!important}.topright{gap:8px;flex-wrap:wrap}
+#practiceLang{background:#ffffff17;color:white;border:1px solid #ffffff70;border-radius:18px;padding:7px 12px;min-height:36px;font-weight:700}
+.panel.practice,.workspace>.recording,.workspace>.learner-results{background:#fff!important;border:1px solid #dbe5f0!important;box-shadow:0 6px 22px #16395e0d!important;border-radius:18px!important}
+#journeyStages{gap:9px;margin-bottom:15px}#journeyStages button{border-radius:16px;min-height:58px;box-shadow:0 3px 8px #17395d0c;transition:background .18s,box-shadow .18s}#journeyStages button[aria-current=true]{box-shadow:0 4px 12px #17395d18}
+body[data-practice-lang=en] #journeyStages small,body[data-practice-lang=en] #journeyStageNumber{display:none}
+.journey-heading{border:0;background:none!important;padding:4px 5px 12px;border-radius:0}.journey-heading h1{font-size:clamp(22px,2.5vw,32px);letter-spacing:-.035em;color:#142b4c}.journey-heading p{color:#53677e}
+.practice .panelhead h2{font-size:16px;color:#334d69}.demo-button,#record,#journeyNext{background:linear-gradient(105deg,#177fd4,#5147bd)!important;color:white!important;border:0!important;box-shadow:0 4px 12px #334bb82b!important}
+#listenRate{border:1px solid #d4dfef;border-radius:10px;background:white;color:#27446b;min-height:38px;padding:5px 8px}
+.beat-key,#beatHint,#beatStatus,.passage-guide{display:none!important}#passageLimit{font-size:10px!important;color:#697b8e!important}
+.beat-panel,.journey-plain,.passage-panel{background:#fff!important;border-color:#e2eaf3!important;border-radius:16px!important;box-shadow:inset 0 1px 3px #163d6b06}
+.beat-panel{padding:clamp(12px,2vw,26px)!important}.beat-words{gap:12px clamp(12px,2vw,30px);font-size:clamp(26px,4vw,55px);color:#162e50}
+.beat-text,.beat-nucleus,.read-confirmed,.read-pending,.read-unconfirmed,.word-final,.word-interim{ text-decoration:none!important;border-bottom:none!important;box-shadow:none!important}
+.beat-nucleus{background:#ffe7e6;border-radius:5px}.beat-strength-1 .beat-text,.beat-strength-2 .beat-text{color:#b43c46}.read-confirmed:not(.beat-word),.word-final{background:#e2f4eb!important;border-radius:5px}.read-pending:not(.beat-word),.word-interim{background:#e6efff!important;border-radius:5px}.read-unconfirmed:not(.beat-word){background:#fff0d6!important}
+.beat-word.read-confirmed{background:#e9f6ef!important}.beat-word.read-pending{background:#e8effb!important}.beat-word.read-unconfirmed{background:#fff1dc!important}
+.passage-mode .reading-body{padding:10px 4px;min-height:0!important;justify-content:start!important;gap:4px;max-width:95ch;margin:auto;width:100%}
+.passage-mode .reading-line{font-size:clamp(18px,2.15vw,28px);line-height:1.72;letter-spacing:0;font-weight:500;color:#182f49}
+.passage-mode.beat-enabled .reading-word{display:inline!important;white-space:normal!important}.passage-mode.beat-enabled .beat-syllable{display:inline!important;padding:0!important}.passage-mode.beat-enabled .beat-text{display:inline!important}.passage-mode.beat-enabled .beat-arc,.passage-mode.beat-enabled .beat-dot{display:none!important}.passage-mode.beat-enabled .beat-active .beat-text{background:#dcecff!important}
+.passage-navigation{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#passageTabs{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 250px}#passageTabs button,#fullPassage{min-height:40px;border-radius:10px;background:white;border:1px solid #d8e4f2;color:#344c69;padding:6px 10px;font-size:12px;font-weight:700}#passageTabs button[aria-current=true]{color:#2445a3;background:#e9efff;border-color:#99afe8}#fullPassage{color:#2445a3}
+#fullPassageDialog{width:min(740px,94vw);max-height:85dvh;overflow:auto;border-radius:18px}#fullPassageText{font-size:clamp(18px,2.2vw,23px);line-height:1.8;color:#152f50}#fullPassageText p{margin:0 0 1em}#fullPassageNote{color:#63748c;font-size:13px}
+.heard-row{background:#eaf1fc!important;border-radius:13px!important;color:#263d5b!important}
+.workspace>.recording{order:0!important;align-self:stretch!important;padding:10px 14px!important}.workspace>.learner-results{order:1!important}
+.recording .mic-orb,.recording .signal,.recording .eyebrow,.recording h2,.recording #micCaption{display:none!important}
+.recording #record{min-height:48px;font-size:16px}.recording #record.recording-now{background:#ad3650!important}.recording #recordSub{font-size:11px}.recording #status{font-size:12px}
+.learner-gauge{border-radius:14px!important}.gauge-fill{transition:stroke-dasharray .65s cubic-bezier(.2,.8,.2,1)}
+.journey-outcome[data-state=clear]{border-color:#9edbbf;background:linear-gradient(120deg,#edf9f3,#f8fcff)}
+.journey-outcome[data-state=clear] h3::before{content:"✓";display:inline-grid;place-items:center;width:1.45em;height:1.45em;margin-right:.35em;border-radius:50%;color:white;background:#11996b;box-shadow:0 3px 12px #11996b40}
+.journey-celebrate h3::before{animation:checkPop .55s cubic-bezier(.2,1.45,.55,1) both}@keyframes checkPop{from{transform:scale(.45);opacity:.3}to{transform:scale(1);opacity:1}}
+@media(max-width:899px){main{padding:8px!important;gap:8px!important}.top{padding:9px 10px!important;border-radius:12px!important}.top .wordmark{font-size:16px!important}.top small{display:none!important}#journeyStages{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#journeyStages button{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;min-height:58px;text-align:center}#journeyStages button b{font-size:clamp(10px,2.6vw,14px);overflow-wrap:normal}#journeyStages button svg{width:17px;height:17px}.stage-mark{padding:2px;font-size:10px}.journey-heading{padding:4px 2px 8px}.journey-heading h1{font-size:20px}.beat-words{font-size:clamp(24px,6vw,36px);gap:8px 12px}.passage-mode .reading-line{font-size:clamp(18px,4.5vw,25px)}.learner-results>.scorehero.learner-gauges{grid-template-columns:repeat(2,minmax(0,1fr))!important}.workspace>.recording{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5}.passage-mode .passage-panel{padding:10px!important}}
+@media(max-width:350px){#journeyStages button b{font-size:9px}#journeyStages button small{display:none}.top .wordmark b{display:none}}
+@media(prefers-reduced-motion:reduce){.journey-celebrate h3::before,.journey-celebrate,.journey-celebrate::after{animation:none!important}.gauge-fill{transition:none}}
