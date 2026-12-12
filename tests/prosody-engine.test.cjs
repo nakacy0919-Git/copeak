@@ -497,3 +497,15 @@ for(const row of bp17)for(const w of row.items)for(const seg of w.segments){if(s
 const custom17=B17.plan({words:['unknownword','Sunday'],em:[0,1]},{imported:true});assert.equal(custom17[0].items[0].segments[0].level,0);assert.equal(custom17[0].items[1].segments[0].level,2);
 assert.equal(B17.position(bt17,bt17.events[0].end).segment,0);
 console.log('V17 nucleus bounds and imported word safety passed');
+
+const J18=require('../copeak-prosody-journey.js'),base18={step:1,metrics:{accuracy:100,wpm:110},words:{state:'finished',complete:true,confirmed:6,total:6},rhythm:{ok:true,coverage:1,span:3,pauses:[]},assessment:{quality:{ok:true}},signal:{range:4},template:{words:Array(6).fill('word')},finished:true,offline:true,hasAudio:true};
+const e18=p=>J18.evaluate({...base18,...p});
+assert.equal(e18({}).state,'clear');assert.equal(e18({words:{...base18.words,confirmed:5,complete:false},metrics:{accuracy:83}}).state,'practice');
+assert.equal(e18({words:{state:'unavailable'}}).state,'hold');assert.equal(e18({finished:false}).state,'idle');
+assert.equal(e18({step:2}).state,'clear');assert.equal(e18({step:2,rhythm:{...base18.rhythm,pauses:[{duration:1}]}}).value,1);
+assert.equal(e18({step:2,metrics:{accuracy:100,wpm:40}}).state,'clear');assert.equal(e18({step:2,offline:false}).state,'hold');
+assert.equal(e18({step:3}).state,'clear');assert.equal(e18({step:3,signal:{range:.1}}).state,'practice');assert.equal(e18({step:3,assessment:{quality:{ok:false}}}).state,'hold');
+assert.equal(e18({step:4}).state,'review');assert.equal(e18({step:4,self:true}).state,'clear');assert.equal(e18({step:4,self:true}).value,null);
+assert.equal(e18({step:4,self:true,hasAudio:false}).state,'idle');assert.equal(J18.stage(5),1);
+const hist18=J18.controller(null);hist18.record('s0:neutral:1',e18({}));hist18.record('s0:neutral:2',e18({step:2}));hist18.record('s0:neutral:2',e18({step:2,rhythm:{...base18.rhythm,pauses:[{duration:1}]}}));assert.equal(hist18.get('s0:neutral:2').best,0);assert.equal(hist18.get('s0:neutral:1').best,100);assert.equal(hist18.get('s0:neutral:4'),null);hist18.record('s0:neutral:4',e18({step:4,self:true}));assert.equal(hist18.get('s0:neutral:4').best,null);assert.equal(hist18.get('s0:neutral:4').cleared,true);
+console.log('V18 stage-specific evidence, self-review, isolated best and no speed threshold passed');
