@@ -9,6 +9,12 @@ const templates=[
 {words:['We','can','make','a','difference.'],peaks:[0,-2,2,-2,4],em:[2,4],end:-4,duration:2.7,note:'make と difference を中心に、弱く読む語との対比を意識しましょう。'},
 {words:['Thank','you','for','your','help.'],peaks:[3,0,-2,-1,4],em:[0,4],end:-3,duration:2.4,note:'Thank と help に気持ちを込めて、最後は自然に下げてみましょう。'}
 ];
+// Authored short passage: each sentence has its own illustrative practice target.
+const passageTemplates=[
+ {words:['Last','Sunday,','I','went','to','the','park.'],peaks:[1,4,-2,1,-2,-2,4],em:[1,6],end:-4,duration:3.3,note:'Sunday と park を意識し、to the は軽くつなげましょう。'},
+ {words:['I','walked','with','my','best','friend.'],peaks:[-2,3,-1,-2,3,4],em:[1,5],end:-4,duration:3,note:'walked と friend を少し明瞭に。with my は軽くつなぎましょう。'},
+ {words:['We','had','a','wonderful','time','together.'],peaks:[-1,1,-2,5,2,3],em:[3,5],end:-4,duration:3.4,note:'wonderful に気持ちを込め、together の語尾を自然に下げましょう。'}
+];
 // Teacher-authored practice contours: illustrative targets, not universal phonetic norms.
 // Select the intended meaning before recording. Never select a target from the learner or model recording.
 const canadaPatterns=[
@@ -75,4 +81,4 @@ function modelTarget(t,u){const a=t.modelProfile;if(!a?.length)return null;const
 function demoPoints(t,progress){if(!t.model||!t.modelProfile)return [];const u=Math.max(0,Math.min(1,progress)),duration=t.modelDuration;const pts=Array.from({length:Math.floor(u*160)+1},(_,i)=>({t:i/160*duration,st:modelTarget(t,i/160)}));if(u>0&&u*160%1>1e-8)pts.push({t:u*duration,st:modelTarget(t,u)});return pts;}
 // Display-only smoothing, never used by evaluate; no bridging of long silence.
 function displayContour(points){return points.map((p,i)=>{let sum=0,w=0;for(let j=Math.max(0,i-3);j<=Math.min(points.length-1,i+3);j++){const q=points[j],dt=Math.abs(q.t-p.t);if(dt>.085)continue;let separated=false;for(let k=Math.min(i,j)+1;k<=Math.max(i,j);k++)if(points[k].breakBefore||points[k].interpolated){separated=true;break;}if(separated)continue;const weight=1-dt/.1;sum+=q.st*weight;w+=weight;}return {...p,st:w?sum/w:p.st};});}
-const api={templates,canadaPatterns,practiceTemplate,anchors,target,modelTarget,smooth,distance,evaluate,demoPoints,displayContour};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);
+const api={templates,passageTemplates,canadaPatterns,practiceTemplate,anchors,target,modelTarget,smooth,distance,evaluate,demoPoints,displayContour};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakFlow=api;})(globalThis);

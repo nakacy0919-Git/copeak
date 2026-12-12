@@ -434,3 +434,11 @@ const polished161=M155.polish(p161);assert.equal(polished161.length,p161.length)
 assert.equal(flow.smooth(frames16).origin,frames16[0].t);
 assert.equal(R10.analyze(frames16).origin,frames16[0].t);
 console.log('V16.1 continuous display bridges, pause boundaries, non-overshooting curves and immutable source data passed');
+
+assert.equal(flow.passageTemplates.length,3);
+for(const t of flow.passageTemplates){assert.equal(t.words.length,t.peaks.length);assert.ok(t.em.every(i=>i>=0&&i<t.words.length));assert.ok(t.words.length<=10&&t.duration>0);assert.ok(Number.isFinite(flow.target(t,.5)));}
+const hp162={};assert.equal(G12.add(hp162,G12.keyFor(8,'neutral',true,'basic'),90).best,90);
+assert.equal(G12.add(hp162,G12.keyFor(10,'neutral',true,'basic'),95).best,95);
+assert.equal(G12.add(hp162,G12.keyFor(11,'neutral',true,'basic'),95),null);
+assert.equal(G12.add(hp162,G12.keyFor(0,'neutral',true,'basic'),88).previous,null);
+console.log('V16.2 authored passage targets and isolated sentence history passed');

@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const KEY='copeak-prosody-v16-practice',OLD_KEY='copeak-prosody-v12-practice',PREV_KEY='copeak-prosody-v154-practice',LIMIT=20;
 const validScore=v=>Number.isInteger(v)&&v>=0&&v<=100;
-const validKey=k=>/^(?:0:(?:neutral|enthusiasm|subject)|[1-7]:standard):(?:verified|unverified):(?:basic|standard|advanced)$/.test(k);
+const validKey=k=>/^(?:0:(?:neutral|enthusiasm|subject)|(?:[1-9]|10):standard):(?:verified|unverified):(?:basic|standard|advanced)$/.test(k);
 function sanitize(raw){const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;for(const [k,v] of Object.entries(raw)){if(!validKey(k)||!v||!Array.isArray(v.recent))continue;const recent=v.recent.filter(validScore).slice(-LIMIT);if(!recent.length)continue;out[k]={recent,best:Math.max(...recent,validScore(v.best)?v.best:0)};}return out;}
 function keyFor(index,mode,verified,level='basic'){return index+':'+(index===0?(['neutral','enthusiasm','subject'].includes(mode)?mode:'neutral'):'standard')+':'+(verified?'verified':'unverified')+':'+(['basic','standard','advanced'].includes(level)?level:'basic');}
 function add(history,key,score){if(!validKey(key)||!validScore(score))return null;const old=history[key],prev=old?.recent.at(-1)??null,best=old?.best??null;const next={recent:[...(old?.recent||[]),score].slice(-LIMIT),best:Math.max(best??0,score)};history[key]=next;return {score,previous:prev,best:next.best,newBest:best!==null&&score>best,delta:prev===null?null:score-prev,recent:next.recent.slice()};}

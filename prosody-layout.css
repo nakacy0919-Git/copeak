@@ -1,0 +1,49 @@
+/* V16.2: a layout with explicit non-overlapping rows and sentence-by-sentence passages. */
+.result-heading,.learner-results .game-summary{position:relative;min-width:0;flex:none;margin:0;z-index:auto}
+.result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 0 2px}
+.result-heading .result-title{flex:1;min-width:0}.result-heading h2{margin:0;line-height:1.25}
+.result-heading .level-actions{flex:none}.result-heading #detailsOpen{min-height:32px;white-space:nowrap}
+.level-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.level-setting select{min-height:42px;padding:6px 10px;color:#214e76;background:#fff;border:1px solid #bfd6e7;border-radius:9px}
+.passage-toggle{min-height:40px;padding:7px 12px!important;border-radius:12px!important;background:linear-gradient(150deg,#e9f6ff,#fff)!important;color:#20628a!important;border:1px solid #c2dfef!important;font-weight:750;white-space:nowrap}
+.passage-toggle[aria-pressed=true]{background:#d9f1fa!important;color:#096c83!important;border-color:#a4d8e9!important}
+.passage-panel{display:grid;gap:5px;min-width:0;padding:8px 10px;border:1px solid #d6e7f3;border-radius:12px;background:#f6fbff}
+.passage-head{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}.passage-head strong{font-size:14px;color:#204763}.passage-progress{display:flex;align-items:center;gap:8px;margin-left:auto;color:#46667f;font-size:11px}
+.passage-progress progress{width:66px;height:7px;accent-color:#159f9e}.passage-head #passageNext{min-height:30px;padding:4px 9px;font-size:12px;color:#146b85;border-color:#c2dfef;background:#fff}
+.passage-parts{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:1px 0 3px}
+.passage-part{flex:1 0 0;display:flex;align-items:center;gap:7px;min-width:160px;max-width:360px;text-align:left;font-size:12px;line-height:1.3;padding:7px 9px;border-radius:9px;border:1px solid #d7e7f2;background:#fff;color:#34536d}
+.passage-part[aria-current=true]{background:#e2f3ff;color:#164e75;border-color:#7ebde1;box-shadow:inset 0 -2px #379aca}
+.part-number{flex:none;font-size:11px;font-weight:800;color:#16859a}.part-text{min-width:0;overflow-wrap:anywhere}.passage-panel small{font-size:10px;color:#5c748a}
+@media(min-width:900px){
+ main{height:auto;min-height:100dvh;grid-template-rows:auto auto minmax(min-content,1fr);align-content:start;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+ .panel.practice{min-width:0;padding:10px 12px}.guide-stage{min-height:clamp(125px,19dvh,184px)}.voice-start[hidden]{display:none!important}
+ .workspace{min-height:0;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto;align-items:stretch;gap:8px}
+ .workspace>.learner-results{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;align-items:stretch;align-content:stretch;min-width:0;overflow:visible;gap:7px;padding:11px 12px}
+ .workspace>.learner-coach{overflow:visible;min-width:0;align-items:center;padding:12px 15px}
+ .learner-results>.scorehero.learner-gauges{width:100%;min-width:0;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;align-content:stretch;align-items:stretch;gap:7px;margin:0;padding:0;flex:none}
+ .learner-results .learner-gauge,.learner-results .learner-gauge+.learner-gauge{width:100%;min-width:0;container-type:normal;display:grid;grid-template-rows:auto auto auto auto;align-content:center;justify-items:center;gap:4px;padding:9px 5px;min-height:0}
+ .learner-results .gauge-figure{width:min(95%,185px,21dvh);margin:0;align-self:center}
+ .learner-results .gauge-figure strong,.learner-results #matchValue,.learner-results #matchValue:not(.great){font-size:clamp(26px,3.1vw,44px)}
+ .learner-results .gauge-name{font-size:clamp(13px,1.5vw,20px);white-space:nowrap}
+ .learner-results .gauge-caption{font-size:clamp(11px,1.05vw,15px);white-space:normal;line-height:1.3}
+ .learner-results .learner-gauge small{min-height:0;font-size:11px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+ .learner-results .game-summary{gap:5px 9px;justify-content:space-between;align-content:center;padding:2px 0}
+ .learner-results .game-stats{gap:8px}
+ .workspace>.recording{min-width:0;align-self:end}
+ .recording #record{min-height:48px}
+ .passage-panel:not([hidden])~.guide-stage{min-height:clamp(112px,15dvh,148px)}
+}
+@media(min-width:900px) and (max-height:780px){
+ .workspace>.learner-results{padding:8px 10px;gap:5px}.guide-stage{min-height:clamp(100px,16dvh,145px)}
+ .learner-results .learner-gauge,.learner-results .learner-gauge+.learner-gauge{padding:6px 3px;gap:3px}
+ .learner-results .gauge-figure{width:min(92%,145px,18dvh)}.learner-results .gauge-figure strong,.learner-results #matchValue,.learner-results #matchValue:not(.great){font-size:clamp(24px,2.8vw,35px)}
+ .learner-results .learner-gauge small{font-size:10px}.learner-results .gauge-name{font-size:15px}.learner-coach .quick-feedback p{font-size:15px}.learner-coach .notes p{font-size:13px}
+ .passage-panel{padding:5px 8px}.passage-panel:not([hidden])~.guide-stage{min-height:100px}.passage-part{padding:5px 7px}
+}
+@media(max-width:899px){
+ .sentence-controls .passage-toggle{grid-column:1/-1;min-height:34px}
+ .result-heading .result-title{flex:1 1 auto}.result-heading .level-actions{flex:none}
+ .passage-head{gap:5px}.passage-progress{margin-left:0}.passage-head #passageNext{margin-left:auto}.passage-progress progress{width:44px}
+ .passage-part{min-width:135px;flex:0 0 70%;max-width:240px}.passage-panel{padding:7px}.passage-panel small{line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){.passage-part{scroll-behavior:auto}}
