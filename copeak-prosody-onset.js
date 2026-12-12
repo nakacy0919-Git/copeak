@@ -22,8 +22,9 @@ function create(){
   const voiced=valid(p)&&p.db>=-62&&Number.isFinite(p.hz)&&p.hz>=60&&p.hz<=500&&p.confidence>=.65;
   return [{...p,t:p.t-origin,hz:voiced?p.hz:null,confidence:voiced?p.confidence:null}];
  }
- return {push,started:()=>origin!==null};
+ return {push,started:()=>origin!==null,background:()=>({count:noise.length,db:noise.length>=8?noise.slice().sort((a,b)=>a-b)[Math.floor((noise.length-1)/2)]:null})};
 }
-function filter(frames){const gate=create(),out=[];if(!Array.isArray(frames)||frames.length>2500)return out;for(const p of frames)out.push(...gate.push(p));return out;}
-const api={create,filter};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakOnset=api;
+function inspect(frames){const gate=create(),out=[];if(Array.isArray(frames)&&frames.length<=2500)for(const p of frames)out.push(...gate.push(p));return {frames:out,background:gate.background()};}
+function filter(frames){return inspect(frames).frames;}
+const api={create,filter,inspect};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakOnset=api;
 })(globalThis);
