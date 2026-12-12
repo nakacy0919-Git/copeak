@@ -13,14 +13,14 @@ $('detailsOpen').onclick=()=>{window.CopeakLive?.stopDemo();$('detailsDialog').s
 $('record').onclick=async()=>{if(recorder?.state==='recording'){recorder.stop();controls();return;}if(starting||recorder||busy||finishingWords)return;window.CopeakLive?.stopDemo();window.CopeakLive?.armGame();abortWords();const token=++epoch;starting=true;controls();try{
 if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('HTTPS対応のブラウザで録音するか、音声ファイルを選択してください。');
 $('refAudio').pause();$('learnAudio').pause();
-status('音声認識を準備中…');wordMode=await prepareWords(token);if(token!==epoch||document.hidden){if(token===epoch)cleanup();return;}
+status('音声認識を準備中…');const mode=await prepareWords(token);if(token!==epoch||document.hidden){if(token===epoch)cleanup();return;}wordMode=mode;
 const acquired=await navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true}}});
 if(token!==epoch||document.hidden){acquired.getTracks().forEach(t=>t.stop());if(token===epoch){window.CopeakLive?.cancelGame();cleanup();}return;}
 stream=acquired;clearAudio('learner');for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(token===epoch&&recorder){cancelRecording();status('マイク接続が終了しました。もう一度録音を開始してください。');}},{once:true});const rec=new MediaRecorder(stream);recorder=rec;const chunks=[];let bytes=0,overflow=false;
 rec.ondataavailable=e=>{if(token!==epoch)return;if(e.data.size){bytes+=e.data.size;if(bytes>MAX_BYTES){overflow=true;if(rec.state==='recording')rec.stop();return;}chunks.push(e.data);}};
 rec.onerror=()=>{if(token!==epoch)return;cancelRecording();status('録音に失敗しました。');};
 rec.onstop=()=>{if(token!==epoch)return;const blob=new Blob(chunks,{type:rec.mimeType||chunks[0]?.type||'audio/webm'});window.CopeakLive?.setRefining(true);cleanup();if(overflow){window.CopeakLive?.setRefining(false);window.CopeakLive?.cancelGame();status('録音サイズが上限を超えました。');return;}if(blob.size){setAudio('learner',blob,true);void refineRecording(blob,token);}else{window.CopeakLive?.setRefining(false);window.CopeakLive?.cancelGame();status('録音データがありません。');}};
-const ready=window.CopeakLive?.begin(stream);rec.start(500);startWords(stream,token);starting=false;controls();status('録音中');Promise.resolve(ready).then(ok=>{if(token===epoch&&recorder===rec&&!ok)status('録音中。ライブ表示が利用できないため終了後に解析します。');});timer=setTimeout(()=>{if(recorder===rec&&rec.state==='recording')rec.stop()},59000);
+const ready=window.CopeakLive?.begin(stream);rec.start(500);status('録音中');startWords(stream,token);starting=false;controls();Promise.resolve(ready).then(ok=>{if(token===epoch&&recorder===rec&&!ok)status('録音中。ライブ表示が利用できないため終了後に解析します。');});timer=setTimeout(()=>{if(recorder===rec&&rec.state==='recording')rec.stop()},59000);
 }catch(e){if(token===epoch){abortWords();window.CopeakLive?.cancelGame();cleanup();status(e.message||'録音を開始できません。');}}};
 $('stop').onclick=()=>{if(recorder?.state==='recording'){recorder.stop();controls();}};
 // First choice: on-device recognition, including automatic language pack installation.
@@ -47,10 +47,11 @@ async function prepareWords(token){
 function startWords(s,token){
  abortWords();const id=++wordEpoch,words=window.CopeakLive?.getWords()||[],mode=wordMode;
  window.CopeakLive?.setWordResult(null,'音声認識を自動準備');
- if(mode==='none'){window.CopeakLive?.setWordResult({...W.align(words,''),state:'unavailable',error:browserConsent===false?'consent-declined':'unsupported'},'音声認識を利用できません');return;}
+ if(mode==='none'){window.CopeakLive?.setWordResult({...W.align(words,''),state:'unavailable',error:browserConsent===false?'consent-declined':'unsupported'},'音声認識を利用できません');status('文字起こし非対応 · 音響測定のみ');return;}
  try{let ended=false;const session=W.session(C,s.getAudioTracks()[0],words,result=>{
   if(id!==wordEpoch||token!==epoch||document.hidden)return;
   window.CopeakLive?.setWordResult(result);
+  if(recorder?.state==='recording'){if(result.state==='starting')status('音声認識を準備中…');else if(result.state==='listening')status('録音中 · 音読してください');else if(result.state==='unavailable')status('文字起こしを確認できません。音響測定は継続します。');}
   if(['finished','unavailable','cancelled'].includes(result.state)){
    if(mode==='local'&&result.state==='unavailable'&&['start-failed','language-not-supported','service-not-allowed','audio-capture'].includes(result.error))localFailed=true;
    ended=true;wordSession=finishingWords=null;controls();
