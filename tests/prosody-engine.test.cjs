@@ -407,3 +407,11 @@ assert.ok(G12.keyFor(0,'neutral',true,'basic')!==G12.keyFor(0,'neutral',true,'ad
 assert.equal(G12.outcome({...ok12,verified:false}),'hold');
 assert.equal(G12.outcome({...ok12,verified:true}),'record');
 console.log('V16 goal achievement, noise evidence, quality holds and level-separated history checks passed');
+
+const acoustic16=fn=>{const frames=make7(fn).map(p=>({...p,db:-24})),signal=flow.smooth(frames);return {...input16,frames,signal,pitch:flow.evaluate(t7,signal,true)};};
+const natural16=N16.assess(acoustic16(u=>flow.target(t7,u)));
+const flat16=N16.assess(acoustic16(()=>0));
+assert.equal(natural16.score,100);assert.ok(flat16.score<natural16.score-40);
+const quiet16=acoustic16(u=>flow.target(t7,u));quiet16.frames=quiet16.frames.map(p=>({...p,db:-58}));assert.equal(N16.assess(quiet16).score,null);
+assert.equal(N16.assess({...acoustic16(u=>flow.target(t7,u)),background:{count:12,db:-26}}).showScore,false);
+console.log('V16 synthetic contour integration: expressive vs flat, quiet/noisy input holds',natural16.score,flat16.score);
