@@ -1,5 +1,5 @@
 'use strict';
-importScripts('./copeak-prosody-engine.js?v=15-5');
+importScripts('./copeak-prosody-engine.js?v=15-6');
 self.onmessage=({data})=>{
   try{
     if(!data||!(data.pcm instanceof Float32Array)||!['live','compare'].includes(data.mode))throw Error('不正な音声データです。');
