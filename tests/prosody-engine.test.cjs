@@ -345,3 +345,16 @@ const gap155={...next155,points:[{t:0,st:0},{t:.4,st:3,breakBefore:true}]};
 assert.equal(M155.frame(prev155,gap155,.25).points.length,1);
 assert.equal(M155.frame(prev155,gap155,1).points[1].breakBefore,true);
 console.log('V15.5 visual interpolation, no cross-gap pitch and bounded reveal passed');
+
+const buf156=A8.transcriptBuffer(),res156=(text,isFinal)=>Object.assign([{transcript:text}],{isFinal});
+buf156.update({results:[res156('I really',true),res156('want',false)]});
+assert.equal(buf156.read().finalText,'I really');assert.equal(buf156.read().interimText,'want');
+buf156.update({results:[res156('I really',true),res156('want to visit Canada',true)]});
+assert.equal(buf156.read().finalText,'I really want to visit Canada');assert.equal(buf156.read().interimText,'');
+buf156.update({results:[res156('I really',true)]});assert.equal(buf156.read().finalText,'I really want to visit Canada');
+buf156.update({results:[res156('altered',true),res156('want to visit Canada',true)]});assert.equal(buf156.read().finalText,'I really want to visit Canada');
+let e156=[];const s156=A8.session(Local8,{kind:'audio',readyState:'live'},w8,x=>e156.push(x));
+Local8.last.onresult({results:[res156('I really',true),res156('want to',false)]});s156.finish();
+assert.equal(e156.at(-1).state,'unavailable');assert.equal(e156.at(-1).finalTranscript,'I really');assert.equal(e156.at(-1).interimTranscript,'want to');assert.equal(C15.reading({words:e156.at(-1)}).accuracy,null);
+for(let i=0;i<3;i++){let ev=[];const s=A8.session(Local8,{kind:'audio',readyState:'live'},w8,x=>ev.push(x));assert.equal(ev[0].transcript,'');Local8.last.onresult({results:[res156('I really want to visit Canada',true)]});s.finish();assert.equal(ev.at(-1).confirmed,6);assert.equal(ev.at(-1).state,'finished');}
+console.log('V15.6 immutable final transcript, partial recognition and repeated session checks passed');
