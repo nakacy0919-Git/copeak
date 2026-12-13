@@ -1,5 +1,7 @@
-/* V15.4: the experiment is accessible through its direct URL, not normal navigation. */
-#copeakHomeHub .cp-home-footer-lab{display:flex;justify-content:center;min-width:0}
-#copeakHomeHub .cp-home-footer-lab .cp-home-bottom{width:min(100%,800px)!important;min-width:0;margin:0!important}
-#copeakHomeHub .cp-prosody-secret{display:none!important}
+/* Unmarked Prosody Engine entry: only the empty left footer area is clickable. */
+#copeakHomeHub .cp-home-footer-lab{display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,800px) minmax(44px,1fr);align-items:stretch;column-gap:4px;min-width:0}
+#copeakHomeHub .cp-home-footer-lab .cp-home-bottom{grid-column:2;width:100%!important;min-width:0;margin:0!important}
+#copeakHomeHub .cp-home-footer-lab .cp-prosody-secret{grid-column:1;display:block;min-width:44px;min-height:44px;background:none;border:0;box-shadow:none;text-decoration:none;cursor:default;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#copeakHomeHub .cp-home-footer-lab .cp-prosody-secret:focus-visible{outline:2px solid #176fec;outline-offset:-2px;border-radius:6px}
+@media(max-width:940px){#copeakHomeHub .cp-home-footer-lab{grid-template-columns:44px minmax(0,1fr);column-gap:4px}}
 @media(max-width:700px){#copeakHomeHub .cp-home-footer-lab .cp-home-bottom{padding-left:2px!important;padding-right:2px!important;gap:1px!important}#copeakHomeHub .cp-home-footer-lab .cp-nav{min-width:0!important;flex:1 1 0;width:auto!important}}
