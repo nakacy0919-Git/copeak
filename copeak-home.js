@@ -58,6 +58,7 @@
         <div class="cp-extra cp-activity-premium"><h3>学習の記録</h3></div>
       </section>
       <div class="cp-home-footer-lab">
+        <a class="cp-prosody-secret" href="./prosody-lab.html" aria-label="Prosody Engine"></a>
         <nav class="cp-home-bottom" aria-label="Primary navigation">
         <button type="button" class="cp-nav" data-cp-action="home" aria-current="page"><span class="cp-nav-icon">⌂</span><span data-cp-t="home">ホーム</span></button>
         <button type="button" class="cp-nav" data-cp-action="read"><span class="cp-nav-icon">📖</span><span data-cp-t="lessons">教材</span></button>
