@@ -29,15 +29,41 @@ const mode=options.mode==='browser'?'browser':'local';
 if(typeof C!=='function'||!track||track.kind!=='audio'||track.readyState!=='live')throw Error('音声認識が利用できません');
 if(mode==='browser'&&options.consent!==true)throw Error('ブラウザ認識には同意が必要です');
 if(mode==='local'&&!supported(C))throw Error('端末内認識が利用できません');
-const rec=new C();if(mode==='local'){rec.processLocally=true;if(rec.processLocally!==true)throw Error('端末内認識を保証できません');}else if('processLocally' in rec){rec.processLocally=false;}
-rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
-let closed=false,stopping=false,finalText='',interimText='',timeout=null;let buffer=transcriptBuffer(),prefix='',restarts=0;const ownTrack=mode==='local'&&typeof track.clone==='function'?track.clone():null;
+const apple=mode==='browser'&&(/iPad|iPhone|iPod/i.test(root.navigator?.userAgent||'')||(root.navigator?.platform==='MacIntel'&&root.navigator?.maxTouchPoints>1));
+const recover=options.recover===true||apple, setTimer=options.setTimer||setTimeout, clearTimer=options.clearTimer||clearTimeout;
+let rec=null,closed=false,stopping=false,finalText='',interimText='',timeout=null,restartTimer=null,watchdog=null;
+let buffer=transcriptBuffer(),prefix='',restarts=0;const ownTrack=mode==='local'&&typeof track.clone==='function'?track.clone():null;
 function emit(state,error){if(!closed)notify({...align(words,finalText,interimText),state,error,source:mode});}
-function close(state,error){if(closed)return;clearTimeout(timeout);const result=align(words,finalText,interimText);if(state==='unavailable'&&result.complete&&result.confirmed===words.length&&result.extras===0&&!result.interimTranscript){state='finished';error=undefined;}else if(state==='finished'&&(!result.finalTranscript||result.interimTranscript)){state='unavailable';error=result.interimTranscript?'partial-final-result':'no-final-result';}closed=true;rec.onresult=rec.onend=rec.onerror=rec.onstart=null;try{ownTrack?.stop()}catch{}notify({...result,state,error,source:mode});}
-rec.onstart=()=>emit(stopping?'finishing':'listening');rec.onresult=e=>{if(closed)return;buffer.update(e);const next=buffer.read();finalText=[prefix,next.finalText].filter(Boolean).join(' ').slice(0,4096);interimText=next.interimText;emit(stopping?'finishing':'listening');};
-rec.onerror=e=>{close('unavailable',String(e.error||'recognition-error'));try{rec.abort()}catch{}};rec.onend=()=>{if(!stopping&&options.passage===true&&restarts<3&&finalText&&!interimText&&!align(words,finalText).complete&&track.readyState==='live'){prefix=finalText;buffer=transcriptBuffer();restarts++;emit('starting');try{if(mode==='local')rec.start(ownTrack||track);else rec.start();return;}catch{close('unavailable','restart-failed');return;}}close(stopping?'finished':'unavailable',stopping?undefined:'ended-early');};
-emit('starting');try{if(mode==='local')rec.start(ownTrack||track);else rec.start();}catch(e){close('unavailable','start-failed');throw e;}
-return {finish(){if(closed||stopping)return;stopping=true;emit('finishing');try{rec.stop();}catch{close('unavailable','stop-failed');try{rec.abort()}catch{}return;}if(!closed)timeout=setTimeout(()=>{close('unavailable','finish-timeout');try{rec.abort()}catch{}},3000);},abort(){if(closed)return;close('cancelled');try{rec.abort()}catch{}}};
+function clearTimers(){clearTimer(timeout);clearTimer(restartTimer);clearTimer(watchdog);timeout=restartTimer=watchdog=null;}
+function detach(abort=false){const r=rec;rec=null;if(!r)return;r.onresult=r.onend=r.onerror=r.onstart=r.onaudiostart=r.onspeechstart=null;if(abort)try{r.abort()}catch{}}
+function close(state,error,abort=false){if(closed)return;closed=true;clearTimers();detach(abort);try{ownTrack?.stop()}catch{}const result=align(words,finalText,interimText);if(state==='unavailable'&&result.complete&&result.confirmed===words.length&&result.extras===0&&!result.interimTranscript){state='finished';error=undefined;}else if(state==='finished'&&(!result.finalTranscript||result.interimTranscript)){state='unavailable';error=result.interimTranscript?'partial-final-result':'no-final-result';}notify({...result,state,error,source:mode});}
+function restart(error,abort=false){if(closed)return;clearTimer(watchdog);watchdog=null;const full=align(words,finalText,interimText);
+ if(stopping){close('finished',undefined,abort);return;}
+ if(full.complete&&!interimText){close('finished',undefined,abort);return;}
+ const passage=options.passage===true, canResume=passage&&finalText&&!interimText, empty=!finalText&&!interimText;
+ if(track.readyState!=='live'||restarts>=(passage?3:2)||!(canResume||(recover&&empty))){close('unavailable',error,abort);return;}
+ detach(abort);prefix=finalText;buffer=transcriptBuffer();restarts++;emit('starting');
+ const begin=()=>{restartTimer=null;if(!closed&&!stopping)launch();};
+ if(recover)restartTimer=setTimer(begin,350);else begin();
+}
+function arm(r,ms){clearTimer(watchdog);if(recover)watchdog=setTimer(()=>{if(!closed&&!stopping&&rec===r)restart('recognition-timeout',true);},ms);}
+function launch(){if(closed||stopping)return;let r;try{r=new C();if(mode==='local'){r.processLocally=true;if(r.processLocally!==true)throw Error('local recognition unavailable');}else if('processLocally' in r)r.processLocally=false;
+ r.lang='en-US';r.continuous=!apple||options.passage===true;r.interimResults=true;r.maxAlternatives=1;rec=r;
+ const valid=()=>!closed&&rec===r;
+ r.onstart=()=>{if(!valid())return;if(!stopping)arm(r,12000);emit(stopping?'finishing':'listening');};
+ r.onaudiostart=()=>{if(valid()&&!stopping)arm(r,12000);};
+ r.onspeechstart=()=>{if(valid()&&!stopping)arm(r,25000);};
+ r.onresult=e=>{if(!valid())return;buffer.update(e);const next=buffer.read();finalText=[prefix,next.finalText].filter(Boolean).join(' ').slice(0,4096);interimText=next.interimText;if(!stopping)arm(r,25000);emit(stopping?'finishing':'listening');};
+ r.onerror=e=>{if(!valid())return;const reason=String(e.error||'recognition-error');if(recover&&['no-speech','aborted'].includes(reason)&&!stopping){restart(reason,true);return;}close('unavailable',reason,true);};
+ r.onend=()=>{if(!valid())return;if(stopping)close('finished');else restart('ended-early');};
+ arm(r,10000);if(mode==='local')r.start(ownTrack||track);else r.start();
+ }catch(e){if(recover&&mode==='browser'&&!stopping)restart('start-failed',true);else close('unavailable','start-failed',true);}
+}
+emit('starting');launch();
+return {finish(){if(closed||stopping)return;stopping=true;clearTimer(watchdog);clearTimer(restartTimer);watchdog=restartTimer=null;emit('finishing');if(!rec){close('finished');return;}const r=rec;
+ if(apple){timeout=setTimer(()=>{if(!closed)close('unavailable','finish-timeout',true);},6000);return;}
+ try{r.stop();}catch{close('unavailable','stop-failed',true);return;}if(!closed)timeout=setTimer(()=>close('unavailable','finish-timeout',true),3000);
+},abort(){if(!closed)close('cancelled',undefined,true);}};
 }
 const api={tokens,align,supported,availability,install,session,transcriptBuffer,chooseMode};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakWordAlignment=api;
 })(globalThis);
