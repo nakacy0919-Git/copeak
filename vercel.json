@@ -69,6 +69,15 @@
           "value": "public, max-age=120, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/copeak-perf-:bundle.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
