@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const HOP=.025,MIN_PAUSE=.25;
 const q=(a,p)=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),k=(s.length-1)*p,i=Math.floor(k);return s[i]+(s[Math.min(i+1,s.length-1)]-s[i])*(k-i);};
-const validPitch=p=>Number.isFinite(p.hz)&&p.hz>=60&&p.hz<=500&&Number.isFinite(p.confidence)&&p.confidence>=.65;
+const validPitch=p=>Number.isFinite(p.hz)&&p.hz>=60&&p.hz<=800&&Number.isFinite(p.confidence)&&p.confidence>=.65;
 const validDb=p=>Number.isFinite(p.db)&&p.db>=-120&&p.db<=1;
 const empty=reason=>({ok:false,reason,span:0,pauses:[],groups:[],unknown:[],intervals:[],pauseSeconds:null,activeSeconds:null,coverage:null,medianInterval:null,medianRegion:null});
 function analyze(frames,stress){

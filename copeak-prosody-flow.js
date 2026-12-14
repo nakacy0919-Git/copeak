@@ -31,7 +31,7 @@ const quantile=(a,q)=>{const b=a.slice().sort((x,y)=>x-y);if(!b.length)return nu
 function anchors(t){return [{u:0,v:0},...t.peaks.map((v,i)=>({u:t.wordCenters?.[i]??(i+.5)/t.peaks.length,v})),{u:1,v:t.end}];}
 function target(t,u){u=Math.max(0,Math.min(1,u));const p=anchors(t);for(let i=1;i<p.length;i++)if(u<=p[i].u){const a=p[i-1],b=p[i],x=(u-a.u)/(b.u-a.u),k=x*x*(3-2*x);return a.v+(b.v-a.v)*k;}return t.end;}
 function smooth(frames){
-const raw=frames.filter(f=>Number.isFinite(f.hz)&&f.hz>=60&&f.hz<=500&&Number.isFinite(f.confidence)&&f.confidence>=.65);
+const raw=frames.filter(f=>Number.isFinite(f.hz)&&f.hz>=60&&f.hz<=800&&Number.isFinite(f.confidence)&&f.confidence>=.65);
 const empty={base:null,points:[],range:null,voiced:0,confidence:null,span:0,coverage:0};if(!raw.length)return empty;
 const log=f=>12*Math.log2(f.hz),baseLog=quantile(raw.map(log),.5),clean=[];let corrected=0;
 for(let i=0;i<raw.length;i++){const f=raw[i];let v=log(f);

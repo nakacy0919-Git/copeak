@@ -5,7 +5,7 @@ const empty=reason=>({ok:false,reason,points:[],regions:[],contrast:null,span:0,
 function analyze(frames){
  if(!Array.isArray(frames)||frames.length>2500)return empty('測定データがありません');
  const data=frames.filter(p=>Number.isFinite(p.t)&&p.t>=0&&p.t<=60&&Number.isFinite(p.db)&&p.db>=-120&&p.db<=1).sort((a,b)=>a.t-b.t);
- const voiced=data.filter(p=>Number.isFinite(p.hz)&&p.hz>=60&&p.hz<=500&&p.confidence>=.65);
+ const voiced=data.filter(p=>Number.isFinite(p.hz)&&p.hz>=60&&p.hz<=800&&p.confidence>=.65);
  if(voiced.length<12)return empty('音声をもう少し読み続けてください');
  const origin=voiced[0].t,end=voiced.at(-1).t,peak=q(voiced.map(p=>p.db),.9),gate=Math.max(-65,peak-26),base= q(voiced.map(p=>12*Math.log2(p.hz)),.5);
  if(peak<-60)return empty('マイク入力が小さすぎます');

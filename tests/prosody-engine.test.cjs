@@ -514,3 +514,8 @@ assert.equal(J18.chunks(0,['I','really','want','to','visit','Canada.']).filter(w
 assert.equal(e18({step:2,template:{...base18.template,passage:true},rhythm:{...base18.rhythm,pauses:[{duration:1.2}]}}).state,'clear');
 const saved18=new Map(),storage18={getItem:k=>saved18.get(k)||null,setItem:(k,v)=>saved18.set(k,v),removeItem:k=>saved18.delete(k)};const c18=J18.controller(storage18);c18.record('s0:neutral:1',e18({}));assert.equal(saved18.size,0);assert.equal(c18.enable(),true);assert.equal(saved18.size,1);const c182=J18.controller(storage18);assert.equal(c182.enable(),true);assert.equal(c182.get('s0:neutral:1').best,100);assert.equal(c182.disable(),true);assert.equal(saved18.size,0);
 console.log('V18 optional local persistence and stage-specific passage pause allowance passed');
+
+// V20 expanded range and conservative pitch-only evidence.
+for(const hz of [100,220,520,680,760]){const a=Float32Array.from({length:4096},(_,i)=>.3*Math.sin(2*Math.PI*hz*i/48000));const p=engine.liveFrame(a,48000);assert.ok(p&&Math.abs(p.hz-hz)<8,'pitch '+hz);}
+const mask20=O151.pitchEvidence([{t:0,hz:200,db:-50,confidence:.98},{t:.025,hz:620,db:-24,confidence:.96},{t:.05,hz:200,db:-20,confidence:.60}],{count:10,db:-46});assert.equal(mask20[0].hz,null);assert.equal(mask20[1].hz,620);assert.equal(mask20[2].hz,null);assert.equal(mask20[0].db,-50);assert.equal(mask20[2].t,.05);
+assert.ok(flow.smooth(Array.from({length:100},(_,i)=>({t:i*.025,hz:620+30*Math.sin(i*.1),confidence:.95}))).points.length>80);

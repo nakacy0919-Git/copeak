@@ -8,7 +8,7 @@ const makeEngine = function makeEngine(){
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const round=x=>Math.round(x*100)/100;
   function estimate(x,sr=8000,threshold=.15){
-    const lo=Math.floor(sr/500),hi=Math.ceil(sr/60),n=x.length-hi;
+    const lo=Math.floor(sr/800),hi=Math.ceil(sr/60),n=x.length-hi;
     if(n<120)return null;
     const d=new Float64Array(hi+1);
     let sum=0;
@@ -58,8 +58,13 @@ const makeEngine = function makeEngine(){
     if(db<-62||clip/Math.floor(n*ratio)>.02)return null;
     const filtered=new Float32Array(n);
 for(let i=0;i<n;i++){let s=0,w=0;for(let k=-3;k<=3;k++){const j=i+k;if(j>=0&&j<n){const a=4-Math.abs(k);s+=a*pcm[j];w+=a;}}filtered[i]=s/w;}
-const p=estimate(filtered,8000,.35);
-    return p&&p.hz>=60&&p.hz<=500?{hz:round(p.hz),db:round(db),confidence:round(p.confidence)}:null;
+// Cross-check periodicity on the original and smoothed signal. Disagreement is
+    // missing evidence, not a wrong pronunciation. This is not speaker separation.
+    const p=estimate(filtered,8000,.35),raw=estimate(pcm,8000,.35);
+    if(!p||p.hz<60||p.hz>800)return null;
+    if(raw&&Math.abs(12*Math.log2(raw.hz/p.hz))>1.5)return null;
+    if(!raw&&p.confidence<.86)return null;
+    return {hz:round(p.hz),db:round(db),confidence:round(raw?Math.min(raw.confidence,p.confidence):p.confidence)};
   }
   // Broadband RMS, including unvoiced sounds. No absolute SPL calibration.
   function frameEnergy(samples,sampleRate){

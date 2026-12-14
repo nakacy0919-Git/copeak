@@ -14,7 +14,7 @@ function quality({signal,frames,rhythm,background,template}){
  const hold=(reason,extra={})=>({ok:false,reason,...extra});
  if(!signal||!Array.isArray(signal.points)||signal.points.length<24||!finite(signal.span)||signal.span<Math.max(.8,(template?.words?.length||1)*.18)||!finite(signal.coverage)||signal.coverage<.35||!finite(signal.confidence)||signal.confidence<.75||!finite(signal.range)||signal.range<0)return hold('声の高さを十分に測定できません。マイクに少し近づいて読み直しましょう。');
  if(!rhythm?.ok||!finite(rhythm.coverage)||rhythm.coverage<.8||!Array.isArray(rhythm.pauses))return hold('測定データが不足しています。もう一度録音しましょう。');
- const a=Array.isArray(frames)?frames:[],voiced=a.filter(p=>finite(p?.hz)&&p.hz>=60&&p.hz<=500&&p.confidence>=.65&&finite(p.db)&&p.db>=-120&&p.db<=1);
+ const a=Array.isArray(frames)?frames:[],voiced=a.filter(p=>finite(p?.hz)&&p.hz>=60&&p.hz<=800&&p.confidence>=.65&&finite(p.db)&&p.db>=-120&&p.db<=1);
  if(voiced.length<24)return hold('音声入力を十分に確認できません。マイクを確認しましょう。');
  const peak=quantile(voiced.map(p=>p.db),.6);
  const separation=background?.count>=8&&finite(background.db)?peak-background.db:null;
