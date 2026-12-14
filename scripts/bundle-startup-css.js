@@ -76,7 +76,17 @@ function reviewedJs(file) {
   return content;
 }
 const unmodifiedScriptTags = scriptTags(html).filter(tag => ![...dataFiles,...standalone].some(file => new RegExp('^'+assetPattern(file,'js')+'$').test(tag)));
-const data = dataFiles.map(reviewedJs).join('\n;\n');
+const dataParts = dataFiles.map(reviewedJs);
+const data = dataParts.join('\n;\n');
+// The reviewed data scripts only populate window. Prove that the merged file
+// produces the same article and vocabulary globals as the original sequence.
+const vm = require('node:vm');
+function writingSnapshot(parts) {
+  const context = vm.createContext({window:{}});
+  for (const part of parts) vm.runInContext(part,context,{timeout:5000});
+  return JSON.stringify(context.window);
+}
+if (writingSnapshot(dataParts)!==writingSnapshot([data])) throw Error('Writing data regression');
 exactReplace(dataFiles.map(f=>assetPattern(f,'js')).join('\\s*'), fingerprint('writing-data','js',data));
 for (const file of standalone) {
   exactReplace(assetPattern(file,'js'), fingerprint(file.slice(0,-3),'js',reviewedJs(file)));
