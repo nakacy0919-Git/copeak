@@ -20,3 +20,30 @@ assert.match(code,/\/logo\.png/);
 assert.match(code,/min-width:740px/);
 assert.match(code,/bcg-window-bar/);
 console.log('Responsive browser guide checks passed');
+
+const safariUa='Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1';
+for(const [source,referrer] of [
+ ['teams','https://teams.microsoft.com/'],
+ ['teams','https://teams.cloud.microsoft/'],
+ ['teams','android-app://com.microsoft.teams/'],
+ ['classroom','https://classroom.google.com/'],
+ ['classroom','android-app://com.google.android.apps.classroom/']
+]){
+ const result=classify({ua:safariUa,referrer});
+ assert.equal(result.source,source,referrer);
+ assert.equal(result.reason,'app-link',referrer);
+ assert.equal(result.embedded,false,referrer);
+}
+assert.equal(classify({ua:safariUa+' Microsoft Teams/7.1'}).reason,'embedded');
+assert.equal(classify({ua:safariUa+' Google Classroom/3.2'}).reason,'embedded');
+assert.equal(classify({ua:safariUa,ancestorOrigins:['https://teams.cloud.microsoft']}).source,'teams');
+assert.equal(classify({ua:safariUa,href:'https://example.com/?open_from=google-classroom'}).reason,'app-link');
+assert.equal(classify({ua:safariUa,href:'https://example.com/?open_from=teams'}).source,'teams');
+assert.equal(classify({ua:safariUa,referrer:'https://teams.microsoft.com.example.org/'}).reason,null);
+assert.equal(classify({ua:safariUa,referrer:'https://outlook.office.com/'}).reason,null);
+assert.equal(classify({ua:safariUa,referrer:'https://nam12.safelinks.protection.outlook.com/'}).source,'other');
+assert.equal(classify({ua:safariUa,standalone:true,referrer:'https://teams.microsoft.com/'}).reason,null);
+assert.equal(classify({ua:safariUa}).reason,null);
+assert.equal(classify({ua:safariUa+' LINE/14',referrer:'https://teams.microsoft.com/'}).source,'line');
+assert.equal(classify({ua:safariUa+' Loilo',href:'https://example.com/?open_from=teams'}).source,'loilo');
+assert.equal(new URL(handoff('https://example.com/?open_from=teams').url).searchParams.has('open_from'),false);
