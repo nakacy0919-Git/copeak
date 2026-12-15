@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {classify,handoff}=require('../js/browser-compat-guide.js');
+for(const ua of ['Mozilla/5.0 LINE/14','Mozilla/5.0 LINE 14','Mozilla/5.0 MSTeams/1','Mozilla/5.0 GoogleClassroom/1','Mozilla/5.0 Loilo','Mozilla/5.0 Android; wv) Chrome/120','Mozilla/5.0 (iPad) AppleWebKit/605.1'])assert.equal(classify({ua}).embedded,true,ua);
+assert.equal(classify({ua:'Mozilla/5.0 (iPhone) AppleWebKit/605.1 Safari/605.1'}).embedded,false);
+assert.equal(classify({ua:'unknown',speech:false}).reason,'unsupported');
+assert.equal(handoff('https://copeak.pic-speak-story.com/?l=s_12345678901&token=secret#secret').url,'https://copeak.pic-speak-story.com/?l=s_12345678901');
+assert.equal(handoff('https://copeak.pic-speak-story.com/?source=copeak-classroom&classroom_launch=secret').url,'https://cc.pic-speak-story.com/student');
+assert.equal(handoff('https://copeak.pic-speak-story.com/?pkg=123').url,'https://copeak.pic-speak-story.com/?pkg=123');
+assert.equal(handoff('https://copeak.pic-speak-story.com/?audioUrl=https%3A%2F%2Fexample.com%2Fa%3Ftoken%3Dsecret').url,'https://copeak.pic-speak-story.com/');
+console.log('Browser guide checks passed');
