@@ -8,3 +8,15 @@ assert.equal(handoff('https://copeak.pic-speak-story.com/?source=copeak-classroo
 assert.equal(handoff('https://copeak.pic-speak-story.com/?pkg=123').url,'https://copeak.pic-speak-story.com/?pkg=123');
 assert.equal(handoff('https://copeak.pic-speak-story.com/?audioUrl=https%3A%2F%2Fexample.com%2Fa%3Ftoken%3Dsecret').url,'https://copeak.pic-speak-story.com/');
 console.log('Browser guide checks passed');
+
+const {appSource}=require('../js/browser-compat-guide.js');
+assert.equal(appSource('Mozilla LINE/14'),'line');
+assert.equal(appSource('Mozilla MSTeams/1'),'teams');
+assert.equal(appSource('Mozilla GoogleClassroom/1'),'classroom');
+assert.equal(appSource('Mozilla Loilo'),'loilo');
+assert.equal(appSource('Safari/605'),'other');
+const code=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/browser-compat-guide.js'),'utf8');
+assert.match(code,/\/logo\.png/);
+assert.match(code,/min-width:740px/);
+assert.match(code,/bcg-window-bar/);
+console.log('Responsive browser guide checks passed');
