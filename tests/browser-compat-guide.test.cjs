@@ -39,11 +39,22 @@ assert.equal(classify({ua:safariUa+' Google Classroom/3.2'}).reason,'embedded');
 assert.equal(classify({ua:safariUa,ancestorOrigins:['https://teams.cloud.microsoft']}).source,'teams');
 assert.equal(classify({ua:safariUa,href:'https://example.com/?open_from=google-classroom'}).reason,'app-link');
 assert.equal(classify({ua:safariUa,href:'https://example.com/?open_from=teams'}).source,'teams');
-assert.equal(classify({ua:safariUa,referrer:'https://teams.microsoft.com.example.org/'}).reason,null);
-assert.equal(classify({ua:safariUa,referrer:'https://outlook.office.com/'}).reason,null);
+assert.equal(classify({ua:safariUa,referrer:'https://teams.microsoft.com.example.org/'}).reason,'ios-check');
+assert.equal(classify({ua:safariUa,referrer:'https://outlook.office.com/'}).reason,'ios-check');
 assert.equal(classify({ua:safariUa,referrer:'https://nam12.safelinks.protection.outlook.com/'}).source,'other');
 assert.equal(classify({ua:safariUa,standalone:true,referrer:'https://teams.microsoft.com/'}).reason,null);
-assert.equal(classify({ua:safariUa}).reason,null);
+assert.equal(classify({ua:safariUa}).reason,'ios-check');
 assert.equal(classify({ua:safariUa+' LINE/14',referrer:'https://teams.microsoft.com/'}).source,'line');
 assert.equal(classify({ua:safariUa+' Loilo',href:'https://example.com/?open_from=teams'}).source,'loilo');
 assert.equal(new URL(handoff('https://example.com/?open_from=teams').url).searchParams.has('open_from'),false);
+
+// Safari-like iPad app view: neutral fallback rather than false embedded classification.
+{
+ const ua='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';
+ const env={ua,platform:'MacIntel',touch:5,speech:true};
+ assert.equal(classify(env).reason,'ios-check');
+ assert.equal(classify(env).embedded,false);
+ assert.equal(classify({...env,standalone:true}).reason,null);
+ assert.equal(classify({...env,touch:0}).reason,null);
+ assert.equal(classify({...env,ua:ua+' CriOS/120'}).reason,null);
+}
