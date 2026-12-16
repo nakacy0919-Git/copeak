@@ -1,0 +1,7 @@
+// Offline reproducible pack: node build-prosody-forced-model.js forced-fixtures/metadata.json
+'use strict';
+const fs=require('node:fs'),F=require('./copeak-prosody-forced');
+function wav(path){const b=fs.readFileSync(path);let pos=12,sr,channels,bits,arr;while(pos+8<=b.length){const type=b.toString('ascii',pos,pos+4),n=b.readUInt32LE(pos+4),o=pos+8;if(type==='fmt '){channels=b.readUInt16LE(o+2);sr=b.readUInt32LE(o+4);bits=b.readUInt16LE(o+14);}if(type==='data')arr=b.subarray(o,o+n);pos=o+n+(n%2);}if(!arr||channels!==1||bits!==16)throw Error('expected mono PCM16');const pcm=Float32Array.from({length:arr.length/2},(_,i)=>arr.readInt16LE(i*2)/32768);return {pcm,sr};}
+function build(meta){const models={};for(const r of meta.filter(r=>r.voice!=='kal16')){const {pcm,sr}=wav(r.file),f=F.features(pcm,sr);if(!f)throw Error('reference feature extraction failed '+r.file);const key=F.normalize(r.words);(models[key]??=[]).push({start:+f.start.toFixed(4),words:r.spans.map(a=>a.map(x=>+x.toFixed(4))),f:Buffer.from(F.pack(f.data)).toString('base64')});}return models;}
+if(require.main===module){const meta=JSON.parse(fs.readFileSync(process.argv[2]));const models=build(meta);fs.writeFileSync('copeak-prosody-forced-model.js','/* Generated from Flite slt, rms and awb voices. Word boundaries from Flite segment labels. */\n(function(root){const model='+JSON.stringify(models)+';if(typeof module==="object"&&module.exports)module.exports=model;else root.CopeakForcedModel=model;})(globalThis);\n');}
+module.exports={wav,build};

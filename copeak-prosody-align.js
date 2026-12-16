@@ -1,6 +1,6 @@
 /* Local-first recognition; browser service only after explicit per-page consent. Word timestamps are unavailable. */
 (function(root){'use strict';
-const expansions={"i'd":["i","would"],"i'm":["i","am"],"i'll":["i","will"],"we're":["we","are"],"don't":["do","not"],"can't":["can","not"],"it's":["it","is"]};
+const expansions={"i'd":["i","would"],"i'm":["i","am"],"i'll":["i","will"],"we're":["we","are"],"don't":["do","not"],"can't":["can","not"],"couldn't":["could","not"],"wouldn't":["would","not"],"shouldn't":["should","not"],"isn't":["is","not"],"didn't":["did","not"],"it's":["it","is"]};
 function tokens(text){return (String(text).slice(0,4096).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]).flatMap(w=>Object.prototype.hasOwnProperty.call(expansions,w)?expansions[w]:[w]).slice(0,256);}
 function align(words,finalText,interimText=''){
 if(!Array.isArray(words)||words.length>60||words.some(w=>typeof w!=='string'||w.length>100))throw Error('不正な練習英文');
