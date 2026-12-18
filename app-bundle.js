@@ -4281,7 +4281,7 @@ function openLearningScreen(lesson) {
         toggleBtn.innerText = '🌐 訳を表示';
         toggleBtn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
 
-        document.getElementById('jpnContainer').innerHTML = lesson.jpn.replace(/([。？！])\s*/g, "$1<br>");
+        document.getElementById('jpnContainer').textContent = lesson.jpn;
         document.getElementById('jpnContainer').style.fontSize = jpnFontSize + 'px';
     } else {
         toggleBtn.classList.add('hidden');
@@ -7473,11 +7473,7 @@ function openFullscreenPreview() {
         currentCustomLesson.jpn.trim() !== ""
     ) {
 
-        jpnContainer.innerHTML =
-            currentCustomLesson.jpn.replace(
-                /([。？！])\s*/g,
-                "$1<br><br>"
-            );
+        jpnContainer.textContent = currentCustomLesson.jpn;
 
         jpnContainer.classList.remove('hidden');
 

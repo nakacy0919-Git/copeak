@@ -352,7 +352,7 @@ function renderLessonRows(holder,rows){
     title.type="button";title.onclick=()=>{closeFolderDialog();window.CopeakWritingCycle.start(m.id)};
     details.append(make("span","cpr-kind",m.level+"　Writing Cycle"),title,make("small","",[m.genre,m.skill,window.CopeakWritingCycle.isComplete(m.id)?"✓ 完了":""].filter(Boolean).join(" · ")));
     const open=make("button","cpr-open","書く練習");open.type="button";open.onclick=title.onclick;
-    item.append(cover(l),details,favorite(l),open);holder.append(item);return;
+    item.append(cover(l),details,favorite(l),open);window.CopeakPreview.bind(holder,item,l,title,open);holder.append(item);return;
   }
   var item=make("div","cpr-lesson"),img=make("img","cpr-thumb");img.src=image(l);img.alt="";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src=fallback};
   var details=make("div","cpr-desc"),title=make("button","cpr-title",l.title||"無題の教材");title.type="button";
@@ -370,7 +370,7 @@ function renderLessonRows(holder,rows){
   const fav=favorite(l);
   var move=make("button","cpr-move","⋯");move.type="button";move.title=isClassroomLesson(l)?"Classroom配信教材は自動分類されます":"フォルダを移動";move.disabled=isClassroomLesson(l);move.onclick=e=>{if(!isClassroomLesson(l)&&typeof openMoveLessonModal==="function"){closeFolderDialog();openMoveLessonModal(e,l.id)}};
   var open=make("button","cpr-open",writing?"型を学ぶ":"音読する");open.type="button";open.title="音読を開始";open.setAttribute("aria-label",String(l.title||"教材")+"の音読を開始");open.onclick=title.onclick;
-  if(window.CopeakProsodyLesson&&(/^en(?:[-_]|$)/i.test(String(l.lang||''))||String(l.langName||'').toLowerCase()==='english')){const input=l.type==='dialogue'&&Array.isArray(l.dialogue)?l.dialogue.map(d=>d.text):l.eng;if(window.CopeakProsodyLesson.prepare(input,'library')){const p=make('button','cpr-title','♪ Prosody練習（実験）');p.type='button';p.onclick=()=>{const a=window.CopeakProsodyLesson.launch(input,isClassroomLesson(l)?'classroom':'library');if(!a.ok)window.alert(a.error);};details.append(p);}}item.append(image(l)===fallback?cover(l):img,details,fav,move,open);holder.append(item);
+  if(window.CopeakProsodyLesson&&(/^en(?:[-_]|$)/i.test(String(l.lang||''))||String(l.langName||'').toLowerCase()==='english')){const input=l.type==='dialogue'&&Array.isArray(l.dialogue)?l.dialogue.map(d=>d.text):l.eng;if(window.CopeakProsodyLesson.prepare(input,'library')){const p=make('button','cpr-title','♪ Prosody練習（実験）');p.type='button';p.onclick=()=>{const a=window.CopeakProsodyLesson.launch(input,isClassroomLesson(l)?'classroom':'library');if(!a.ok)window.alert(a.error);};details.append(p);}}item.append(image(l)===fallback?cover(l):img,details,fav,move,open);window.CopeakPreview.bind(holder,item,l,title,open);holder.append(item);
  });
 }
 function syncFilters(){
@@ -384,6 +384,7 @@ function syncFilters(){
    $("#cprFilterSummary").textContent=values.length?values.join(" · "):"すべての教材を表示中";
  }
 function lessonsDraw(){
+ window.CopeakPreview.close();
  syncFilters();
  var holder=$("#cprLessonRows");if(!holder)return;
  var rows=lessonSet();
@@ -444,8 +445,8 @@ function init(){if(!panel())return;
  }
  if(cat==="quest"){var quest=$("#cprQuestPanel");if(quest){var r=$("#cpReaderPage");r.classList.add("cpr-quest-open");$("#cprLibrary").hidden=true;quest.hidden=false;if(!$("#cprQuestBack")){var back=make("button","cpr-quest-back","← 教材ライブラリに戻る");back.id="cprQuestBack";back.type="button";back.onclick=()=>{quest.hidden=true;$("#cprLibrary").hidden=false;r.classList.remove("cpr-quest-open");refresh()};quest.prepend(back)}quest.scrollIntoView({block:"start"})}else location.href="./challenge.html"}
  });
- var reader=$("#cpReaderPage");new MutationObserver(()=>{if(!reader.hidden)refresh()}).observe(reader,{attributes:true,attributeFilter:["hidden"]});
- setupPresentationAccess();window.addEventListener("copeak-storage-ready",refresh);var oldList=$("#savedLessonsList");if(oldList)new MutationObserver(()=>{if(!reader.hidden)refresh()}).observe(oldList,{childList:true});window.CopeakReaderV2={refresh,openWritingCycle(){writing=true;onlyStars=false;wordLimit=feature="";selected=CYCLE_FOLDER_ID;term="";$("#cprSearch").value="";clearFiltersForCycle();syncExtra();foldersDraw();lessonsDraw();if(isPhoneLayout())openFolderDialog({id:CYCLE_FOLDER_ID,name:"Writing Cycle"});}};
+ var reader=$("#cpReaderPage");new MutationObserver(()=>{if(!reader.hidden)refresh();else window.CopeakPreview.close()}).observe(reader,{attributes:true,attributeFilter:["hidden"]});
+ setupPresentationAccess();window.addEventListener("copeak-storage-ready",refresh);var oldList=$("#savedLessonsList");if(oldList)new MutationObserver(()=>{if(!reader.hidden)refresh();else window.CopeakPreview.close()}).observe(oldList,{childList:true});window.CopeakReaderV2={refresh,openWritingCycle(){writing=true;onlyStars=false;wordLimit=feature="";selected=CYCLE_FOLDER_ID;term="";$("#cprSearch").value="";clearFiltersForCycle();syncExtra();foldersDraw();lessonsDraw();if(isPhoneLayout())openFolderDialog({id:CYCLE_FOLDER_ID,name:"Writing Cycle"});}};
  function clearFiltersForCycle(){categoryFilters={source:"all",grade:"all",cert:"all",cefr:"all"};syncFilters();}
  if(new URLSearchParams(location.search).get("writing-cycle")==="1"){window.CopeakHomePages?.open("read");window.CopeakReaderV2.openWritingCycle();history.replaceState(null,"",location.pathname+location.hash);}
  refresh();
