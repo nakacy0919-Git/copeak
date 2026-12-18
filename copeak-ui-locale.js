@@ -4,8 +4,8 @@
 'use strict';
 const languages=['ja','en','zh-TW','vi','id','tl','hi',...(window.CopeakExtraLocales?.newCodes||[])];
 const strings={
-  readerTitle:['音読教材をよむ','Read Aloud','朗讀教材','Đọc bài học','Baca Materi','Magbasa ng Aralin','पाठ पढ़ें'],
-  readerSub:['教材を選んで音読・シャドーイングを始めよう','Choose a lesson and start reading or shadowing','選擇教材，開始朗讀或跟讀','Chọn bài học để đọc và luyện shadowing','Pilih materi untuk membaca dan shadowing','Pumili ng aralin para magbasa at mag-shadowing','पाठ चुनें और पढ़ना या शैडोइंग शुरू करें'],
+  readerTitle:['教材を選ぶ','Choose a lesson','朗讀教材','Đọc bài học','Baca Materi','Magbasa ng Aralin','पाठ पढ़ें'],
+  readerSub:['音読とライティングから、練習したい内容を選ぼう','Choose reading or writing practice','選擇教材，開始朗讀或跟讀','Chọn bài học để đọc và luyện shadowing','Pilih materi untuk membaca dan shadowing','Pumili ng aralin para magbasa at mag-shadowing','पाठ चुनें और पढ़ना या शैडोइंग शुरू करें'],
   readerLibrary:['📚 教材ライブラリ','📚 Lesson Library','📚 教材庫','📚 Thư viện bài học','📚 Perpustakaan Materi','📚 Aklatan ng Aralin','📚 पाठ लाइब्रेरी'],
   readerCreate:['＋ 教材を作る','＋ Create Lesson','＋ 製作教材','＋ Tạo bài học','＋ Buat Materi','＋ Gumawa ng Aralin','＋ पाठ बनाएँ'],
   questSub:['連続ミッション','Sequential missions','連續任務','Nhiệm vụ liên tiếp','Misi berurutan','Sunod-sunod na misyon','क्रमिक मिशन'],
@@ -19,7 +19,7 @@ const strings={
   teacherOpen:['教員用メニューを開く','Open Teacher Menu','開啟教師選單','Mở menu giáo viên','Buka Menu Guru','Buksan ang Menu ng Guro','शिक्षक मेनू खोलें'],
   teacherDesc:['成績回収設定とCopeak Questの作成機能を引き継いでいます。','Score collection settings and Copeak Quest creation are available here.','可在此設定成績收集並製作 Copeak Quest。','Cài đặt thu thập kết quả và tạo Copeak Quest ở đây.','Pengaturan pengumpulan nilai dan pembuatan Copeak Quest tersedia di sini.','Nandito ang pagkolekta ng marka at paggawa ng Copeak Quest.','अंक संग्रह सेटिंग और Copeak Quest बनाना यहाँ उपलब्ध है।'],
   home:['ホーム','Home','首頁','Trang chủ','Beranda','Home','होम'],
-  lessonNav:['教材をよむ','Read','朗讀教材','Đọc bài','Baca','Magbasa','पढ़ें'],
+  lessonNav:['教材を選ぶ','Read','朗讀教材','Đọc bài','Baca','Magbasa','पढ़ें'],
   createNav:['教材を作る','Create','製作教材','Tạo bài','Buat','Gumawa','बनाएँ'],
   menu:['メニュー','Menu','選單','Menu','Menu','Menu','मेनू'],
   recentTitle:['◷ 最近の課題','◷ Recent Lessons','◷ 最近的教材','◷ Bài học gần đây','◷ Materi Terbaru','◷ Mga Kamakailang Aralin','◷ हाल के पाठ'],
