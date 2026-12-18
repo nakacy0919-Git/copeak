@@ -38,8 +38,8 @@ dialog.spEditor[open]{display:flex;flex-direction:column}
 .spPreview h4{padding:12px 0}
 .spText{overflow:auto;overscroll-behavior:contain;flex:1;padding:0 16px;overflow-wrap:anywhere}
 .spUnit{padding:11px 0;border-top:1px solid #dbe7f3}
-.spText .spEnglish{font:500 20px/1.45 Georgia,serif;color:#132f48;margin:0;white-space:pre-wrap}
-.spText .spJapanese{font:500 14px/1.65 system-ui;color:#486680;margin:5px 0 0;white-space:pre-wrap}
+.spText .spEnglish{font:500 var(--sp-en,20px)/1.45 Georgia,serif;color:#132f48;margin:0;white-space:pre-wrap}
+.spText .spJapanese{font:500 var(--sp-ja,14px)/1.65 system-ui;color:#486680;margin:5px 0 0;white-space:pre-wrap}
 .spActions{border-top:1px solid #dce8f1}
 .spActions .spBtn:last-child{margin-left:auto}
 .cpr-lesson{cursor:pointer}
@@ -53,3 +53,19 @@ dialog.spEditor[open]{display:flex;flex-direction:column}
  .spPreview{position:fixed;inset:5dvh 3vw;z-index:99999;box-shadow:0 0 0 100vmax #031a36aa}
 }
 #cprFolderDialog .spPreview{position:absolute;inset:0;z-index:5}
+
+@media(min-width:701px){
+ #cpReaderPage.cpr-active .cp-page-scroll:has(.spViewing),
+ #cpReaderPage #cprLibrary:has(.spViewing),
+ #cprLibrary .cpr-main.spViewing{overflow:visible}
+ #cprLibrary .spViewing>.spPreview{position:relative;z-index:20;margin-top:calc(0px - var(--sp-rise,0px));align-self:stretch}
+}
+.spPreview .spTop{flex-wrap:nowrap;gap:5px;padding:8px 10px;flex:none}
+.spPreview .spTop .spBtn{white-space:nowrap;padding:7px 9px}
+.spPreview .spTop .spAa{font:700 17px/1 Georgia,serif;min-width:40px}
+.spPreview .spTop small{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.spSizing>:not(.spScale),.spScale[hidden]{display:none!important}
+.spScale{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;max-width:370px;margin:auto}
+.spScale output{font-variant-numeric:tabular-nums;font-size:13px;color:#143555}
+.spPreview .spScale .spBtn:last-child{background:#126599;color:white}
+@media(max-width:370px){.spPreview .spTop .spBtn{padding-inline:6px}}
