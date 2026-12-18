@@ -33,7 +33,7 @@ function panel(){
    <section class="cpr-box cpr-lessons" aria-label="教材一覧">
      <header class="cpr-material-head">
        <h3><span id="cprListName"></span> <small id="cprLessonCount" aria-live="polite"></small></h3>
-       <label class="cpr-search-field"><span aria-hidden="true">⌕</span><input id="cprSearch" type="search" placeholder="教材名で検索" aria-label="教材名で検索" autocomplete="off"></label>
+       <label class="cpr-search-field"><span aria-hidden="true">⌕</span><input id="cprSearch" type="search" placeholder="教材名・文法・学年" aria-label="教材名で検索" autocomplete="off"></label>
        <select id="cprSort" aria-label="教材の並び順"><option value="mix" hidden>おすすめ順</option><option value="new">新しい順</option><option value="popular">よく読んだ順</option><option value="name">タイトル順</option><option value="grade">学年順（やさしい順）</option><option value="cert">英語レベル順（やさしい順）</option></select>
      </header>
      <div id="cprLessonRows" class="cpr-scroll"></div>
@@ -186,9 +186,9 @@ const paths={
   "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" />\n  <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />"
 };
 const WID="__copeak_writing_theater__";
-const genres={Opinion:"意見",Argumentative:"議論・反論","Compare & Contrast":"比較・対照","Problem & Solution":"問題・解決","Cause & Effect":"原因・結果",Descriptive:"描写",Narrative:"物語",Process:"手順"};
+const genres={...{"Data Commentary":"データ解説","Proposal":"企画提案","Formal Email":"依頼メール","Review":"批評・レビュー","Experiment":"実験レポート","Reflection":"振り返り","Speech":"スピーチ原稿","Definition":"定義・概念説明"},Opinion:"意見",Argumentative:"議論・反論","Compare & Contrast":"比較・対照","Problem & Solution":"問題・解決","Cause & Effect":"原因・結果",Descriptive:"描写",Narrative:"物語",Process:"手順"};
 const symbols={folder:"フォルダ","book-open":"本",mic:"マイク",headphones:"ヘッドホン",school:"学校","graduation-cap":"卒業帽",globe:"地球",plane:"飛行機",music:"音楽",trophy:"トロフィー",atom:"科学",leaf:"自然",heart:"ハート",smile:"スマイル",target:"目標",laptop:"パソコン",brain:"思考",languages:"言語",newspaper:"新聞","audio-lines":"音声"};
-const types={famous_people:"user-round",world_news:"globe",short_stories:"book-open",speeches:"mic",school_english:"school",science_society:"atom",real_life:"plane",fun_reading:"smile",certification:"award",entrance_exam:"graduation-cap",original:"library-big",classroom:"graduation-cap",writing_theater:"book-open-text",writing_cycle:"pen-line"};
+const types={...{"junior":"school","senior":"book-open","hs_exam":"award","uni_exam":"graduation-cap","ecology":"leaf","physics":"atom","earth":"globe","data":"laptop","economics":"school","language":"brain","history":"book-open","design":"folder"},famous_people:"user-round",world_news:"globe",short_stories:"book-open",speeches:"mic",school_english:"school",science_society:"atom",real_life:"plane",fun_reading:"smile",certification:"award",entrance_exam:"graduation-cap",original:"library-big",classroom:"graduation-cap",writing_theater:"book-open-text",writing_cycle:"pen-line"};
 let writing=false,onlyStars=false,wordLimit="",feature="";
 function svg(name){
  const node=make("span","cpr-symbol");
@@ -229,7 +229,7 @@ function editFolder(folder){
  };
  d.showModal();input.focus();
 }
-function isModel(l){return !isClassroomLesson(l)&&(l.folderId===WID||/^writing-(essay|sdg)-/.test(l.sourceId||""))}
+function isModel(l){return !isClassroomLesson(l)&&(l.folderId===WID||/^writing-(essay|sdg|skills)-/.test(l.sourceId||""))}
 function genre(l){return (l.tags||[]).find(x=>Object.hasOwn(genres,x))||""}
 function missions(){return (window.CopeakWritingCycle?.missions||[]).map(m=>({id:"cycle:"+m.id,writingCycleMission:m,title:m.articles.map(a=>a.title+" "+a.ja).join(" → ")+" "+m.skill+" "+m.genre+" "+m.level,cefr:m.level,folderId:CYCLE_FOLDER_ID}))}
 function groupRows(id){
@@ -282,14 +282,18 @@ function foldersDraw(){
  if(writing){
    row(sys(WID,"Writing Theater","book-open-text"),"お手本を読む");
    row(sys(CYCLE_FOLDER_ID,"Writing Cycle","pen-line"),"表現を選んで書く");
-   holder.append(make("p","cpr-group","お手本を文章の型で探す"));
+   holder.append(make("p","cpr-group","文章の型で探す"));
    for(const [key,name] of Object.entries(genres))if(groupRows(key).length)row(sys(key,name,"file-text"));
  }else{
    const own=folders.filter(f=>!f.system);
    if(own.length){holder.append(make("p","cpr-group","マイフォルダ"));own.forEach(f=>row(f))}
-   holder.append(make("p","cpr-group","ジャンル"));
+
    const rank=f=>Object.keys(types).findIndex(k=>f.id==="__copeak_"+k+"__");
-   folders.filter(f=>f.system&&f.id!==WID).sort((a,b)=>(rank(a)<0?99:rank(a))-(rank(b)<0?99:rank(b))).forEach(f=>row(f));
+   folders.filter(f=>f.system&&f.id!==WID).sort((a,b)=>(rank(a)<0?99:rank(a))-(rank(b)<0?99:rank(b))).forEach(f=>{
+     const group={__copeak_junior__:"学年別・入試対策",__copeak_ecology__:"アカデミック",__copeak_famous_people__:"ジャンル"}[f.id];
+     if(group)holder.append(make("p","cpr-group",group));
+     row(f);
+   });
    row(sys(CLASSROOM_FOLDER_ID,"Copeak Classroom","graduation-cap"),"",pinned);
    row(sys("__unfiled__","フォルダ未設定","folder"),"",pinned);
  }
@@ -313,7 +317,7 @@ function cover(l){
  const tile=make("span","cpr-cover");tile.append(symbol(f));return tile;
 }
 
-function writingSearchText(l){const m=window.CopeakWritingModels?.models.find(x=>x.id===l.sourceId);return [l.title,genres[genre(l)],m?.genre,m?.level,m?.ja,m?.sdg?"SDGs SDG "+m.sdg+" "+m.sdgTitle+" "+m.sdgJa:"",m?.format==="five-paragraph"?"5-Paragraph Essay 5パラグラフ 5段落 エッセイ":m?"Short model 短いモデル文 短文":""].filter(Boolean).join(" ").toLocaleLowerCase()}
+function writingSearchText(l){const m=window.CopeakWritingModels?.models.find(x=>x.id===l.sourceId);return [l.title,...(l.tags||[]),l.schoolLevel,l.cefr,folders.find(f=>f.id===l.folderId)?.name,genres[genre(l)],m?.genre,m?.level,m?.ja,m?.sdg?"SDGs SDG "+m.sdg+" "+m.sdgTitle+" "+m.sdgJa:"",m?.format==="five-paragraph"?"5-Paragraph Essay 5パラグラフ 5段落 エッセイ":m?"Short model 短いモデル文 短文":""].filter(Boolean).join(" ").toLocaleLowerCase()}
 function lessonSet(){
  const rows=groupRows(selected).filter(l=>{
    if(onlyStars&&!starred.has(String(l.id)))return false;
@@ -359,7 +363,7 @@ function renderLessonRows(holder,rows){
   details.append(make("small","",[l.wordCount?l.wordCount+"語":l.langName,l.audioUrl||l.audioBlob?"お手本音声":"",(window.CopeakReadingCounts?.displayCount(l)??(l.history?.length||0))+"回音読"].filter(Boolean).join(" · ")));
 
   if(taxonomy){
-    const badges=make("div","cpr-level-badges");[...new Set([l.schoolLevel,l.levelLabel])].filter(v=>v&&v!==l.cefr).forEach(v=>badges.append(make("span","",v)));
+    const badges=make("div","cpr-level-badges");[...new Set([l.schoolLevel,l.levelLabel,/^school-(grade|exam)-/.test(l.sourceId||"")?l.tags?.[0]:null])].filter(v=>v&&v!==l.cefr).forEach(v=>badges.append(make("span","",v)));
 
     if(badges.childElementCount)details.append(badges);
   }
