@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Copeak Imagine | Mental Simulation Training</title><link rel="stylesheet" href="imagine.css"><script defer src="imagine.js"></script></head>
+<body>
+<main id="gate" class="gate">
+  <section class="unlock"><div class="mark" aria-hidden="true">◈</div><div class="eyebrow">COPEAK / DEVELOPER PREVIEW</div><h1>Imagine</h1><p class="sub">Mental Simulation Training</p><p>この機能は開発中です。<br>開発者用PINを入力してください。</p><form id="pinForm"><label for="pin">開発者用PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required placeholder="••••"><button class="primary" id="unlockButton" type="submit">プレビューを開く →</button><p id="gateError" class="error" role="alert"></p></form><a class="back" href="index.html">← Copeakに戻る</a></section>
+</main>
+<main id="app" hidden>
+<header class="top"><a href="index.html" class="brand"><span class="brand-mark">◈</span> Copeak <span class="brand-sep">/</span> <b>Imagine</b></a><div class="top-right"><span class="dev">DEVELOPER PREVIEW</span><button class="ghost" id="lock">終了</button></div></header>
+<div class="wrap"><nav class="crumb">Imagine <span>›</span> Sequence Reading <span>›</span> A2</nav>
+<section class="intro"><div><div class="eyebrow">MENTAL SIMULATION TRAINING</div><h1>A Rainy Afternoon</h1><p>文を読み、出来事を思い浮かべよう。</p></div><div class="level">A2 <span id="wordCount"></span></div></section>
+<nav id="stages" aria-label="練習段階" class="stages"></nav>
+<section class="layout" id="workspace">
+<div class="panel reading"><div class="sectionhead"><div><p class="eyebrow">READ ALOUD</p><h2 id="stageTitle"></h2></div><div class="tools"><button id="smaller" class="ghost" aria-label="文字を小さくする">A−</button><button id="larger" class="ghost" aria-label="文字を大きくする">A+</button></div></div>
+<div id="passage"></div>
+<div class="controls"><button id="model" class="secondary">▶ モデル音声</button><button id="record" class="primary">🎙 音読開始</button><button id="stop" class="secondary" disabled>終了</button></div><div id="speechState" class="hint" aria-live="polite">準備ができたら音読を始めましょう。</div><div id="speechResult" hidden><div id="transcript" class="transcript"></div></div>
+</div>
+<aside class="panel support"><div class="sectionhead"><div><p class="eyebrow">IMAGERY SUPPORT</p><h2>イメージサポート</h2></div><span id="supportTag" class="pill"></span></div><div id="supportArea"></div><p class="coach" id="coach"></p><button id="nextStage" class="primary">次のステージへ →</button><button id="quizButton" class="secondary">理解チェックへ</button></aside>
+</section>
+<section class="panel quiz" id="quiz" hidden><p class="eyebrow">COMPREHENSION CHECK</p><h2>意味を確認しよう</h2><p>画像を見ずに、英文で答えましょう。</p><div id="questions"></div><button id="check" class="primary">回答を確認する</button><div id="feedback" role="status"></div><div id="reflection" hidden><h2>振り返り</h2><p>音読している間、何を意識しましたか？</p><div id="reflectionChoices"></div><button id="finish" class="primary">練習を記録して終了</button><p id="recordResult" role="status"></p></div><button id="backPractice" class="ghost">← 音読に戻る</button></section>
+<section class="note">Imagineは意味理解を支援する練習です。段階は習熟度の認定ではありません。音声認識が使えなくても、自分のペースで音読できます。</section>
+</div></main>
+</body></html>
