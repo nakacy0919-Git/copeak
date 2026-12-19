@@ -11,14 +11,17 @@ const lesson={scenes:[
 const stages=[{name:"音声化",en:"Decoding",title:"音声と意味を確認する",support:"音声+画像",coach:"まず音読して、場面の意味を確認しましょう。"},{name:"翻訳理解",en:"Translation",title:"意味を理解しながら読む",support:"日本語訳＋画像",coach:"英文と日本語訳、画像の意味を結びつけよう。"},{name:"直接理解",en:"Direct comprehension",title:"英語から直接理解する",support:"画像のみ",coach:"日本語に訳さず、場面と英文を結びつけよう。"},{name:"心的シミュレーション",en:"Mental simulation",title:"場面を自分で思い浮かべる",support:"画像なし",coach:"出来事の順序や登場人物の行動を頭の中で描いてみよう。"}];
 const full=lesson.scenes.map(s=>s.en).join(' ');
 // Scene boundaries estimated from the supplied recording's major silences.
-const sceneStarts=[0,8.82,16.35];
+const sceneStarts=[0,8.803,16.325];
 const audio=$('modelAudio');
 const sync=window.CopeakAudioSync;
-let syncData=null,syncEnabled=false,syncBusy=false,syncChecked=false,syncFrame=0;
+const bundled=window.CopeakImagineTiming;
+const syncData=sync?.valid(bundled,full.split(/\s+/).length,23.832)&&bundled.text===full&&bundled.audioFile===audio.getAttribute('src')?bundled:null;
+const syncEnabled=!!syncData;
+let syncFrame=0;
+$('syncStatus').textContent=syncEnabled?'事前同期済み':'同期データなし · 通常再生';
 function paintSync(){syncFrame=0;if(!unlocked)return;sync.paint(document.querySelectorAll('.cp-sync-word'),syncData?.times,audio.currentTime,!!(syncEnabled&&!recording&&stage!==3&&(audio.currentTime>0||!audio.paused)));if(!audio.paused&&!audio.ended)syncFrame=requestAnimationFrame(paintSync)}
 function queueSync(){if(!syncFrame)syncFrame=requestAnimationFrame(paintSync)}
-async function prepareSync(analyze){if(syncBusy||syncData)return;syncBusy=true;syncChecked=true;try{const r=await sync.prepare({text:full,source:audio.src,analyze,onStatus:m=>{$('syncStatus').textContent=m;queueFit()}});if(r){syncData=r;syncEnabled=true;$('syncStatus').textContent='単語同期 ON · 端末保存';queueSync()}else $('syncStatus').textContent='初回のみ端末内で音声分析'}catch(e){$('syncStatus').textContent=e.message||'同期できません。通常再生をご利用ください。'}finally{syncBusy=false;queueFit()}}
-audio.addEventListener('play',()=>{if(!syncChecked&&stage!==3)prepareSync(true);queueSync()});
+audio.addEventListener('play',queueSync);
 for(const event of ['pause','ended','seeked','timeupdate'])audio.addEventListener(event,queueSync);
 
 let stage=0,size=22,recognition=null,recording=false,unlocked=false,failures=0,waitUntil=0,scenePage=0,paged=false,sceneLimit=null,questionIndex=0,results=[],checked=false;
@@ -29,7 +32,7 @@ function lock(){unlocked=false;cancelAudio();$('app').hidden=true;$('gate').hidd
 $('pinForm').addEventListener('submit',async e=>{e.preventDefault();if(Date.now()<waitUntil){$('gateError').textContent='少し待ってから再試行してください。';return}
 const pin=$('pin').value;$('unlockButton').disabled=true;$('gateError').textContent='確認中…';
 try{const r=await fetch('/api/imagine-unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin}),cache:'no-store'});const data=await r.json();if(!r.ok||!data.ok){if(r.status===401){failures++;if(failures>=5){waitUntil=Date.now()+30000;failures=0}$('gateError').textContent='PINが正しくありません。';}else $('gateError').textContent='開発者認証がまだ設定されていません。';return}
-unlocked=true;failures=0;$('pin').value='';$('gate').hidden=true;$('app').hidden=false;$('wordCount').textContent=full.split(/\s+/).length+' words';audio.playbackRate=Number($('rate').value);renderStage(0);if(!syncChecked)prepareSync(true);
+unlocked=true;failures=0;$('pin').value='';$('gate').hidden=true;$('app').hidden=false;$('wordCount').textContent=full.split(/\s+/).length+' words';audio.playbackRate=Number($('rate').value);renderStage(0);
 }catch{$('gateError').textContent='認証に接続できません。接続を確認してください。'}finally{$('unlockButton').disabled=false}});
 $('lock').addEventListener('click',lock);
 function desktopFit(){return window.innerWidth>=768&&window.innerHeight>=500}
@@ -48,7 +51,7 @@ function formatTime(t){const n=Math.max(0,Math.floor(Number.isFinite(t)?t:0));re
 function updateAudio(){if(!unlocked)return;const time=audio.currentTime||0;const duration=Number.isFinite(audio.duration)?audio.duration:23.832;$('seek').max=duration;$('seek').value=time;$('audioTime').textContent=formatTime(time)+' / '+formatTime(duration);setAudioButton();if(sceneLimit!==null&&time>=sceneLimit){audio.pause();sceneLimit=null}
 let active=0;for(let i=0;i<sceneStarts.length;i++)if(time>=sceneStarts[i])active=i;
 const show=time>0||!audio.paused;
-document.querySelectorAll('#passage [data-scene],#supportArea [data-scene]').forEach(el=>el.classList.toggle('playing',show&&Number(el.dataset.scene)===active));
+document.querySelectorAll('#supportArea [data-scene]').forEach(el=>el.classList.toggle('playing',show&&Number(el.dataset.scene)===active));
 if(!audio.paused&&paged&&scenePage!==active){displayPage(active);queueFit()}}
 ['timeupdate','loadedmetadata','play','pause','ended','seeked'].forEach(e=>audio.addEventListener(e,updateAudio));
 audio.addEventListener('error',()=>{if(unlocked)$('speechState').textContent='モデル音声の読み込みに失敗しました。再接続してください。'});
