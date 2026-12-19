@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),a=require('./copeak-audio-sync.js');
+const words=a.words("Mia called her friend at a café.");
+const chunks=words.map((text,i)=>({text,timestamp:[i*.4,i*.4+.3]}));
+let r=a.align(words,chunks,3);
+assert.equal(r.coverage,1);assert.equal(r.times.length,7);assert.deepEqual(r.times[0],[0,.3]);
+assert.ok(a.valid(r,7,3));
+assert.throws(()=>a.align(words,chunks.slice(0,3),3),/一致/);
+assert.throws(()=>a.align(words,chunks.map(c=>({...c,text:'unrelated'})),3),/一致/);
+const many=Array.from({length:20},(_,i)=>'word'+i);
+r=a.align(many,many.filter(x=>x!=='word5').map((text,i)=>({text,timestamp:[i,i+.5]})),20);
+assert.equal(r.times[5],null);assert.equal(r.coverage,.95);
+assert.equal(a.keyWord("café."),'cafe');
+console.log('Audio Sync timing alignment tests passed');
