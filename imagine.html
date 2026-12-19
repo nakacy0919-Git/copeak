@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Copeak Imagine | Mental Simulation Training</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="imagine.css?v=4"><link rel="stylesheet" href="copeak-audio-sync.css?v=1"><script defer src="copeak-audio-sync.js?v=2"></script><script defer src="imagine-a2-timing.js?v=1"></script><script defer src="imagine.js?v=5"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Copeak Imagine | Mental Simulation Training</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="imagine.css?v=5"><link rel="stylesheet" href="copeak-audio-sync.css?v=1"><script defer src="copeak-audio-sync.js?v=2"></script><script defer src="imagine-a2-timing.js?v=1"></script><script defer src="imagine-reading-score.js?v=1"></script><script defer src="imagine.js?v=6"></script></head>
 <body>
 <main id="gate" class="gate">
   <section class="unlock"><img class="mark" src="logo.png" alt="Copeak"><div class="eyebrow">COPEAK / DEVELOPER PREVIEW</div><h1>Imagine</h1><p class="sub">Mental Simulation Training</p><p>開発者用PINを入力してください。</p><form id="pinForm"><label for="pin">開発者用PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required placeholder="••••"><button class="primary" id="unlockButton" type="submit">プレビューを開く →</button><p id="gateError" class="error" role="alert"></p></form><a class="back" href="index.html">← Copeakに戻る</a></section>
@@ -17,10 +17,15 @@
 <div id="passage" class="passage"></div>
 <div id="scenePager" class="scene-pager" hidden><button id="prevScene" class="ghost" aria-label="前の場面">‹</button><span id="pageLabel"></span><button id="nextScene" class="ghost" aria-label="次の場面">›</button></div>
 <div class="reading-footer">
-<div class="controls"><button id="record" class="primary">● 音読開始</button><button id="stop" class="secondary" disabled>音読終了</button></div>
-<div id="speechState" class="hint" aria-live="polite">準備ができたら音読を始めましょう。</div><div id="speechResult" hidden><div id="transcript" class="transcript"></div></div></div>
+<div class="controls"><button id="record" class="primary" aria-pressed="false"><span class="rec-symbol" aria-hidden="true"></span><span id="recordLabel">音読開始</span></button></div>
+<div id="speechState" class="hint" role="status">準備ができたら音読を始めましょう。</div></div>
 </div>
-<aside class="panel support"><div class="sectionhead"><div><p class="eyebrow">IMAGERY SUPPORT</p><h2>イメージサポート</h2></div><span id="supportTag" class="pill"></span></div><div id="supportArea"></div><p class="coach" id="coach"></p><div class="support-actions"><button id="quizButton" class="secondary">理解チェック</button><button id="nextStage" class="primary">次のステージへ →</button></div></aside>
+<aside class="panel support">
+<div class="sectionhead"><div><p class="eyebrow">IMAGERY SUPPORT</p><h2 id="imageryHeading">場面を思い浮かべる</h2></div><span id="supportTag" class="pill"></span></div>
+<div id="supportArea"></div>
+<section class="metrics" aria-label="音読結果"><div class="metric accuracy-card"><div class="metric-label">Accuracy <span>一致率</span></div><div class="accuracy-content"><div id="accuracyRing" class="accuracy-ring" role="meter" aria-label="英文一致率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="accuracyValue">—</span></div><div class="metric-detail"><strong id="matchCount">— / 62</strong><span>一致した語数</span><span id="accuracyGuide" class="accuracy-guide">目安 80–90%</span></div></div></div><div class="metric wpm-card"><div class="metric-label">WPM <span>語／分</span></div><div id="wpmValue" class="wpm-value">—</div><div class="metric-detail"><span id="elapsedValue">0:00</span><span>音読時間</span></div></div></section>
+<section class="speech-result" id="speechResult"><div class="transcript-head"><h3>文字起こし</h3><span id="transcriptStatus">準備完了</span></div><div id="transcript" class="transcript" tabindex="0" aria-label="音声認識テキスト">音読すると、ここに認識結果が表示されます。</div></section>
+<p class="coach" id="coach"></p><div class="support-actions"><button id="quizButton" class="secondary">理解チェック</button><button id="nextStage" class="primary">次のステージへ →</button></div></aside>
 </section>
 <section class="panel quiz" id="quiz" hidden><div class="quiz-heading"><div><p class="eyebrow">COMPREHENSION CHECK</p><h2 id="quizTitle">意味を確認しよう</h2></div><span class="pill" id="quizProgress"></span></div><p id="quizIntro">画像を見ずに、英文で答えましょう。</p><div id="questions"></div><div id="feedback" role="status"></div><div id="reflection" hidden><h2>振り返り</h2><p>音読している間、何を意識しましたか？</p><div id="reflectionChoices"></div><p id="recordResult" role="status"></p></div><div class="quiz-actions"><button id="backPractice" class="ghost">← 音読に戻る</button><button id="check" class="primary">回答を確認する</button><button id="nextQuestion" class="primary" hidden>次の問題へ →</button><button id="finish" class="primary" hidden>練習を記録する</button></div></section>
 <p class="note">Imagineは意味理解を支援する練習です。段階は習熟度の認定ではありません。</p>
