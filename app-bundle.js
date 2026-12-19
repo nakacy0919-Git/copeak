@@ -1475,6 +1475,7 @@ async function checkUrlParameters() {
         const lang = urlParams.get('lang') || 'en-US';
         const formUrl = urlParams.get('form') || null;
         const audioUrl = urlParams.get('audioUrl') || null;
+        const incomingAudioSync = window.CopeakAudioSync?.unpack(urlParams.get('audio_sync')) ? urlParams.get('audio_sync') : null;
         const jpnText = urlParams.get('jpn') || "先生からの共有教材です。";
         // ==========================================
 // YouTube Clip
@@ -1698,6 +1699,12 @@ const youtubeLoop =
 
             existingLesson.eng =
                 engText;
+            if (classroomSource) {
+                const priorSync = window.CopeakAudioSync?.unpack(existingLesson.audioSync);
+                const nextSync = window.CopeakAudioSync?.unpack(incomingAudioSync);
+                if (audioUrl && nextSync && priorSync?.audioHash !== nextSync.audioHash) existingLesson.audioBlob = null;
+                existingLesson.audioSync = incomingAudioSync;
+            }
 
             existingLesson.formUrl =
                 formUrl;
@@ -1975,6 +1982,8 @@ const youtubeLoop =
             jpn:
                 jpnText,
 
+
+            audioSync: classroomSource ? incomingAudioSync : null,
 
             // Classroomの場合は
             // ダウンロードしたBlobを保存
@@ -6497,6 +6506,7 @@ function toggleAIVoice() {
         btn.classList.add('bg-purple-600', 'hover:bg-purple-700');
     };
 
+    window.CopeakAudioSync?.bindSpeech?.(aiUtterance);
     window.speechSynthesis.speak(aiUtterance);
 
     btn.innerHTML = '⏹ AI';
@@ -7634,6 +7644,7 @@ function toggleFsAIVoice() {
         btn.classList.add('bg-purple-600', 'hover:bg-purple-700');
     };
 
+    window.CopeakAudioSync?.bindSpeech?.(fsAiUtterance);
     window.speechSynthesis.speak(fsAiUtterance);
 
     btn.innerHTML =

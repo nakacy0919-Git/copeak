@@ -11,3 +11,5 @@ r=a.align(many,many.filter(x=>x!=='word5').map((text,i)=>({text,timestamp:[i,i+.
 assert.equal(r.times[5],null);assert.equal(r.coverage,.95);
 assert.equal(a.keyWord("café."),'cafe');
 console.log('Audio Sync timing alignment tests passed');
+const packed=a.pack({...r,textHash:'a'.repeat(64),audioHash:'b'.repeat(64)});
+const decoded=a.unpack(packed);assert.equal(decoded.times.length,20);assert.equal(decoded.times[5],null);assert.equal(decoded.audioHash,'b'.repeat(64));assert.equal(a.unpack(packed+'!'),null);

@@ -26,7 +26,23 @@ function align(expected,chunks,duration){
   return {times,coverage,version:VERSION};
 }
 async function sha(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')}
-async function cacheKey(text,bytes){return 'copeak-audiosync:'+VERSION+':'+await sha(new TextEncoder().encode(text))+':'+await sha(bytes)}
+async function fingerprints(text,bytes){return {textHash:await sha(new TextEncoder().encode(text)),audioHash:await sha(bytes)}}
+function cacheKey(h){return 'copeak-audiosync:'+VERSION+':'+h.textHash+':'+h.audioHash}
+function pack(data){
+ if(!data||!data.textHash||!data.audioHash||!valid(data,data.times.length,MAX_SECONDS)||data.times.length>1000)throw Error('Invalid synchronization data');
+ const bytes=new Uint8Array(data.times.length*4),view=new DataView(bytes.buffer);
+ data.times.forEach((t,i)=>{view.setUint16(i*4,t?Math.round(t[0]*100):65535);view.setUint16(i*4+2,t?Math.max(Math.round(t[0]*100)+1,Math.round(t[1]*100)):65535)});
+ return ['1',data.textHash,data.audioHash,btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')].join('.');
+}
+function unpack(value){
+ try{if(typeof value!=='string'||value.length>5600)return null;const [v,textHash,audioHash,encoded,...extra]=value.split('.');if(v!=='1'||extra.length||!(/^[a-f0-9]{64}$/).test(textHash)||!(/^[a-f0-9]{64}$/).test(audioHash)||!(/^[A-Za-z0-9_-]+$/).test(encoded))return null;
+ const raw=atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));if(!bytes.length||bytes.length%4||bytes.length>4000)return null;const view=new DataView(bytes.buffer),times=[];let prev=0;
+ for(let i=0;i<bytes.length;i+=4){const a=view.getUint16(i),b=view.getUint16(i+2);if(a===65535&&b===65535){times.push(null);continue}if(a<prev||b<=a||b>MAX_SECONDS*100)return null;prev=b;times.push([a/100,b/100])}
+ if(times.filter(Boolean).length/times.length<.9)return null;return {version:VERSION,textHash,audioHash,times,coverage:times.filter(Boolean).length/times.length};
+ }catch{return null}
+}
+const inflight=new Map();
+let queue=Promise.resolve();
 function valid(data,n,duration){return data&&data.version===VERSION&&Array.isArray(data.times)&&data.times.length===n&&data.times.every(t=>t===null||(Array.isArray(t)&&Number.isFinite(t[0])&&Number.isFinite(t[1])&&t[0]>=0&&t[1]>t[0]&&t[1]<=duration+0.3))}
 function cached(key,n,duration){try{const v=JSON.parse(localStorage.getItem(key));return valid(v,n,duration)?v:null}catch{return null}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{/* playback still works in this session */}}
@@ -54,7 +70,7 @@ function runWorker(pcm,onStatus){
     }catch(e){active=null;reject(e)}
   })
 }
-async function prepare({text,source,blob,onStatus=()=>{},analyze=false}){
+async function prepare({text,source,blob,shared,onStatus=()=>{},analyze=false}){
   if(!text||!source&&!blob)throw Error('音声または英文がありません。');
   if(words(text).length>1000)throw Error('試験版は1000語以内の教材に対応します。');
   onStatus('同期データを確認中…');
@@ -62,18 +78,21 @@ async function prepare({text,source,blob,onStatus=()=>{},analyze=false}){
   if(blob){if(blob.size>MAX_BYTES)throw Error('20MB以内の音声に対応します。');bytes=await blob.arrayBuffer()}
   else{const resp=await fetch(source,{credentials:'same-origin'});if(!resp.ok)throw Error('音声を読み込めません。');if(Number(resp.headers.get('content-length'))>MAX_BYTES)throw Error('20MB以内の音声に対応します。');bytes=await resp.arrayBuffer()}
   if(bytes.byteLength>MAX_BYTES)throw Error('20MB以内の音声に対応します。');
-  const key=await cacheKey(text,bytes),data=cached(key,words(text).length,MAX_SECONDS);
-  if(data)return data;
+  const hashes=await fingerprints(text,bytes),key=cacheKey(hashes),n=words(text).length;
+  const incoming=unpack(shared);
+  if(incoming&&incoming.textHash===hashes.textHash&&incoming.audioHash===hashes.audioHash&&valid(incoming,n,MAX_SECONDS)){save(key,incoming);return incoming}
+  const data=cached(key,n,MAX_SECONDS);
+  if(data)return {...data,...hashes};
   if(!analyze)return null;
-  onStatus('端末内で音声を準備中…');const {pcm,duration}=await decode(bytes);
-  const chunks=await runWorker(pcm,onStatus),result=align(words(text),chunks,duration);
-  save(key,result);return result;
+  if(inflight.has(key)){onStatus('同期データを作成中…');return inflight.get(key)}
+  const job=queue.then(async()=>{onStatus('端末内で音声を準備中…');const {pcm,duration}=await decode(bytes);const chunks=await runWorker(pcm,onStatus),result={...align(words(text),chunks,duration),...hashes};save(key,result);return result});
+  inflight.set(key,job);queue=job.catch(()=>{});try{return await job}finally{inflight.delete(key)}
 }
-function clear(elements){for(const el of elements){el.classList.remove('cp-sync-past','cp-sync-now')}}
+function clear(elements){for(const el of elements){el.classList.remove('cp-sync-past','cp-sync-now');el.style.removeProperty('--cp-sync-progress')}}
 function paint(elements,times,time,show){
   for(let i=0;i<elements.length;i++){
-    const t=times?.[i],el=elements[i];el.classList.toggle('cp-sync-past',!!(show&&t&&time>=t[1]));el.classList.toggle('cp-sync-now',!!(show&&t&&time>=t[0]&&time<t[1]));
+    const t=times?.[i],el=elements[i];el.classList.toggle('cp-sync-past',!!(show&&t&&time>=t[1]));const active=!!(show&&t&&time>=t[0]&&time<t[1]);el.classList.toggle('cp-sync-now',active);if(active)el.style.setProperty('--cp-sync-progress',Math.max(0,Math.min(100,100*(time-t[0])/(t[1]-t[0])))+'%');else el.style.removeProperty('--cp-sync-progress');
   }
 }
-const api={words,keyWord,align,valid,prepare,paint,clear};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakAudioSync=api;
+const api={words,keyWord,align,valid,prepare,paint,clear,pack,unpack};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakAudioSync=api;
 })(typeof window==='object'?window:globalThis);
