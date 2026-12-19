@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),a=require('./copeak-audio-sync.js');
+const words=a.words("Mia called her friend at a café.");
+const chunks=words.map((text,i)=>({text,timestamp:[i*.4,i*.4+.3]}));
+let r=a.align(words,chunks,3);
+assert.equal(r.coverage,1);assert.equal(r.times.length,7);assert.deepEqual(r.times[0],[0,.3]);
+assert.ok(a.valid(r,7,3));
+assert.throws(()=>a.align(words,chunks.slice(0,3),3),/一致/);
+assert.throws(()=>a.align(words,chunks.map(c=>({...c,text:'unrelated'})),3),/一致/);
+const many=Array.from({length:20},(_,i)=>'word'+i);
+r=a.align(many,many.filter(x=>x!=='word5').map((text,i)=>({text,timestamp:[i,i+.5]})),20);
+assert.equal(r.times[5],null);assert.equal(r.coverage,.95);
+assert.equal(a.keyWord("café."),'cafe');
+console.log('Audio Sync timing alignment tests passed');
+const packed=a.pack({...r,textHash:'a'.repeat(64),audioHash:'b'.repeat(64)});
+const decoded=a.unpack(packed);assert.equal(decoded.times.length,20);assert.equal(decoded.times[5],null);assert.equal(decoded.audioHash,'b'.repeat(64));assert.equal(a.unpack(packed+'!'),null);
