@@ -6506,6 +6506,7 @@ function toggleAIVoice() {
         btn.classList.add('bg-purple-600', 'hover:bg-purple-700');
     };
 
+    aiUtterance.onerror = () => { aiUtterance.onend(); if (typeof showMsg === 'function') showMsg('AI音声を再生できません。端末の音声設定をご確認ください。'); };
     window.CopeakAudioSync?.bindSpeech?.(aiUtterance);
     window.speechSynthesis.speak(aiUtterance);
 
@@ -7644,6 +7645,7 @@ function toggleFsAIVoice() {
         btn.classList.add('bg-purple-600', 'hover:bg-purple-700');
     };
 
+    fsAiUtterance.onerror = () => { fsAiUtterance.onend(); if (typeof showMsg === 'function') showMsg('AI音声を再生できません。端末の音声設定をご確認ください。'); };
     window.CopeakAudioSync?.bindSpeech?.(fsAiUtterance);
     window.speechSynthesis.speak(fsAiUtterance);
 
