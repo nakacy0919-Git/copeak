@@ -94,8 +94,11 @@ function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('c
   if(status){status.hidden=false;status.textContent='高い山＝強め　低い線＝軽め　点線＝推定（採点対象外）';}
  }
  const onClick=()=>state.setEnabled(!state.wanted);button.addEventListener('click',onClick);
- const change=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'||r.type==='characterData'||[...r.addedNodes,...r.removedNodes].some(n=>!(n.nodeType===1&&n.classList.contains('cp-beat-layer')))))queue();});
- change.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
+ // Audio Sync updates only a paint variable on each animation frame. Do not
+ // rebuild the measured rhythm geometry for those paint-only changes.
+ const geometryStyle=value=>String(value||'').split(';').map(x=>x.trim()).filter(x=>x&&!/^--cp-sync-progress\s*:/.test(x)).join(';');
+ const change=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?geometryStyle(r.oldValue)!==geometryStyle(r.target.getAttribute('style')):r.type==='characterData'||[...r.addedNodes,...r.removedNodes].some(n=>!(n.nodeType===1&&n.classList.contains('cp-beat-layer')))))queue();});
+ change.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});
  const tabObs=new MutationObserver(queue);for(const id of ['tabReading','tabPaced','tabMemo','tabShadowing']){const tab=$(id);if(tab)tabObs.observe(tab,{attributes:true,attributeFilter:['class','aria-pressed']});}if(document.body)tabObs.observe(document.body,{attributes:true,attributeFilter:['class']});
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;resize?.observe(host);
  root.addEventListener('resize',queue);document.fonts?.ready.then(queue);queue();
@@ -128,3 +131,4 @@ function init(){const host=$('engContainer'),button=$('cpBeatToggle');if(!host||
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);
+
