@@ -91,7 +91,7 @@ function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('c
    }
   }
   host.append(layer);
-  if(status){status.hidden=false;status.textContent='高い山＝強め　低い線＝軽め　点線＝推定（採点対象外）';}
+  if(status){status.hidden=false;status.textContent='高い山：強く・長めに　低い部分：軽く・短めに　（点線＝推定／採点対象外）';}
  }
  const onClick=()=>state.setEnabled(!state.wanted);button.addEventListener('click',onClick);
  // Audio Sync updates only a paint variable on each animation frame. Do not
