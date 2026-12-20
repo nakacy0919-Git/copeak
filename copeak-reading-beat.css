@@ -41,3 +41,23 @@
 /* Typography must move atomically with the measured guide. Tailwind transition-all
    otherwise interpolates font-size for 200ms after the style mutation. */
 :is(#engContainer,#fsEngContainer).cp-beat-active{transition-property:color,background-color,border-color,opacity,box-shadow!important}
+
+/* V30: compact split-control help, shared by the normal and practice reader. */
+.cp-rhythm-control-group{display:inline-flex;align-items:stretch;flex:none;white-space:nowrap}
+.cp-rhythm-control-group:has(>button[hidden]){display:none!important}
+.cp-rhythm-control-group>:is(#cpBeatToggle,#cpFsRhythmToggle){border-radius:6px 0 0 6px}
+.cp-rhythm-help-trigger{display:inline-flex;align-items:center;justify-content:center;width:25px;min-height:30px;border:1px solid #e0c4cb;border-left:0;border-radius:0 6px 6px 0;background:#fff7f8;color:#a53f55;font-size:14px;font-weight:800;cursor:pointer}
+.cp-rhythm-control-group:has(>button[aria-pressed=true])>.cp-rhythm-help-trigger{background:#b74459;color:white;border-color:#b74459;box-shadow:inset 1px 0 rgba(255,255,255,.38)}
+.cp-rhythm-help-trigger:hover{filter:brightness(.94)}
+.cp-rhythm-help-trigger:focus-visible,.cp-rhythm-help-dialog button:focus-visible{outline:2px solid #13664d;outline-offset:2px}
+.cp-rhythm-fs-bar:has(.cp-rhythm-control-group>button[hidden]){display:none}
+.cp-rhythm-help-dialog{position:fixed;inset:0;margin:auto;width:min(1120px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid #ddd9cf;border-radius:12px;background:#fffdf8;color:#173f30;box-shadow:0 24px 72px #0005;overflow:hidden}
+.cp-rhythm-help-dialog::backdrop{background:rgba(20,25,22,.65)}
+.cp-rhythm-help-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #e8e5dc}
+.cp-rhythm-help-head h2{margin:0;flex:1;font-size:15px;font-weight:750}
+.cp-rhythm-help-head button{height:32px;padding:0 10px;border:1px solid #dedbd2;border-radius:6px;background:#fff;color:#365347;font-size:12px;font-weight:700;cursor:pointer}
+.cp-rhythm-help-head .cp-rhythm-help-close{width:34px;padding:0;font-size:24px;line-height:1}
+.cp-rhythm-help-image{overflow:auto;max-height:calc(100dvh - 82px);overscroll-behavior:contain;background:#faf7f0}
+.cp-rhythm-help-image img{display:block;width:100%;height:auto;max-height:calc(100dvh - 84px);object-fit:contain}
+.cp-rhythm-help-image.is-zoomed img{width:max(100%,1200px);max-width:none;max-height:none}
+@media(max-width:699px){.cp-rhythm-help-trigger{width:24px;min-height:34px}.cp-rhythm-help-head{padding:8px 10px}.cp-rhythm-help-head h2{font-size:13px}}
