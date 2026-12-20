@@ -116,7 +116,32 @@ function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('c
 root.CopeakReadingBeat={mount,makePlan,createState};
 function isEnglish(){if(typeof currentCustomLesson==='undefined'||!currentCustomLesson)return false;
  return /^en(?:[-_]|$)/i.test(String(currentCustomLesson.lang||(!currentCustomLesson.langName?'en-US':'')))||/^english$/i.test(String(currentCustomLesson.langName||''));}
+// Keep help inside the existing Rhythm control footprint; the modal is shared
+// by the ordinary reader and the fullscreen practice toolbar.
+let helpDialog,helpTrigger;
+function openRhythmHelp(trigger){
+ if(!helpDialog){
+  const dialog=document.createElement('dialog');dialog.className='cp-rhythm-help-dialog';dialog.id='cpRhythmHelpDialog';dialog.setAttribute('aria-labelledby','cpRhythmHelpTitle');
+  dialog.innerHTML='<div class="cp-rhythm-help-head"><h2 id="cpRhythmHelpTitle">Rhythm Guideとは？</h2><button type="button" class="cp-rhythm-help-zoom" aria-pressed="false">拡大</button><button type="button" class="cp-rhythm-help-close" aria-label="閉じる" autofocus>×</button></div><div class="cp-rhythm-help-image"><img alt="高い山は強く長めに、低い部分は軽く短めに。強弱に気づき、自然な音読から弱く発音される音の聞き取りにつなげます。曲線は音読の目安です。" width="1672" height="941"></div>';
+  const img=dialog.querySelector('img'),box=dialog.querySelector('.cp-rhythm-help-image'),zoom=dialog.querySelector('.cp-rhythm-help-zoom');
+  img.src=new URL('copeak-rhythm-guide.webp?v=30-0',base).href;
+  zoom.addEventListener('click',()=>{const enlarged=box.classList.toggle('is-zoomed');zoom.setAttribute('aria-pressed',String(enlarged));zoom.textContent=enlarged?'全体表示':'拡大';if(!enlarged){box.scrollLeft=0;box.scrollTop=0;}});
+  dialog.querySelector('.cp-rhythm-help-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}e.stopPropagation();});
+  dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();dialog.close();}});
+  dialog.addEventListener('close',()=>{box.classList.remove('is-zoomed');zoom.setAttribute('aria-pressed','false');zoom.textContent='拡大';box.scrollLeft=0;box.scrollTop=0;if(helpTrigger?.isConnected)helpTrigger.focus({preventScroll:true});});
+  document.body.append(dialog);helpDialog=dialog;
+ }
+ helpTrigger=trigger;if(!helpDialog.open)helpDialog.showModal();
+}
+function rhythmHelpGroup(button){
+ const group=document.createElement('span');group.className='cp-rhythm-control-group';
+ button.before(group);group.append(button);
+ const help=document.createElement('button');help.type='button';help.className='cp-rhythm-help-trigger';help.title='Rhythm Guideとは？';help.setAttribute('aria-label','Rhythm Guideとは？');help.setAttribute('aria-haspopup','dialog');help.textContent='?';
+ help.addEventListener('click',e=>{e.stopPropagation();openRhythmHelp(help);});group.append(help);return group;
+}
 function init(){const host=$('engContainer'),button=$('cpBeatToggle');if(!host||!button)return;
+ rhythmHelpGroup(button);
  const preview=button.dataset.preview==='true',state=createState(button.dataset.startOn==='true');
  root.CopeakReadingBeat.instance=mount({host,button,status:$('cpBeatLegend'),state,available:()=>preview||isEnglish()});
  if(preview)return;
@@ -133,7 +158,7 @@ function init(){const host=$('engContainer'),button=$('cpBeatToggle');if(!host||
   const colorControl=$('cpBeatColorControl').cloneNode(true);colorControl.id='cpFsRhythmColorControl';colorControl.hidden=true;
   const input=colorControl.querySelector('input');input.id='cpFsRhythmColor';
   const status=document.createElement('span');status.className='cp-rhythm-fs-legend';status.hidden=true;status.setAttribute('aria-live','polite');
-  bar.append(btn,colorControl,status);overlay.firstElementChild.after(bar);
+  bar.append(btn,colorControl,status);rhythmHelpGroup(btn);overlay.firstElementChild.after(bar);
   full=mount({host:next,button:btn,status,colorInput:input,colorControl,audit:null,state,selector:'.fs-pronounce-word',available:isEnglish});
  }
  const observer=new MutationObserver(reconcile);observer.observe(document.body,{childList:true});reconcile();
