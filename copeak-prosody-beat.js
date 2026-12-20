@@ -11,19 +11,77 @@ const entries={
 };
 
 const lex=typeof module==='object'&&module.exports?require('./copeak-prosody-lexicon.js'):root.CopeakBeatLexicon||{};
-const weak=new Set("i you he she it we they me him her us them myself yourself himself herself ourselves themselves my your his her its our their a an the to of at in on for from by with and or but as than is am are was were be been being can could should would may might must shall will do does did have has had that this these those some any if whether because although while since until into onto upon about over under through across between among during before after without within against per nor so there who which whom whose".split(' '));
-const contractions=new Set("i'm you're he's she's it's we're they're i've you've we've they've i'd you'd he'd she'd we'd they'd i'll you'll he'll she'll we'll they'll that's there's who's what's".split(' '));
+// V25: grammatical role and default prominence are independent. Rules model neutral reading,
+// not a general-purpose POS tagger; discourse contrast may override the suggested stress.
+const set=s=>new Set(s.split(' '));
+const pronouns=set("i you he she it we they me him her us them myself yourself himself herself itself ourselves yourselves themselves mine yours hers ours theirs");
+const determiners=set("a an the my your his her its our their that this these those some any no every each either neither both all many much few little several another such");
+const prepositions=set("to of at in on for from by with as than into onto upon about over under through across between among during before after without within against per beside besides beneath below above behind beyond near around toward towards throughout despite unlike via off out up down past inside outside along amidst underneath opposite concerning regarding including excluding except plus minus");
+const conjunctions=set("and or but nor so yet if whether because although though while since until unless once whereas when whenever where wherever lest");
+const wh=set("who whom whose which what how why when where");
+const modals=set("can could should would may might must shall will ought");
+const modal=modals;
+const subject=set("i you he she it we they");
+const be=set("is am are was were be been being");
+const contractions=set("i'm you're he's she's it's we're they're i've you've we've they've i'd you'd he'd she'd we'd they'd i'll you'll he'll she'll we'll they'll that's there's who's what's");
+const indefinite=set("someone somebody something anyone anybody anything everyone everybody everything nobody nothing none");
+const particles=set("up down out off on away back over around through in along aside apart together");
+const participles=set("been gone done seen made had read written taken come got gotten found left said thought given eaten known shown heard felt lost won built bought brought caught taught told paid kept held sent spent met put set cut hit let run become begun broken chosen driven fallen forgotten grown hidden ridden risen spoken stolen swum thrown understood worn");
+const intervening=set("already just ever never recently always often sometimes really probably certainly still also yet not only almost finally completely");
 const key=w=>String(w).toLowerCase().replace(/’/g,"'").replace(/^[^a-z]+|[^a-z]+$/g,'');
-const modal=new Set("can could should would may might must shall will".split(' '));
-const subject=new Set("i you he she it we they".split(' '));
-const roles=(words,i)=>{
- const k=key(words[i]),next=key(words[i+1]||''),prev=key(words[i-1]||'');
- if(/n't$/.test(k)||k==='not'||k==='never')return 'content';
- if(['have','has','had'].includes(k))return /(?:ed|en)$/.test(next)||['been','gone','done','seen','made','had','read','written','taken','come','got','found','left','said','thought','given','eaten'].includes(next)?'function':'content';
- if(['do','does','did'].includes(k))return subject.has(next)||['not','never'].includes(next)||subject.has(prev)&&!/^(the|a|an|my|your|his|her|it|this|that|some|something|nothing|homework)$/.test(next)?'function':'content';
- if(modal.has(k)||weak.has(k)||contractions.has(k))return 'function';
- return 'content';
-};
+function isParticiple(k){return /(?:ed|en)$/.test(k)||participles.has(k);}
+function classify(words,i){
+ const k=key(words[i]),next=key(words[i+1]||''),prev=key(words[i-1]||''),prev2=key(words[i-2]||'');
+ const next2=key(words[i+2]||'');
+ const f=(kind,accent=false)=>({role:'function',kind,accent});
+ const c=(kind='lexical')=>({role:'content',kind,accent:true});
+ const end=!next||/[.!?;:]["'’”)]*$/.test(words[i]||'');
+ if(!k)return f('punctuation');
+ if(/n't$/.test(k)||k==='not')return f('negation',true);
+ if(k==='never')return c('adverb');
+ if(indefinite.has(k))return f('indefinite-pronoun',true);
+ if(contractions.has(k))return f('contracted-function');
+ if(be.has(k))return f('auxiliary/copula');
+ if(modals.has(k)){
+  if((k==='can'||k==='will'||k==='might'||k==='must'||k==='may')&&(determiners.has(prev)||k==='may'&&/^\d/.test(next)))return c('noun');
+  return f('modal',end);
+ }
+ if(['have','has','had','having'].includes(k)){
+  let j=i+1;while(j<words.length&&j<=i+4&&intervening.has(key(words[j])))j++;
+  const following=key(words[j]||'');
+  return isParticiple(following)?f('perfect-auxiliary'):c('main-verb');
+ }
+ if(['do','does','did','doing','done'].includes(k)){
+  if(['doing','done'].includes(k))return c('main-verb');
+  let j=i+1;while(j<words.length&&j<=i+4&&intervening.has(key(words[j])))j++;
+  const following=key(words[j]||'');
+  if(subject.has(next)&&next2||next==='not'||next==='never'||end)return f('do-auxiliary',end);
+  if(pronouns.has(following)||determiners.has(following)||indefinite.has(following)||!following||/^(homework|work|business|research|exercise|chores|damage|good|harm|well|better|more|less)$/.test(following))return c('main-verb');
+  if(subject.has(prev)||prev==='to'||i===0)return f('do-auxiliary');
+  return c('main-verb');
+ }
+ if(k==='there')return be.has(next)||modals.has(next)?f('existential-there'):c('locative-adverb');
+ if(k==='like'&&(i===0||/^(look|looks|looked|looking|sound|sounds|sounded|feel|feels|felt|seem|seems|seemed)$/.test(prev)||be.has(prev)))return f('preposition');
+ if(particles.has(k)){
+  if(prepositions.has(k)&&next&&(determiners.has(next)||pronouns.has(next)||indefinite.has(next)))return f('preposition');
+  if(prepositions.has(k)&&next&&!conjunctions.has(next)&&!end&&!pronouns.has(prev)&&!(/(?:ed|ing)$/.test(prev)||['get','put','take','turn','go','come','look','pick','set','bring','give','run','walk','move','keep','carry','hold','break','work','stand','sit'].includes(prev)))return f('preposition');
+  if(pronouns.has(prev)&&!subject.has(prev)||end||conjunctions.has(next)||['away','back','apart','together','aside'].includes(k))return f('particle',true);
+  if(['get','put','take','turn','go','come','look','pick','set','bring','give','run','walk','move','keep','carry','hold','break','work','stand','sit'].includes(prev)||/(?:ed|ing)$/.test(prev)){
+   if(prepositions.has(k)&&next&&!(determiners.has(next)||pronouns.has(next))&&!conjunctions.has(next)&&!end&&['in','on','over','around','through','along','down','up'].includes(k))return f('preposition');
+   return f('particle',true);
+  }
+ }
+ if(wh.has(k)){
+  const direct=i===0&&/\?["'’”)]*$/.test(words.at(-1)||'');
+  return f(direct?'interrogative':'relative/interrogative',direct);
+ }
+ if(conjunctions.has(k))return f('conjunction');
+ if(prepositions.has(k))return f('preposition');
+ if(pronouns.has(k))return f('pronoun');
+ if(determiners.has(k))return f('determiner');
+ return c();
+}
+const roles=(words,i)=>classify(words,i).role;
 const overrides={
  education:['ed','u','ca','tion'],international:['in','ter','na','tion','al'],information:['in','for','ma','tion'],environment:['en','vi','ron','ment'],
  development:['de','vel','op','ment'],beautiful:['beau','ti','ful'],important:['im','por','tant'],communication:['com','mu','ni','ca','tion'],
@@ -70,8 +128,8 @@ function word(text,level=0,{words=[],index=0,role=level?'content':'function'}={}
 function plan(t,{imported=false}={}){
  const rows=t.rows||[{start:0,end:t.words.length,words:t.words,em:t.em||[],breaks:[],direction:''}];
  return rows.map(row=>({...row,breaks:row.breaks||[],items:row.words.map((w,i)=>{
-  const role=roles(row.words,i),focus=(row.em||[]).includes(i)&&(!imported||role==='content'),level=focus?2:role==='content'?1:0;
-  return word(w,level,{words:row.words,index:i,role});
+  const grammar=classify(row.words,i),role=grammar.role,focus=(row.em||[]).includes(i)&&(!imported||grammar.accent),level=focus?2:grammar.accent?1:0;
+  return {...word(w,level,{words:row.words,index:i,role}),kind:grammar.kind,accent:level>0};
  })}));
 }
 function timeline(rows,speed=1){
@@ -95,5 +153,5 @@ function curve(points){
  for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=(b.x-a.x)*.43;d+=' C'+(a.x+dx)+' '+a.y+' '+(b.x-dx)+' '+b.y+' '+b.x+' '+b.y;}
  return d;
 }
-const api={word,plan,timeline,position,geometry,curve,roles,align};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakBeat=api;
+const api={word,plan,timeline,position,geometry,curve,roles,classify,align};if(typeof module==='object'&&module.exports)module.exports=api;else root.CopeakBeat=api;
 })(globalThis);

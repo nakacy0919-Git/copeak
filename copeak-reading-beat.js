@@ -8,7 +8,7 @@ const svg=(name,attrs)=>{const n=document.createElementNS(NS,name);for(const [k,
 let enginePromise;
 function scriptLoad(path){return new Promise((resolve,reject)=>{const x=document.createElement('script');x.src=new URL(path,base).href;x.onload=resolve;x.onerror=()=>{x.remove();reject(Error('辞書の読み込みに失敗しました。'));};document.head.append(x);});}
 function engine(){if(root.CopeakBeat&&root.CopeakBeatLexicon)return Promise.resolve(root.CopeakBeat);
- return enginePromise||=(async()=>{if(!root.CopeakBeatLexicon)await scriptLoad('copeak-prosody-lexicon.js?v=23-0');if(!root.CopeakBeat)await scriptLoad('copeak-prosody-beat.js?v=23-0');return root.CopeakBeat;})().catch(e=>{enginePromise=null;throw e;});}
+ return enginePromise||=(async()=>{if(!root.CopeakBeatLexicon)await scriptLoad('copeak-prosody-lexicon.js?v=23-0');if(!root.CopeakBeat)await scriptLoad('copeak-prosody-beat.js?v=25-0');return root.CopeakBeat;})().catch(e=>{enginePromise=null;throw e;});}
 function rectFor(el,start,end){
  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,offset=0,a=null,b=null;
  while((n=walker.nextNode())){const next=offset+n.length;
@@ -26,23 +26,28 @@ function makePlan(B,words){
  if(start<words.length)add(words.length);
  return B.plan({words,rows},{imported:true}).flatMap(row=>row.items);
 }
-function mount({host,button,status,available=()=>true,startOn=false}){
+function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('cpBeatColorControl'),audit=$('cpBeatAudit'),available=()=>true,startOn=false}){
  let wanted=startOn,active=false,loading=false,raf=0,layer=null,signature='',plan=[],B=null,dead=false;
+ const colorKey='copeak-beat-color-v25',defaultColor='#d7788a';
+ function color(v){return /^#[0-9a-f]{6}$/i.test(v||'')?v:defaultColor;}
+ let chosen=defaultColor;try{chosen=color(localStorage.getItem(colorKey));}catch(_){}if(colorInput)colorInput.value=chosen;
+ const applyColor=()=>{chosen=color(colorInput?.value);host.style.setProperty('--cp-beat-color',chosen);try{localStorage.setItem(colorKey,chosen);}catch(_){}};
+ colorInput?.addEventListener('input',applyColor);host.style.setProperty('--cp-beat-color',chosen);
  function clear(){layer?.remove();layer=null;}
  function queue(){if(dead||raf)return;raf=requestAnimationFrame(()=>{raf=0;sync();});}
  function sync(){
   const allow=available();button.hidden=!allow;
-  if(!allow||!wanted){active=false;clear();host.classList.remove('cp-beat-active');button.setAttribute('aria-pressed','false');if(status)status.hidden=true;return;}
+  if(!allow||!wanted){active=false;if(colorControl)colorControl.hidden=true;if(audit)audit.hidden=true;clear();host.classList.remove('cp-beat-active');button.setAttribute('aria-pressed','false');if(status)status.hidden=true;return;}
   if(!B){if(loading)return;loading=true;button.disabled=true;if(status){status.hidden=false;status.textContent='強勢辞書を読み込み中…';}
    engine().then(x=>{if(dead)return;B=x;loading=false;button.disabled=false;queue();}).catch(e=>{loading=false;wanted=false;button.disabled=false;if(status){status.hidden=false;status.textContent=e.message;} });return;}
-  active=true;host.classList.add('cp-beat-active');button.setAttribute('aria-pressed','true');
+  active=true;if(colorControl)colorControl.hidden=false;if(audit)audit.hidden=false;host.classList.add('cp-beat-active');button.setAttribute('aria-pressed','true');
   draw();
  }
  function draw(){
   clear();const els=[...host.querySelectorAll('.pace-word')];
   if(!els.length||!host.clientWidth||!host.getClientRects().length)return;
   const words=els.map(x=>x.textContent.trim()),key=JSON.stringify(words);
-  if(key!==signature){signature=key;plan=makePlan(B,words);}
+  if(key!==signature){signature=key;plan=makePlan(B,words);if(audit){const list=audit.querySelector('.cp-audit-words');const count=audit.querySelector('.cp-audit-count');const content=plan.filter(w=>w.role==='content').length;count.textContent='内容語 '+content+' / 機能語 '+(plan.length-content);list.replaceChildren();for(const w of plan){const node=document.createElement('span');node.className='cp-audit-word cp-audit-'+w.role;node.textContent=w.text;node.title=(w.role==='content'?'内容語':'機能語')+' · '+w.kind+(w.accent?' · 強勢あり':' · 弱勢');if(w.role==='function'&&w.accent)node.classList.add('cp-audit-accent');list.append(node);}}}
   const bounds=host.getBoundingClientRect(),font=parseFloat(getComputedStyle(host).fontSize)||24,lines=[];
   for(let i=0;i<els.length;i++){
    const el=els[i],w=plan[i];if(!w)continue;
@@ -50,7 +55,7 @@ function mount({host,button,status,available=()=>true,startOn=false}){
    for(const [j,s] of w.segments.entries()){
     const end=at+s.text.length,r=rectFor(el,at,end),n=s.nucleus?rectFor(el,at+s.nucleus[0],at+s.nucleus[1]):r;at=end;
     if(!r.width||!r.height)continue;
-    const y=r.top-bounds.top+host.scrollTop,baseY=y-3,peak=(s.height??.1)*font*.65;
+    const y=r.top-bounds.top+host.scrollTop,baseY=y+r.height*.83,peak=(s.height??.1)*r.height*.73;
     let row=lines.find(l=>Math.abs(l.top-y)<4);if(!row){row={top:y,items:[]};lines.push(row);}
     const item={x:(n.left+n.right)/2-bounds.left+host.scrollLeft,y:baseY-peak,baseline:baseY,left:r.left-bounds.left+host.scrollLeft,right:r.right-bounds.left+host.scrollLeft,height:s.height??.1,estimated:!!s.estimated||!w.known,breakAfter:j===w.segments.length-1&&/[,;:.!?]["'’”)]*$/.test(w.text)};
     row.items.push(item);
@@ -71,7 +76,7 @@ function mount({host,button,status,available=()=>true,startOn=false}){
    }
   }
   host.append(layer);
-  if(status){status.hidden=false;status.textContent='高い山＝第一強勢　中くらい＝第二強勢　低い線＝弱く読む　点線＝推定';}
+  if(status){status.hidden=false;status.textContent='高い山＝第一強勢　中くらい＝第二強勢　低い線＝弱勢　点線＝推定（採点対象外）';}
  }
  const onClick=()=>{wanted=!wanted;queue();};button.addEventListener('click',onClick);
  const change=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'||r.type==='characterData'||[...r.addedNodes,...r.removedNodes].some(n=>!(n.nodeType===1&&n.classList.contains('cp-beat-layer')))))queue();});
@@ -79,7 +84,7 @@ function mount({host,button,status,available=()=>true,startOn=false}){
  const tab=$('tabReading');const tabObs=new MutationObserver(queue);if(tab)tabObs.observe(tab,{attributes:true,attributeFilter:['class','aria-pressed']});
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;resize?.observe(host);
  root.addEventListener('resize',queue);document.fonts?.ready.then(queue);queue();
- return {refresh:queue,enabled:()=>active,setEnabled:v=>{wanted=!!v;queue();},destroy(){dead=true;cancelAnimationFrame(raf);change.disconnect();tabObs.disconnect();resize?.disconnect();root.removeEventListener('resize',queue);button.removeEventListener('click',onClick);clear();host.classList.remove('cp-beat-active');}};
+ return {refresh:queue,enabled:()=>active,setEnabled:v=>{wanted=!!v;queue();},destroy(){dead=true;cancelAnimationFrame(raf);change.disconnect();tabObs.disconnect();resize?.disconnect();root.removeEventListener('resize',queue);button.removeEventListener('click',onClick);colorInput?.removeEventListener('input',applyColor);clear();host.classList.remove('cp-beat-active');}};
 }
 root.CopeakReadingBeat={mount,makePlan};
 function init(){const host=$('engContainer'),button=$('cpBeatToggle');if(!host||!button)return;
