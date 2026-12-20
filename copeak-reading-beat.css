@@ -36,3 +36,8 @@
 
 /* Reclaim the redundant pronunciation hint on medium-width pre-reading toolbars. */
 @media(min-width:700px) and (max-width:1600px){body:not(.recording-layout-active) #targetTextWrapper:has(#cpBeatToggle:not([hidden])) #tapPronunciationHint{display:none}}
+
+
+/* Typography must move atomically with the measured guide. Tailwind transition-all
+   otherwise interpolates font-size for 200ms after the style mutation. */
+:is(#engContainer,#fsEngContainer).cp-beat-active{transition-property:color,background-color,border-color,opacity,box-shadow!important}

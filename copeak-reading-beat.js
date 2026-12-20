@@ -37,7 +37,7 @@ function createState(startOn=false){
  return state;
 }
 function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('cpBeatColorControl'),audit=$('cpBeatAudit'),available=()=>true,startOn=false,state=createState(startOn),selector='.pace-word'}){
- let active=false,loading=false,raf=0,layer=null,signature='',plan=[],B=null,dead=false;
+ let active=false,loading=false,raf=0,layer=null,signature='',plan=[],B=null,dead=false,transitionUntil=0;
  const applyColor=()=>state.setColor(colorInput?.value);
  colorInput?.addEventListener('input',applyColor);
  const unsub=state.subscribe(queue);
@@ -45,7 +45,7 @@ function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('c
  if(host.style.getPropertyValue('--cp-beat-color')!==state.color)host.style.setProperty('--cp-beat-color',state.color);}
 
  function clear(){layer?.remove();layer=null;}
- function queue(){if(dead||raf)return;raf=requestAnimationFrame(()=>{raf=0;sync();});}
+ function queue(){if(dead||raf)return;raf=requestAnimationFrame(()=>{raf=0;sync();if(active&&performance.now()<transitionUntil)queue();});}
  function sync(){
   const allow=available();button.hidden=!allow;syncColor();
   if(!allow||!state.wanted){active=false;if(colorControl)colorControl.hidden=true;if(audit)audit.hidden=true;clear();host.classList.remove('cp-beat-active');button.setAttribute('aria-pressed','false');if(status)status.hidden=true;return;}
@@ -101,8 +101,17 @@ function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('c
  change.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});
  const tabObs=new MutationObserver(queue);for(const id of ['tabReading','tabPaced','tabMemo','tabShadowing']){const tab=$(id);if(tab)tabObs.observe(tab,{attributes:true,attributeFilter:['class','aria-pressed']});}if(document.body)tabObs.observe(document.body,{attributes:true,attributeFilter:['class']});
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;resize?.observe(host);
+ // Ancestor transitions (e.g. the fullscreen pane resizing) can change line
+ // wrapping even when the reader has a fixed client height. Follow those
+ // geometry changes, then measure once more on the final animation frame.
+ const geometryProperty=/^(font-size|font-family|font-weight|line-height|letter-spacing|word-spacing|width|height|min-width|max-width|min-height|max-height|padding(?:-.+)?|margin(?:-.+)?|gap|row-gap|column-gap|flex(?:-.+)?|grid-template-.+|transform)$/;
+ const relatedTransition=e=>e.target instanceof Element&&(e.target===host||e.target.contains(host)||host.contains(e.target))&&geometryProperty.test(e.propertyName);
+ const millis=value=>String(value).split(',').map(v=>{v=v.trim();return (parseFloat(v)||0)*(v.endsWith('ms')?1:1000)});
+ const transitionRun=e=>{if(!state.wanted||!relatedTransition(e))return;const cs=getComputedStyle(e.target),duration=Math.max(0,...millis(cs.transitionDuration)),delay=Math.max(0,...millis(cs.transitionDelay));transitionUntil=Math.max(transitionUntil,performance.now()+Math.min(2000,duration+delay+50));queue();};
+ const transitionDone=e=>{if(state.wanted&&relatedTransition(e))queue();};
+ document.addEventListener('transitionrun',transitionRun,true);document.addEventListener('transitionend',transitionDone,true);document.addEventListener('transitioncancel',transitionDone,true);
  root.addEventListener('resize',queue);document.fonts?.ready.then(queue);queue();
- return {refresh:queue,enabled:()=>active,setEnabled:v=>state.setEnabled(v),destroy(){dead=true;unsub();cancelAnimationFrame(raf);change.disconnect();tabObs.disconnect();resize?.disconnect();root.removeEventListener('resize',queue);button.removeEventListener('click',onClick);colorInput?.removeEventListener('input',applyColor);clear();host.classList.remove('cp-beat-active');}};
+ return {refresh:queue,enabled:()=>active,setEnabled:v=>state.setEnabled(v),destroy(){dead=true;unsub();cancelAnimationFrame(raf);change.disconnect();tabObs.disconnect();resize?.disconnect();root.removeEventListener('resize',queue);document.removeEventListener('transitionrun',transitionRun,true);document.removeEventListener('transitionend',transitionDone,true);document.removeEventListener('transitioncancel',transitionDone,true);button.removeEventListener('click',onClick);colorInput?.removeEventListener('input',applyColor);clear();host.classList.remove('cp-beat-active');}};
 }
 root.CopeakReadingBeat={mount,makePlan,createState};
 function isEnglish(){if(typeof currentCustomLesson==='undefined'||!currentCustomLesson)return false;
