@@ -53,7 +53,7 @@ function svgEl(name,attrs){const el=document.createElementNS(svgNS,name);for(con
 function beatWord(el,w,index){
  el.replaceChildren();el.classList.add('beat-word');el.classList.toggle('beat-unknown-word',!w.known);const sr=document.createElement('span');sr.className='beat-sr';sr.textContent=w.text;el.append(sr);
  for(const [i,s] of w.segments.entries()){
-  const seg=document.createElement('span');seg.className='beat-syllable beat-strength-'+s.level;seg.setAttribute('aria-hidden','true');
+  const seg=document.createElement('span');seg.className='beat-syllable beat-strength-'+s.level;seg.setAttribute('aria-hidden','true');seg.dataset.height=String(s.height??0);seg.dataset.estimated=String(!!s.estimated);seg.classList.toggle('beat-secondary',s.stress===2&&s.level>0);
   const svg=svgEl('svg',{viewBox:'0 0 100 32',preserveAspectRatio:'none',class:'beat-arc','aria-hidden':'true'});
   const d=B.geometry(s),fill=svgEl('path',{d:d+' L100 32 L0 32 Z',class:'beat-fill'}),path=svgEl('path',{d,class:'beat-path', 'vector-effect':'non-scaling-stroke'}),dot=document.createElement('span');dot.className='beat-dot';
   svg.append(fill,path);const txt=document.createElement('span');txt.className='beat-text';
@@ -61,30 +61,59 @@ function beatWord(el,w,index){
   seg.append(svg,dot,txt);el.append(seg);beatNodes.set(index+':'+i,{seg,path,dot,svg});
  }
 }
+
+let beatLayoutRaf=0;
+function queueBeatLayout(){if(beatLayoutRaf)cancelAnimationFrame(beatLayoutRaf);beatLayoutRaf=requestAnimationFrame(drawBeatCurves);}
+function drawBeatCurves(){
+ beatLayoutRaf=0;
+ for(const host of [$('beatWords'),...$('passageParts').querySelectorAll('.reading-line')]){
+  host.querySelectorAll(':scope > .beat-curve-layer').forEach(n=>n.remove());
+  if(!document.body.classList.contains('beat-enabled')||!host.getClientRects().length)continue;
+  const base=host.getBoundingClientRect();if(!base.width||!base.height)continue;
+  const lines=[];
+  for(const seg of host.querySelectorAll('.beat-syllable')){
+   const txt=seg.querySelector('.beat-text'),r=txt.getBoundingClientRect();if(!r.width||!r.height)continue;
+   const n=seg.querySelector('.beat-nucleus'),nr=n?.getBoundingClientRect()||r;
+   let line=lines.find(l=>Math.abs(l.top-r.top)<5);if(!line){line={top:r.top,items:[]};lines.push(line);}
+   const size=parseFloat(getComputedStyle(txt).fontSize)||20;
+   line.items.push({x:(nr.left+nr.right)/2-base.left,y:r.top-base.top-4-(Number(seg.dataset.height)||0)*size*.71,left:r.left-base.left,right:r.right-base.left,baseline:r.top-base.top-4,estimated:seg.dataset.estimated==='true'});
+  }
+  const svg=svgEl('svg',{viewBox:'0 0 '+base.width+' '+base.height,width:base.width,height:base.height,class:'beat-curve-layer','aria-hidden':'true'});
+  for(const line of lines){const a=line.items.sort((a,b)=>a.x-b.x);if(!a.length)continue;
+   const points=[{x:a[0].left,y:a[0].baseline},...a,{x:a.at(-1).right,y:a.at(-1).baseline}];
+   for(let i=1;i<points.length;i++){const p=points[i-1],q=points[i];if(q.x<=p.x)continue;svg.append(svgEl('path',{d:B.curve([p,q]),class:'beat-contour'+(p.estimated||q.estimated?' beat-contour-estimated':'')}));}
+  }
+  host.append(svg);
+ }
+}
+const beatResize=typeof ResizeObserver==='function'?new ResizeObserver(queueBeatLayout):null;
+beatResize?.observe($('beatWords'));beatResize?.observe($('passageParts'));
+window.addEventListener('resize',queueBeatLayout);document.fonts?.ready.then(queueBeatLayout);
+
 function buildBeat(t=current()){
- stopBeat();beatNodes.clear();beatRows=B.plan(t,{imported:!!custom});if(t.context)for(const row of beatRows)for(const [i,w] of row.items.entries())if(!w.known&&row.em.includes(i))w.segments[0].level=2;
+ stopBeat();beatNodes.clear();beatRows=B.plan(t,{imported:!!custom});
  if(passageActive()){
   for(const row of beatRows)for(const [i,w] of row.items.entries()){const el=$('passageParts').querySelector('[data-word="'+(row.start+i)+'"]');if(el)beatWord(el,w,row.start+i);}
   $('beatWords').replaceChildren();
  }else{
   const box=$('beatWords');box.replaceChildren();for(const row of beatRows)for(const [i,w] of row.items.entries()){const el=document.createElement('span');el.className='beat-token';el.dataset.word=String(row.start+i);beatWord(el,w,row.start+i);box.append(el);}
  }
- $('beatUnknown').hidden=!custom||!beatRows.some(row=>row.items.some(w=>!w.known));
- syncBeatUI();updateBeatWords();
+ $('beatUnknown').hidden=!beatRows.some(row=>row.items.some(w=>w.estimated));
+ syncBeatUI();updateBeatWords();queueBeatLayout();
 }
 function syncBeatUI(){
- const long=passageActive(),enabled=step===4;
+ const long=passageActive(),enabled=step===4&&beatMode!=='pitch';
  document.body.classList.toggle('beat-enabled',enabled);
- $('beatPanel').hidden=long||!enabled;$('guideStage').hidden=long||step!==3;$('journeyPlain').hidden=long||step>=3;$('beatToolbar').hidden=step!==4;
+ $('beatPanel').hidden=long||!enabled;$('guideStage').hidden=long||!(step===3||step===4&&beatMode!=='beat');$('journeyPlain').hidden=long||step>=3;$('beatToolbar').hidden=step!==4;
  $('beatPitchOption').textContent=long?'本文のみ':'Pitch Guide';$('beatBothOption').hidden=long;
  $('beatMode').value=beatMode;
  const locked=$('sentenceSelect').disabled;
  $('beatPlay').disabled=locked||!enabled||!beatNodes.size||!beatRows.some(row=>row.items.some(w=>w.segments.some(s=>s.level>0)));$('beatSpeed').disabled=locked||!!beatTimeline;
  $('beatMode').disabled=locked;$('beatTools').hidden=!enabled;
- $('beatHint').textContent=custom?'登録済み語の強勢位置を参考にした自動提案です。':long?'色付きの音節を少し長く、機能語は軽く。赤い山はリズムの一例です。':'赤い山は強勢の例。母音を中心に少し長く、明瞭に読みましょう。';
+ $('beatHint').textContent='高い山：第一強勢／中くらい：第二強勢／低い線：軽く読む。自然な強弱の一例（音高・採点とは別）。';queueBeatLayout();
  if(locked&&beatTimeline)stopBeat();syncJourney();
 }
-function updateBeatWords(){if(passageActive())return;for(const el of $('beatWords').children){const state=wordResult?.states?.[Number(el.dataset.word)];el.classList.toggle('read-confirmed',!demoActive&&state==='final');el.classList.toggle('read-pending',!demoActive&&state==='interim');}}
+function updateBeatWords(){if(passageActive())return;for(const el of $('beatWords').querySelectorAll('[data-word]')){const state=wordResult?.states?.[Number(el.dataset.word)];el.classList.toggle('read-confirmed',!demoActive&&state==='final');el.classList.toggle('read-pending',!demoActive&&state==='interim');}}
 function setBeatMode(mode){stopBeat();beatMode=['beat','pitch','both'].includes(mode)?mode:'beat';if(passageActive()&&beatMode==='both')beatMode='beat';resetGuide();syncBeatUI();schedule();}
 function stopBeat(done=false){
  if(beatRaf)cancelAnimationFrame(beatRaf);beatRaf=0;beatTimeline=null;
