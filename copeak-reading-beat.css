@@ -1,0 +1,15 @@
+/* V24: a self-contained overlay over existing English reading words. */
+#cpBeatToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:5px 11px;min-height:30px;border:1px solid #e0c4cb;background:#fff7f8;color:#a53f55;font-size:12px;font-weight:750;border-radius:6px;cursor:pointer}
+#cpBeatToggle[hidden],#cpBeatLegend[hidden]{display:none!important}
+#cpBeatToggle[aria-pressed=true]{background:#b74459;color:white;border-color:#b74459}
+#cpBeatToggle:disabled{opacity:.6;cursor:wait}
+#cpBeatToggle svg{width:21px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+#cpBeatLegend{font-size:11px;color:#8a5362;line-height:1.45;padding:0 0 5px}
+#engContainer.cp-beat-active{position:relative;line-height:2.02!important;padding-top:.45em!important;scrollbar-gutter:stable}
+#engContainer.cp-beat-active .pace-word{display:inline-block;white-space:nowrap;max-width:100%;vertical-align:baseline}
+#engContainer.cp-beat-active br{display:none}
+#engContainer.cp-beat-active .pace-word:has(+br){margin-inline-end:.24em}
+.cp-beat-layer{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;z-index:1;display:block}
+.cp-beat-path{fill:none;stroke:#cb4d64;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+.cp-beat-estimated{stroke:#bc8791;stroke-dasharray:3 3}
+@media(max-width:699px){#cpBeatToggle{font-size:11px;min-height:34px;padding:5px 8px}.cp-beat-path{stroke-width:1.8}#engContainer.cp-beat-active{line-height:2.06!important}#cpBeatLegend{font-size:10px}}

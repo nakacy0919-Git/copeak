@@ -1,0 +1,5 @@
+(()=>{'use strict';const $=id=>document.getElementById(id),host=$('engContainer'),input=$('input');let size=window.innerWidth<=700?20:24;
+function render(){const words=input.value.trim().split(/\s+/).filter(Boolean);host.replaceChildren();for(const [i,w] of words.entries()){const e=document.createElement('span');e.className='pace-word';e.textContent=w;host.append(e);if(i<words.length-1){if(/[.!?]["'’”)]*$/.test(w))host.append(document.createElement('br'),document.createElement('br'));else host.append(document.createTextNode(' '));}}$('wordCount').textContent=words.length+' words';}
+function change(d){size=Math.min(36,Math.max(16,size+d));host.style.fontSize=size+'px';}
+$('smaller').onclick=()=>change(-2);$('larger').onclick=()=>change(2);$('edit').onclick=()=>{const e=$('editPanel');e.hidden=!e.hidden;$('edit').setAttribute('aria-expanded',String(!e.hidden));if(!e.hidden)input.focus();};
+$('apply').onclick=()=>{if(input.value.trim()){render();$('editPanel').hidden=true;$('edit').setAttribute('aria-expanded','false');}};render();})();
