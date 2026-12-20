@@ -1,4 +1,4 @@
-/* Copeak V24: optional text-only rhythm overlay for the existing Read mode.
+/* Copeak V26: shared, optional Rhythm Guide across reading and fullscreen.
  * Never changes .pace-word text, recognition targets, microphone, or score. */
 (function(root){'use strict';
 const NS='http://www.w3.org/2000/svg',script=document.currentScript;
@@ -26,44 +26,58 @@ function makePlan(B,words){
  if(start<words.length)add(words.length);
  return B.plan({words,rows},{imported:true}).flatMap(row=>row.items);
 }
-function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('cpBeatColorControl'),audit=$('cpBeatAudit'),available=()=>true,startOn=false}){
- let wanted=startOn,active=false,loading=false,raf=0,layer=null,signature='',plan=[],B=null,dead=false;
- const colorKey='copeak-beat-color-v25',defaultColor='#d7788a';
- function color(v){return /^#[0-9a-f]{6}$/i.test(v||'')?v:defaultColor;}
- let chosen=defaultColor;try{chosen=color(localStorage.getItem(colorKey));}catch(_){}if(colorInput)colorInput.value=chosen;
- const applyColor=()=>{chosen=color(colorInput?.value);host.style.setProperty('--cp-beat-color',chosen);try{localStorage.setItem(colorKey,chosen);}catch(_){}};
- colorInput?.addEventListener('input',applyColor);host.style.setProperty('--cp-beat-color',chosen);
+const colorKey='copeak-beat-color-v25',defaultColor='#d7788a';
+function color(v){return /^#[0-9a-f]{6}$/i.test(v||'')?v:defaultColor;}
+function createState(startOn=false){
+ let chosen=defaultColor;try{chosen=color(localStorage.getItem(colorKey));}catch(_){}
+ const listeners=new Set();
+ const state={wanted:!!startOn,color:chosen,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn);},
+ setEnabled(v){state.wanted=!!v;listeners.forEach(fn=>fn());},
+ setColor(v){state.color=color(v);try{localStorage.setItem(colorKey,state.color);}catch(_){}listeners.forEach(fn=>fn());}};
+ return state;
+}
+function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('cpBeatColorControl'),audit=$('cpBeatAudit'),available=()=>true,startOn=false,state=createState(startOn),selector='.pace-word'}){
+ let active=false,loading=false,raf=0,layer=null,signature='',plan=[],B=null,dead=false;
+ const applyColor=()=>state.setColor(colorInput?.value);
+ colorInput?.addEventListener('input',applyColor);
+ const unsub=state.subscribe(queue);
+ function syncColor(){if(colorInput&&colorInput.value!==state.color)colorInput.value=state.color;
+ if(host.style.getPropertyValue('--cp-beat-color')!==state.color)host.style.setProperty('--cp-beat-color',state.color);}
+
  function clear(){layer?.remove();layer=null;}
  function queue(){if(dead||raf)return;raf=requestAnimationFrame(()=>{raf=0;sync();});}
  function sync(){
-  const allow=available();button.hidden=!allow;
-  if(!allow||!wanted){active=false;if(colorControl)colorControl.hidden=true;if(audit)audit.hidden=true;clear();host.classList.remove('cp-beat-active');button.setAttribute('aria-pressed','false');if(status)status.hidden=true;return;}
+  const allow=available();button.hidden=!allow;syncColor();
+  if(!allow||!state.wanted){active=false;if(colorControl)colorControl.hidden=true;if(audit)audit.hidden=true;clear();host.classList.remove('cp-beat-active');button.setAttribute('aria-pressed','false');if(status)status.hidden=true;return;}
   if(!B){if(loading)return;loading=true;button.disabled=true;if(status){status.hidden=false;status.textContent='強勢辞書を読み込み中…';}
-   engine().then(x=>{if(dead)return;B=x;loading=false;button.disabled=false;queue();}).catch(e=>{loading=false;wanted=false;button.disabled=false;if(status){status.hidden=false;status.textContent=e.message;} });return;}
+   engine().then(x=>{if(dead)return;B=x;loading=false;button.disabled=false;queue();}).catch(e=>{loading=false;state.setEnabled(false);button.disabled=false;if(status){status.hidden=false;status.textContent=e.message;} });return;}
   active=true;if(colorControl)colorControl.hidden=false;if(audit)audit.hidden=false;host.classList.add('cp-beat-active');button.setAttribute('aria-pressed','true');
   draw();
  }
  function draw(){
-  clear();const els=[...host.querySelectorAll('.pace-word')];
+  clear();const els=[...host.querySelectorAll(selector)].filter(e=>!e.parentElement.closest('[title].truncate'));
   if(!els.length||!host.clientWidth||!host.getClientRects().length)return;
   const words=els.map(x=>x.textContent.trim()),key=JSON.stringify(words);
   if(key!==signature){signature=key;plan=makePlan(B,words);if(audit){const list=audit.querySelector('.cp-audit-words');const count=audit.querySelector('.cp-audit-count');const content=plan.filter(w=>w.role==='content').length;count.textContent='内容語 '+content+' / 機能語 '+(plan.length-content);list.replaceChildren();for(const w of plan){const node=document.createElement('span');node.className='cp-audit-word cp-audit-'+w.role;node.textContent=w.text;node.title=(w.role==='content'?'内容語':'機能語')+' · '+w.kind+(w.accent?' · 強勢あり':' · 弱勢');if(w.role==='function'&&w.accent)node.classList.add('cp-audit-accent');list.append(node);}}}
-  const bounds=host.getBoundingClientRect(),font=parseFloat(getComputedStyle(host).fontSize)||24,lines=[];
+  const bounds=host.getBoundingClientRect(),font=parseFloat(getComputedStyle(host).fontSize)||24,lines=[];let seq=0;
   for(let i=0;i<els.length;i++){
    const el=els[i],w=plan[i];if(!w)continue;
+   // Vanish blanks must never reveal syllable stress or connect through a concealed word.
+   if(el.querySelector('.text-transparent')||el.classList.contains('text-transparent')){seq+=w.segments.length;continue;}
    let at=0;
    for(const [j,s] of w.segments.entries()){
-    const end=at+s.text.length,r=rectFor(el,at,end),n=s.nucleus?rectFor(el,at+s.nucleus[0],at+s.nucleus[1]):r;at=end;
+    const order=seq++,end=at+s.text.length,r=rectFor(el,at,end),n=s.nucleus?rectFor(el,at+s.nucleus[0],at+s.nucleus[1]):r;at=end;
     if(!r.width||!r.height)continue;
-    const y=r.top-bounds.top+host.scrollTop,baseY=y+r.height*.83,peak=(s.height??.1)*r.height*.73;
+    const y=r.top-bounds.top-host.clientTop+host.scrollTop,baseY=y+r.height*.83,peak=(s.height??.1)*r.height*.73;
     let row=lines.find(l=>Math.abs(l.top-y)<4);if(!row){row={top:y,items:[]};lines.push(row);}
-    const item={x:(n.left+n.right)/2-bounds.left+host.scrollLeft,y:baseY-peak,baseline:baseY,left:r.left-bounds.left+host.scrollLeft,right:r.right-bounds.left+host.scrollLeft,height:s.height??.1,estimated:!!s.estimated||!w.known,breakAfter:j===w.segments.length-1&&/[,;:.!?]["'’”)]*$/.test(w.text)};
+    const item={order,x:(n.left+n.right)/2-bounds.left-host.clientLeft+host.scrollLeft,y:baseY-peak,baseline:baseY,left:r.left-bounds.left-host.clientLeft+host.scrollLeft,right:r.right-bounds.left-host.clientLeft+host.scrollLeft,height:s.height??.1,estimated:!!s.estimated||!w.known,breakAfter:j===w.segments.length-1&&/[,;:.!?]["'’”)]*$/.test(w.text)};
     row.items.push(item);
    }
   }
   const width=host.clientWidth,height=Math.max(host.clientHeight,host.scrollHeight);
   layer=svg('svg',{class:'cp-beat-layer',width,height,viewBox:'0 0 '+width+' '+height,'aria-hidden':'true',focusable:'false'});
-  for(const row of lines){const a=row.items.sort((x,y)=>x.x-y.x);if(!a.length)continue;
+  for(const row of lines){const groups=[];for(const q of row.items.sort((x,y)=>x.x-y.x)){const last=groups.at(-1);if(!last||q.order!==last.at(-1).order+1)groups.push([q]);else last.push(q);}
+   for(const a of groups){if(!a.length)continue;
    const pts=[{x:a[0].left,y:a[0].baseline}];
    for(let i=0;i<a.length;i++){
     const q=a[i],p=a[i-1];if(p&&q.x-p.x>font*.29&&(p.breakAfter||p.height>=.5&&q.height>=.5)){
@@ -74,24 +88,43 @@ function mount({host,button,status,colorInput=$('cpBeatColor'),colorControl=$('c
    for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i];if(q.x<=p.x)continue;
     layer.append(svg('path',{d:B.curve([p,q]),class:'cp-beat-path'+(p.estimated||q.estimated?' cp-beat-estimated':'')}));
    }
+   }
   }
   host.append(layer);
-  if(status){status.hidden=false;status.textContent='高い山＝第一強勢　中くらい＝第二強勢　低い線＝弱勢　点線＝推定（採点対象外）';}
+  if(status){status.hidden=false;status.textContent='高い山＝強め　低い線＝軽め　点線＝推定（採点対象外）';}
  }
- const onClick=()=>{wanted=!wanted;queue();};button.addEventListener('click',onClick);
+ const onClick=()=>state.setEnabled(!state.wanted);button.addEventListener('click',onClick);
  const change=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'||r.type==='characterData'||[...r.addedNodes,...r.removedNodes].some(n=>!(n.nodeType===1&&n.classList.contains('cp-beat-layer')))))queue();});
  change.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
- const tab=$('tabReading');const tabObs=new MutationObserver(queue);if(tab)tabObs.observe(tab,{attributes:true,attributeFilter:['class','aria-pressed']});
+ const tabObs=new MutationObserver(queue);for(const id of ['tabReading','tabPaced','tabMemo','tabShadowing']){const tab=$(id);if(tab)tabObs.observe(tab,{attributes:true,attributeFilter:['class','aria-pressed']});}if(document.body)tabObs.observe(document.body,{attributes:true,attributeFilter:['class']});
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(queue):null;resize?.observe(host);
  root.addEventListener('resize',queue);document.fonts?.ready.then(queue);queue();
- return {refresh:queue,enabled:()=>active,setEnabled:v=>{wanted=!!v;queue();},destroy(){dead=true;cancelAnimationFrame(raf);change.disconnect();tabObs.disconnect();resize?.disconnect();root.removeEventListener('resize',queue);button.removeEventListener('click',onClick);colorInput?.removeEventListener('input',applyColor);clear();host.classList.remove('cp-beat-active');}};
+ return {refresh:queue,enabled:()=>active,setEnabled:v=>state.setEnabled(v),destroy(){dead=true;unsub();cancelAnimationFrame(raf);change.disconnect();tabObs.disconnect();resize?.disconnect();root.removeEventListener('resize',queue);button.removeEventListener('click',onClick);colorInput?.removeEventListener('input',applyColor);clear();host.classList.remove('cp-beat-active');}};
 }
-root.CopeakReadingBeat={mount,makePlan};
+root.CopeakReadingBeat={mount,makePlan,createState};
+function isEnglish(){if(typeof currentCustomLesson==='undefined'||!currentCustomLesson)return false;
+ return /^en(?:[-_]|$)/i.test(String(currentCustomLesson.lang||(!currentCustomLesson.langName?'en-US':'')))||/^english$/i.test(String(currentCustomLesson.langName||''));}
 function init(){const host=$('engContainer'),button=$('cpBeatToggle');if(!host||!button)return;
- root.CopeakReadingBeat.instance=mount({host,button,status:$('cpBeatLegend'),startOn:button.dataset.startOn==='true',available:()=>{
- if(button.dataset.preview==='true')return true;
- if(typeof currentMode==='undefined'||currentMode!=='reading'||typeof currentCustomLesson==='undefined'||!currentCustomLesson)return false;
- return /^en(?:[-_]|$)/i.test(String(currentCustomLesson.lang||(!currentCustomLesson.langName?'en-US':'')))||/^english$/i.test(String(currentCustomLesson.langName||''));}});
+ const preview=button.dataset.preview==='true',state=createState(button.dataset.startOn==='true');
+ root.CopeakReadingBeat.instance=mount({host,button,status:$('cpBeatLegend'),state,available:()=>preview||isEnglish()});
+ if(preview)return;
+ let full=null,fullHost=null;
+ function reconcile(){
+  const next=$('fsEngContainer'),overlay=$('fullscreenPreviewOverlay');
+  if(next===fullHost)return;
+  full?.destroy();full=null;fullHost=next;
+  if(!next||!overlay)return;
+  // The real fullscreen overlay is recreated on every opening. Its independent toolbar
+  // is mounted once and uses the same session state as the normal reader.
+  const bar=document.createElement('div');bar.className='cp-rhythm-fs-bar';
+  const btn=button.cloneNode(true);btn.id='cpFsRhythmToggle';btn.hidden=true;btn.disabled=false;
+  const colorControl=$('cpBeatColorControl').cloneNode(true);colorControl.id='cpFsRhythmColorControl';colorControl.hidden=true;
+  const input=colorControl.querySelector('input');input.id='cpFsRhythmColor';
+  const status=document.createElement('span');status.className='cp-rhythm-fs-legend';status.hidden=true;status.setAttribute('aria-live','polite');
+  bar.append(btn,colorControl,status);overlay.firstElementChild.after(bar);
+  full=mount({host:next,button:btn,status,colorInput:input,colorControl,audit:null,state,selector:'.fs-pronounce-word',available:isEnglish});
+ }
+ const observer=new MutationObserver(reconcile);observer.observe(document.body,{childList:true});reconcile();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);
