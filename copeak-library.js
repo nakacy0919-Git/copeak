@@ -1034,7 +1034,9 @@
                 await fetch(
                     LIBRARY_URL,
                     {
-                        cache: 'no-store'
+                        // Public catalog only; Vercel permits 120 seconds of reuse.
+                        // Private lessons, results and audio requests are unchanged.
+                        cache: 'default'
                     }
                 );
 
