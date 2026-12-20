@@ -7518,13 +7518,13 @@ body.result-layout-active
 }
     </style>
     <link rel="stylesheet" href="copeak-home.css?v=20261208-classroom-promo">
-    <link rel="stylesheet" href="copeak-prosody-entry.css?v=20261213-hotspot1">
+    <link rel="stylesheet" href="copeak-reading-beat.css?v=28-0"><link rel="stylesheet" href="copeak-prosody-entry.css?v=20261213-hotspot1">
     <link rel="stylesheet" href="copeak-pages.css">
     <link rel="stylesheet" href="copeak-warp.css?v=20261120-warp1">
 <link rel="stylesheet" href="copeak-home-record.css?v=20261103">
     <link rel="stylesheet" href="copeak-info-menu.css?v=20261208-classroom">
 
-<link rel="stylesheet" href="copeak-audio-sync.css?v=3">
+<link rel="stylesheet" href="copeak-audio-sync.css?v=4">
 </head>
 <body class="text-stone-800 pb-10 relative transition-colors duration-500">
     <div id="cpStartupLoader" role="status" aria-label="Copeak loading">
@@ -8377,7 +8377,7 @@ body.result-layout-active
                             <div class="p-4 md:p-6 bg-white rounded-sm border border-slate-200 flex-1 flex flex-col min-h-[150px] md:min-h-[250px]">
                                <div class="flex justify-between items-center mb-2 md:mb-4 border-b border-stone-100 pb-2 shrink-0">
                                     <div class="flex items-center gap-2 md:gap-3 flex-wrap">
-                                        <div data-i18n="label_target_text" class="text-xs md:text-sm text-emerald-800 font-bold uppercase tracking-widest">Target Text</div>
+                                        <div data-i18n="label_target_text" class="text-xs md:text-sm text-emerald-800 font-bold uppercase tracking-widest">Target Text</div><button id="cpBeatToggle" type="button" aria-pressed="false" hidden title="高い山は強く・長めに、低い部分は軽く・短めに読むガイド（採点対象外）"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 13 C4 13 5 4 8 4 S12 13 15 13 S19 2 22 2 S25 13 27 13"/></svg> Rhythm</button><label id="cpBeatColorControl" hidden title="ガイドの色を変更"><input id="cpBeatColor" type="color" value="#d7788a" aria-label="Rhythm Guideの色"> 色</label>
                                         <span id="tapPronunciationHint" class="text-[9px] md:text-[10px] text-stone-400 font-medium whitespace-nowrap">🔊 <span class="hidden sm:inline">単語をタップすると発音が聞けます</span><span class="sm:hidden">単語タップで発音</span></span>
                                         <button id="toggleJpnBtn" onclick="toggleTranslation()" class="hidden text-[10px] md:text-xs font-bold text-stone-500 hover:text-emerald-700 bg-stone-100 px-2 md:px-3 py-1 rounded-sm transition border border-stone-200 whitespace-nowrap">🌐 <span data-i18n="btn_show_translation">訳を表示</span></button>
                                         <button onclick="openFullscreenPreview()" class="px-2 py-1 md:px-3 md:py-1 bg-stone-800 hover:bg-stone-700 text-white rounded-sm font-bold transition text-[10px] md:text-xs shadow-sm flex items-center gap-1.5 whitespace-nowrap">⛶ <span class="hidden sm:inline">フルスクリーンで予行練習</span><span class="sm:hidden">予行練習</span></button>
@@ -8439,7 +8439,7 @@ body.result-layout-active
                                         <button onclick="changeFontSize('eng', 2)" class="w-6 h-6 md:w-8 md:h-8 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold rounded-sm transition text-xs md:text-base">A+</button>
                                     </div>
                                 </div>
-                                <div id="engContainer" class="text-stone-800 leading-relaxed transition-all duration-200 font-medium serif-font flex-1 overflow-y-auto" style="font-size: 24px;"></div> 
+                                <div id="cpBeatLegend" hidden aria-live="polite"></div><div id="engContainer" class="text-stone-800 leading-relaxed transition-all duration-200 font-medium serif-font flex-1 overflow-y-auto" style="font-size: 24px;"></div> 
                             </div>
                             <div id="jpnWrapper" class="p-4 md:p-6 bg-[#f8fafc] rounded-sm border-l-4 border-stone-400 shadow-inner hidden transition-all duration-300 shrink-0">
                                 <div class="flex justify-between items-center mb-2 md:mb-4 border-b border-stone-200 pb-2">
@@ -9780,7 +9780,7 @@ window.openQuestReflection = function(acc, wpm) {
     <script src="copeak-pages.js?v=20261204-reported-routine"></script>
     <script src="copeak-warp.js?v=20261120-warp1"></script>
     <script src="copeak-lesson-taxonomy.js?v=20261120-level1"></script>
-    <script src="copeak-prosody-lesson.js?v=14-security1"></script><script src="copeak-reader-workspace.js?v=20261219-pairs"></script>
+    <script src="copeak-reading-beat.js?v=29-0"></script><script src="copeak-prosody-lesson.js?v=14-security1"></script><script src="copeak-reader-workspace.js?v=20261219-pairs"></script>
     <script src="copeak-thumbnail.js?v=20261120-memo-position2"></script>
     <script src="copeak-voice-fx.js?v=20261119-dynamic2"></script>
     <script src="copeak-info-menu.js?v=20261208-classroom-promo"></script>
@@ -9808,6 +9808,6 @@ window.openQuestReflection = function(acc, wpm) {
 <script src="sentence-pairs.js?v=20261219-pairs"></script>
 <script src="sentence-catalog.js?v=20261219-pairs"></script>
 <script src="sentence-reader.js?v=20261219-size"></script>
-<script src="copeak-audio-sync-reader.js?v=3"></script>
+<script src="copeak-audio-sync-reader.js?v=4"></script>
 </body>
 </html>

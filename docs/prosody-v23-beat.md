@@ -1,0 +1,8 @@
+# Prosody V23 – text-only Beat Guide
+The guide models a possible reading rhythm, not measured pitch, pronunciation quality, or a score.
+- Local CMU-derived stress lexicon: 125,105 spellings, including distinct stress-pattern variants. Source: https://github.com/cmusphinx/cmudict/blob/0f8072f814306c5ee4fbf992ed853601b12c01f9/cmudict.dict (license in licenses/CMUDICT.txt). Only digit sequences for vowel stress are retained, not the full phoneme sequences.
+- Lexical primary (1) and secondary (2) stress are different from sentence prominence. For neutral reading, grammatical function words are usually reduced, content words retain strong syllables, and an authored focus can strengthen a word. Some ambiguous auxiliaries and noun/verb stress pairs use lightweight context rules.
+- Spelling alignment is approximate, not phonetic forced alignment. Unresolved spellings or multiple dictionary patterns are marked dashed; no exact vowel is claimed when alignment cannot be made. Unknown words receive a provisional broad guide rather than a fabricated lexical stress.
+- Curves use measured text/nucleus coordinates within each rendered line. They have no overshoot, wrap with short sentences and the passage reader, and never update the live recording, scoring or transcription pipeline.
+- The existing lesson importer and recording limits remain (short imported chunks; up to 60 words per practice section). Rhythm animation is visual and not synchronized with speech.
+- Tests: node --test tests/prosody-engine.test.cjs checks existing regression suite plus V23 lexical stress, weak/function words, focus, heteronyms, unknown-word estimates and curve construction. Visual browser verification is still required.

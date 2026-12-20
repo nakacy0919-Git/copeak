@@ -1,0 +1,23 @@
+/* V23 continuous word-aligned stress contour; loaded after premium styles. */
+.beat-enabled #beatWords,.beat-enabled .reading-line{position:relative}
+.beat-enabled .beat-syllable .beat-arc,.beat-enabled .beat-syllable .beat-dot{visibility:hidden!important}
+.beat-curve-layer{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
+body:not(.beat-enabled) .beat-curve-layer{display:none}
+.beat-contour{fill:none;stroke:#c83d50;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.beat-contour-estimated{stroke:#b58186;stroke-dasharray:4 3}
+.beat-enabled .beat-words{justify-content:flex-start!important;align-items:end!important;column-gap:.34em!important;row-gap:.12em!important}
+.beat-enabled .beat-syllable{padding-top:.92em!important}
+.beat-enabled .beat-secondary .beat-text{color:#a65a42!important;font-weight:650!important}
+.beat-enabled .beat-secondary .beat-nucleus{background:#ffebd9!important}
+.beat-enabled .beat-strength-2 .beat-text{color:#a8233d!important;font-weight:800!important}
+.beat-enabled .beat-strength-1:not(.beat-secondary) .beat-text{color:#ad394c!important;font-weight:700!important}
+.beat-enabled .beat-strength-0 .beat-text{color:#53677e!important;font-weight:500!important}
+.beat-enabled .beat-unknown-word .beat-text{color:#53677e!important}
+.passage-mode.beat-enabled .reading-word{display:inline-flex!important;align-items:end;white-space:nowrap!important;vertical-align:bottom;max-width:100%}
+.passage-mode.beat-enabled .beat-syllable{display:inline-flex!important;padding-top:.92em!important;flex-direction:column;align-items:stretch}
+.passage-mode.beat-enabled .beat-text{display:block!important}
+.passage-mode.beat-enabled .reading-line{line-height:1.2!important;margin-bottom:.21em!important}
+.beat-enabled #beatHint{display:block!important;flex:1 1 220px;font-size:11px;color:#53677e}
+.beat-enabled #beatUnknown:not([hidden]){display:block!important}
+.beat-enabled .beat-active .beat-text{background:#fff0ce!important;box-shadow:0 0 0 3px #ffdb8850!important}
+@media(max-width:899px){.beat-enabled .beat-words{font-size:clamp(20px,5.5vw,34px)!important}.beat-contour{stroke-width:2}.passage-mode.beat-enabled .reading-line{font-size:clamp(16px,4.4vw,25px)!important}}

@@ -484,7 +484,7 @@ assert.equal(bp17[0].items[0].segments[0].level,1);
 assert.equal(bp17[0].items[2].segments[0].level,0);
 assert.equal(bp17[0].items[1].segments[0].level,2);
 assert.equal(B17.plan(flow.practiceTemplate(0,'subject'))[0].items[0].segments[0].level,2);
-assert.equal(B17.plan(flow.passageTemplates[0],{imported:true})[0].items[0].segments[0].level,0);
+assert.equal(B17.plan(flow.passageTemplates[0],{imported:true})[0].items[0].segments[0].level,1);
 for(const t of [...flow.templates.slice(0,8),...flow.passageTemplates])for(const w of t.words){const b=B17.word(w,2);assert.ok(b.known);assert.equal(b.segments.map(s=>s.text).join(''),w);}
 const bt17=B17.timeline(bp17),slow17=B17.timeline(bp17,.75);
 assert.ok(slow17.duration>bt17.duration);assert.equal(B17.position(bt17,0).word,0);assert.equal(B17.position(bt17,bt17.duration),null);
@@ -494,7 +494,7 @@ assert.ok(B17.geometry(B17.word('Sunday',2).segments[0]).includes(' 4 '));
 console.log('V17 authored syllable spelling, stress guides, bounded rhythm timeline and unknown-word handling passed');
 
 for(const row of bp17)for(const w of row.items)for(const seg of w.segments){if(seg.nucleus){assert.ok(seg.nucleus[0]>=0&&seg.nucleus[1]<=seg.text.length);assert.ok(seg.level>0);}}
-const custom17=B17.plan({words:['unknownword','Sunday'],em:[0,1]},{imported:true});assert.equal(custom17[0].items[0].segments[0].level,0);assert.equal(custom17[0].items[1].segments[0].level,2);
+const custom17=B17.plan({words:['unknownword','Sunday'],em:[0,1]},{imported:true});assert.equal(custom17[0].items[0].segments[0].estimated,true);assert.equal(custom17[0].items[1].segments[0].level,2);
 assert.equal(B17.position(bt17,bt17.events[0].end).segment,0);
 console.log('V17 nucleus bounds and imported word safety passed');
 
@@ -521,3 +521,21 @@ const mask20=O151.pitchEvidence([{t:0,hz:200,db:-50,confidence:.98},{t:.025,hz:6
 assert.ok(flow.smooth(Array.from({length:100},(_,i)=>({t:i*.025,hz:620+30*Math.sin(i*.1),confidence:.95}))).points.length>80);
 
 const obs21=J18.acoustic({signal:{span:2,points:Array.from({length:40},(_,i)=>({t:i*.025,st:Math.sin(i/8)*2})),coverage:.8,confidence:.95,range:4},stress:{ok:true,contrast:8,regions:[{},{}]},rhythm:{ok:true,coverage:1},background:{count:10,db:-50},frames:Array.from({length:40},()=>({hz:200,confidence:.95,db:-20})),offline:true,finished:true});assert.equal(obs21.pitch.goal,100);assert.equal(obs21.expression.contrast,8);assert.equal(J18.evaluate({...base18,step:3,words:null,observations:obs21}).state,'clear');assert.equal(J18.chunks(8,flow.templates[8].words,flow.templates[8].breaks).filter(w=>w.breakAfter).length,1);assert.equal(J18.acoustic({finished:true,offline:false}).pitch.reason,'reanalysis');assert.equal(flow.templates.filter(t=>t.context).length,12);
+const B23=B17,lex23=require('../copeak-prosody-lexicon.js');
+assert.ok(Object.keys(lex23).length>125000);
+const int23=B23.word('international',1);
+assert.deepEqual(int23.segments.map(s=>s.stress),[2,0,1,0,0]);
+assert.ok(int23.segments[0].height<int23.segments[2].height);
+assert.equal(int23.segments.map(s=>s.text).join(''),'international');
+const education23=B23.word('education,',2);
+assert.deepEqual(education23.segments.map(s=>s.stress),[2,0,1,0]);
+assert.equal(education23.segments.map(s=>s.text).join(''),'education,');
+const row23=B23.plan({words:['We','can','improve','the','environment.'],em:[4]},{imported:true})[0];
+assert.deepEqual(row23.items.map(w=>w.role),['function','function','content','function','content']);
+assert.ok(row23.items[2].segments.some(s=>s.level>0));
+assert.ok(row23.items[4].segments.some(s=>s.level===2));
+assert.equal(B23.plan({words:['to','record'],em:[]},{imported:true})[0].items[1].segments[1].stress,1);
+assert.equal(B23.plan({words:['the','record'],em:[]},{imported:true})[0].items[1].segments[0].stress,1);
+assert.equal(B23.word('zzzzunknown',1).estimated,true);
+assert.ok(B23.curve([{x:0,y:10},{x:30,y:2},{x:60,y:10}]).includes('C'));
+console.log('V23 local lexicon, primary/secondary stress, contextual weak words and smooth curve passed');

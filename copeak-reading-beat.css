@@ -1,0 +1,43 @@
+/* V24: a self-contained overlay over existing English reading words. */
+:is(#cpBeatToggle,#cpFsRhythmToggle){display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:5px 11px;min-height:30px;border:1px solid #e0c4cb;background:#fff7f8;color:#a53f55;font-size:12px;font-weight:750;border-radius:6px;cursor:pointer}
+:is(#cpBeatToggle,#cpFsRhythmToggle)[hidden],#cpBeatLegend[hidden]{display:none!important}
+:is(#cpBeatToggle,#cpFsRhythmToggle)[aria-pressed=true]{background:#b74459;color:white;border-color:#b74459}
+:is(#cpBeatToggle,#cpFsRhythmToggle):disabled{opacity:.6;cursor:wait}
+:is(#cpBeatToggle,#cpFsRhythmToggle) svg{width:21px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1}
+#cpBeatLegend{font-size:11px;color:#8a5362;line-height:1.45;padding:0 0 5px}
+
+
+
+
+.cp-beat-layer{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;z-index:1;display:block}
+.cp-beat-path{fill:none;stroke:var(--cp-beat-color,#d7788a);stroke-opacity:.55;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cp-beat-estimated{stroke-dasharray:3 3;stroke-opacity:.40}
+@media(max-width:699px){:is(#cpBeatToggle,#cpFsRhythmToggle){font-size:11px;min-height:34px;padding:5px 8px}.cp-beat-path{stroke-width:1.8}#cpBeatLegend{font-size:10px}}
+
+:is(#cpBeatColorControl,#cpFsRhythmColorControl){display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#79656a;font-size:11px;cursor:pointer}
+:is(#cpBeatColorControl,#cpFsRhythmColorControl)[hidden],#cpBeatAudit[hidden]{display:none!important}
+:is(#cpBeatColor,#cpFsRhythmColor){width:27px;height:25px;padding:2px;border:1px solid #d9cfd1;background:#fff;border-radius:5px;cursor:pointer}
+#cpBeatAudit{margin-top:12px;border-top:1px solid #ece8e3;padding-top:10px;font-size:12px;color:#4d5852}
+#cpBeatAudit summary{cursor:pointer;font-weight:700;display:list-item}
+.cp-audit-key{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cp-audit-words{display:flex;gap:5px;flex-wrap:wrap}
+.cp-audit-word{padding:2px 6px;border-radius:4px;font-size:12px;white-space:nowrap}
+.cp-audit-content{background:#e0f2e8;color:#245a45}
+.cp-audit-function{background:#eff0f2;color:#5e6570}
+.cp-audit-accent{box-shadow:inset 0 -2px #d7788a}
+
+/* Preserve native text layout, punctuation, translation, and highlighting. */
+:is(#engContainer,#fsEngContainer).cp-beat-active{position:relative}
+.cp-rhythm-fs-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:5px 10px;background:#fff;border-bottom:1px solid #eee;flex-shrink:0}
+.cp-rhythm-fs-bar:has(>button[hidden]){display:none}
+.cp-rhythm-fs-legend{font-size:11px;line-height:1.3;color:#835362}
+.cp-rhythm-fs-legend[hidden]{display:none!important}
+@media(max-width:699px){.cp-rhythm-fs-bar{gap:5px;padding:4px 6px}.cp-rhythm-fs-legend{font-size:10px}}
+
+/* Reclaim the redundant pronunciation hint on medium-width pre-reading toolbars. */
+@media(min-width:700px) and (max-width:1600px){body:not(.recording-layout-active) #targetTextWrapper:has(#cpBeatToggle:not([hidden])) #tapPronunciationHint{display:none}}
+
+
+/* Typography must move atomically with the measured guide. Tailwind transition-all
+   otherwise interpolates font-size for 200ms after the style mutation. */
+:is(#engContainer,#fsEngContainer).cp-beat-active{transition-property:color,background-color,border-color,opacity,box-shadow!important}

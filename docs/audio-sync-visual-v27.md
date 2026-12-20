@@ -1,0 +1,4 @@
+# V27: silent Audio Sync and text-only playback ink
+No processing row, status text, or save toast is rendered. Local preparation, timing, caching, and normal audio fallback are unchanged.
+Playback uses a purple feathered gradient on the current word, the same purple on completed words, and original dark text ahead of playback. No sync-added background, underline, bracket, or shadow. Fullscreen reuses pronunciation tokens rather than nesting new word spans. Playback progress style updates no longer force Rhythm geometry rebuilds.
+Browser regression: `node tests/audio-sync-visual.browser.cjs` using Playwright/Chromium (CHROME_BIN optional). Uses controlled audio timestamps and a stub for prepare, not a new audio model analysis. Existing Rhythm browser/role tests and local app layout checks also passed.
