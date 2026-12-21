@@ -2,9 +2,41 @@
 'use strict';
 const {pair,node,button}=CopeakPairs;
 const $=id=>document.getElementById(id);
+// Highlight fixed pattern segments without changing text, pronunciation, or scoring.
+const patternStyle=node('style','');
+patternStyle.textContent='.cpPatternWord{box-shadow:inset 0 -.38em 0 #facc15aa;border-radius:3px}.cpPatternMark{background:#fef08a;color:#713f12;border-radius:3px;padding:0 .07em}.cpPatternStage{font-size:.78rem;font-weight:800;color:#475569;margin:.65em 0 .2em}';
+document.head.append(patternStyle);
+function patternRanges(l,i,line){
+ const spans=l?.pattern?.sentences?.[i]?.highlight;
+ if(!Array.isArray(spans))return [];
+ return spans.filter(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isInteger)&&r[0]>=0&&r[1]<=line.length&&r[0]<r[1]).sort((a,b)=>a[0]-b[0]);
+}
+function markPatternTokens(box,l,full){
+ if(!l?.pattern)return;
+ const lines=String(l.eng||'').trim().split(/\r?\n/),tokens=[...box.querySelectorAll(full?'.fs-pronounce-word':'.pace-word')],mapping=[];
+ let index=0;
+ for(let i=0;i<lines.length;i++){
+   const line=lines[i],spans=patternRanges(l,i,line);
+   for(const m of line.matchAll(/\S+/g)){
+     const token=tokens[index++];if(!token||token.textContent!==m[0])return;
+     if(spans.some(([a,b])=>m.index<b&&m.index+m[0].length>a))mapping.push(token);
+   }
+ }
+ if(index!==tokens.length)return;
+ mapping.forEach(t=>t.classList.add('cpPatternWord'));
+}
+function patternPreviewLine(el,l,line,i){
+ let cursor=0;
+ for(const [a,b] of patternRanges(l,i,line)){
+   if(a<cursor)continue;
+   el.append(document.createTextNode(line.slice(cursor,a)),node('mark','cpPatternMark',line.slice(a,b)));cursor=b;
+ }
+ el.append(document.createTextNode(line.slice(cursor)));
+}
 function paint(full=false){
  const box=$(full?'fsEngContainer':'engContainer'),legacy=$(full?'fsJpnContainer':'jpnWrapper'),l=currentCustomLesson;
  if(!box||!legacy)return;
+ markPatternTokens(box,l,full);
  legacy.classList.remove('spReplaced');
  box.classList.remove('spPaired','spShown');
  if(!l?.jpn?.trim()||l.writingCycle||box.querySelector('.wc-paragraph'))return;
@@ -126,9 +158,13 @@ function show(holder,index){
  const title=node('h3','spHeading',mission?'Writing Cycle':l.title);
  title.setAttribute('aria-live','polite');
  const hasJa=!!(mission||l.jpn?.trim());
- function line(en,ja){
-   const row=node('div','spUnit');row.append(node('p','spEnglish',en));
-   if(ja)row.append(node('p','spJapanese',ja));text.append(row);
+ function line(en,ja,i){
+   const row=node('div','spUnit'),english=node('p','spEnglish');
+   if(l.pattern&&Number.isInteger(i)){
+     if(i===0||i===4||i===8)text.append(node('h4','cpPatternStage',i===0?'1 · 基礎':i===4?'2 · 応用':'3 · 発展'));
+     patternPreviewLine(english,l,en,i);
+   }else english.textContent=en;
+   row.append(english);if(ja)row.append(node('p','spJapanese',ja));text.append(row);
  }
  if(mission){
    for(const a of mission.articles){
@@ -138,7 +174,7 @@ function show(holder,index){
  }else{
    const en=l.type==='dialogue'&&l.dialogue?.length?l.dialogue.map(d=>(d.speaker?d.speaker+': ':'')+d.text).join('\n'):l.eng;
    const data=pair(en,l.jpn);
-   if(data.matched)data.english.forEach((s,i)=>line(s,data.japanese[i]));
+   if(data.matched)data.english.forEach((s,i)=>line(s,data.japanese[i],i));
    else line(en,l.jpn);
  }
  const toggle=button('',()=>{showJa=!showJa;update()});
