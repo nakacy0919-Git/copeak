@@ -7,7 +7,7 @@ const families = JSON.parse(fs.readFileSync(path.join(dir, 'source-v1.json'), 'u
 const labels = {e:'小学生（基礎・高学年目安）',j:'中学生',h:'高校生'};
 const manifest = {schemaVersion:1, packVersion:'2026-12-21-v1', totalCoreScenes:0,totalScenes:0,totalTurns:0,levels:{e:0,j:0,h:0},packs:[]};
 function fail(message){throw new Error(message);}
-const allIds=new Set(),allScripts=new Set();
+const allIds=new Set(),allScripts=new Set(),catalog=[];
 for(const family of families) {
   const scenes = [];
   for(const [ci,context] of family.contexts.entries()){
@@ -43,7 +43,10 @@ for(const family of families) {
   // One object per line makes review and later changes convenient.
   const json=JSON.stringify({...pack,scenes:[]}).replace('"scenes":[]','"scenes":[\n'+scenes.map(s=>JSON.stringify(s)).join(',\n')+'\n]')+'\n';
   fs.writeFileSync(path.join(dir,file),json);
+  catalog.push(...scenes.map(({id,coreSceneId,title,category,setting,level,targetExpression,turns})=>({id,coreSceneId,title,category,setting,level,targetExpression,turnCount:turns.length,file})));
   manifest.packs.push({file,category:family.category,coreScenes:family.contexts.length,scenes:scenes.length,levels:{e:family.contexts.length,j:3*family.contexts.length,h:6*family.contexts.length}});
 }
+fs.writeFileSync(path.join(dir,'catalog-v1.json'),JSON.stringify(catalog)+'\n');
+manifest.catalog='catalog-v1.json';
 fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify(manifest));
