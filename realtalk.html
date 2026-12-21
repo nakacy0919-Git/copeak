@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Copeak RealTalk | 英会話トレーニング</title>
+<meta name="description" content="日常会話の場面別音読・ロールプレイ・英文の型を応用するスピーキング練習。">
+<link rel="stylesheet" href="./realtalk.css?v=20261221-2">
+<script defer src="./realtalk-engine.js?v=20261221-2"></script>
+<script defer src="./realtalk.js?v=20261221-2"></script>
+</head>
+<body>
+<header class="rt-header"><a class="back" href="./index.html" aria-label="Copeakに戻る">‹ <span>Copeak</span></a><div class="brand"><span>Copeak</span> RealTalk</div><div class="header-note">英語を使う練習</div></header>
+<main id="rt-main">
+<section id="library" class="library">
+ <aside class="sidebar">
+  <div class="intro"><h1>RealTalk</h1><p>日常の場面から、使える英語へ。</p></div>
+  <div class="level-title">学習レベル</div><div id="levels" class="level-buttons" role="group" aria-label="学習レベル"></div>
+  <div class="level-title">シーン</div><div id="categories" class="category-list" role="group" aria-label="カテゴリー"></div>
+ </aside>
+ <section class="catalog" aria-label="会話教材">
+  <div class="catalog-head"><div><h2 id="catalog-title">会話教材</h2><p id="counts" aria-live="polite">教材を読み込み中…</p></div><label class="search-label"><span>⌕</span><input type="search" id="search" placeholder="場面・表現を検索" aria-label="場面・表現を検索"></label></div>
+  <div id="catalog-status" role="status"></div><div id="scene-grid" class="scene-grid"></div>
+  <div class="pagination"><button id="prev-page" type="button">‹ 前へ</button><span id="page-info"></span><button id="next-page" type="button">次へ ›</button></div>
+ </section>
+</section>
+<section id="practice" class="practice" hidden>
+ <div class="practice-top"><button id="library-back" type="button" class="secondary">‹ 教材一覧</button><div class="practice-title"><span id="scene-category"></span><h1 id="scene-title"></h1></div><button id="script-toggle" class="secondary" type="button" aria-expanded="false">台本</button></div>
+ <div class="session-grid">
+  <aside class="session-side"><h2>練習設定</h2><div id="modes" class="mode-buttons" role="group" aria-label="練習モード"><button data-mode="all"><strong>Dialogue Reading</strong><small>全セリフを音読</small></button><button data-mode="role"><strong>Role Play</strong><small>相手と交互に会話</small></button><button data-mode="vanish"><strong>Vanish</strong><small>英文を隠して会話</small></button></div>
+  <h3>あなたの役</h3><div id="roles" class="role-buttons" role="group" aria-label="あなたの役"></div><label class="toggle"><input id="translation" type="checkbox" checked> 日本語訳を表示</label><label class="toggle"><input id="auto-partner" type="checkbox" checked> 相手のセリフを自動再生</label><p class="small-note">話者名は読み上げ・採点の対象外です。</p></aside>
+  <section class="conversation" aria-label="対話練習">
+   <div class="progress-head"><span id="mode-label">Role Play</span><span id="turn-progress"></span></div><div class="progress-track"><div id="progress-fill"></div></div><div id="target-chip" class="target-chip"></div>
+   <div id="turn-card" class="turn-card"><div class="speaker"><span id="speaker-icon" class="speaker-icon"></span><div><span id="speaker-name"></span><small id="speaker-type"></small></div></div><div class="turn-text" id="turn-en" lang="en"></div><p class="translation" id="turn-ja"></p><button id="reveal" class="secondary" hidden>英文ヒントを見る</button><button id="listen" class="listen" type="button">▶ お手本を聞く</button></div>
+   <div id="session-status" class="session-status" role="status" aria-live="polite">練習を始めましょう。</div>
+   <div id="feedback" class="feedback" hidden></div>
+   <div class="session-actions"><button id="start" class="primary" type="button">練習スタート</button><button id="mic" class="primary mic" hidden type="button">🎙 話す</button><button id="retry" class="secondary" hidden type="button">もう一度</button><button id="next" class="secondary" hidden type="button">次へ ›</button><button id="skip" class="text-button" hidden type="button">採点なしで進む</button></div>
+   <div id="speech-note" class="small-note">音声認識による語句一致度を表示します（発音そのものの評価ではありません）。ブラウザの音声認識サービスを利用します。</div>
+  </section>
+  <aside id="script-panel" class="script-panel" hidden aria-label="会話台本"><h2>会話台本</h2><div id="script-list"></div></aside>
+ </div>
+ <div id="result" class="result" hidden><div class="result-card"><p id="result-label">練習結果</p><h2 id="result-score"></h2><p id="result-detail"></p><p id="result-transfer"></p><div class="result-actions"><button id="repeat" class="secondary">もう一度</button><button id="switch-role" class="secondary">役を交替</button><button id="transfer" class="primary">別の場面で練習 ›</button><button id="result-back" class="secondary">教材一覧</button></div></div></div>
+</section>
+</main>
+</body></html>
