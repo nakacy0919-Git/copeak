@@ -24,11 +24,15 @@
    else if (/Google US English|Samantha|Ava|Allison|Serena|Zoe|Aria|Jenny/i.test(name)) quality = 3;
    else if (/Google|Microsoft/i.test(name)) quality = 2;
    if (/compact|eSpeak|novelty/i.test(name)) quality = -1;
-   return quality * 10 + (/^en[-_]US$/i.test(voice.lang) ? 3 : 0) + Number(!!voice.localService);
+   return quality * 10 + (/^en[-_]US$/i.test(voice.lang) ? 3 : 0) + 4 * Number(!!voice.localService);
   }
   function voices() {
    return (synth?.getVoices() || []).filter(v => /^en(?:[-_]|$)/i.test(v.lang))
     .sort((a, b) => rank(b) - rank(a));
+  }
+  function chooseVoice() {
+   const list = voices();
+   return list.find(v => v.voiceURI === selected) || list[0];
   }
   function setVoice(id) {
    selected = id;
@@ -63,7 +67,9 @@
    if (warmVoice && useBrowser() && !warming) {
     try {
      warming = new root.SpeechSynthesisUtterance(' ');
-     warming.lang = 'en-US'; warming.volume = 0;
+     const voice = chooseVoice();
+     if (voice) warming.voice = voice;
+     warming.lang = voice?.lang || 'en-US'; warming.volume = 0;
      warming.onend = warming.onerror = () => { warming = null; };
      synth.speak(warming);
     } catch { warming = null; }
@@ -92,6 +98,10 @@
    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
    osc.start(start); osc.stop(start + .12);
   }
+  function cancelWarmup() {
+   if (!warming) return;
+   warming.onend = warming.onerror = null; warming = null; synth.cancel();
+  }
   function stop() {
    generation++; clearTimeout(startupTimer);
    player.onended = player.onerror = null;
@@ -104,13 +114,25 @@
    }
   }
   function speak(turn, rate, ended, failed) {
+   cancelWarmup();
    stop();
    const ticket = generation;
    const fail = () => { if (ticket === generation) failed(); };
+   let backup = false;
+   function fallback() {
+    if (generation !== ticket || backup) return;
+    backup = true;
+    clearTimeout(startupTimer);
+    if (activeUtterance) {
+     activeUtterance.onstart = activeUtterance.onend = activeUtterance.onerror = null;
+     activeUtterance = null;
+     try { synth.cancel(); } catch {}
+    }
+    playPrepared();
+   }
    if (useBrowser()) {
     try {
-     const available = voices();
-     const voice = available.find(v => v.voiceURI === selected) || available[0];
+     const voice = chooseVoice();
      const utterance = new root.SpeechSynthesisUtterance(turn.en);
      utterance.lang = voice?.lang || 'en-US';
      if (voice) utterance.voice = voice;
@@ -118,17 +140,17 @@
      activeUtterance = utterance;
      utterance.onstart = () => { if (generation === ticket) clearTimeout(startupTimer); };
      utterance.onend = () => {
-      if (generation !== ticket) return;
+      if (generation !== ticket || backup) return;
       clearTimeout(startupTimer); activeUtterance = null; ended();
      };
-     utterance.onerror = () => { if (generation === ticket) { clearTimeout(startupTimer); fail(); } };
+     utterance.onerror = fallback;
      // Some devices decline an asynchronous first utterance without an error event.
      startupTimer = setTimeout(() => {
-      if (ticket === generation && activeUtterance === utterance && !synth.speaking) fail();
-     }, 3000);
+      if (ticket === generation && activeUtterance === utterance && !synth.speaking) fallback();
+     }, 1350);
      if (synth.paused) synth.resume();
      synth.speak(utterance);
-    } catch { fail(); }
+    } catch { fallback(); }
     return;
    }
    function playClip(url) {
@@ -140,16 +162,19 @@
     try { player.play().catch(fail); } catch { fail(); }
    }
    // A tap on retry must reach play() inside the user gesture on WebKit.
-   if (urls.has(turn.en)) playClip(urls.get(turn.en));
-   else clip(turn.en).then(playClip).catch(fail);
+   function playPrepared() {
+    if (urls.has(turn.en)) playClip(urls.get(turn.en));
+    else clip(turn.en).then(playClip).catch(fail);
+   }
+   playPrepared();
   }
   function prepare(role) {
    if (useBrowser()) { voices(); return; }
    for (const t of scene.turns) if (t.speakerId !== role) clip(t.en).catch(() => {});
   }
   function close() {
+   cancelWarmup();
    stop(); controller.abort();
-   if (warming) { warming.onend = warming.onerror = null; warming = null; synth.cancel(); }
    player.removeAttribute('src'); player.load();
    for (const url of urls.values()) URL.revokeObjectURL(url);
    context?.close().catch(() => {});
