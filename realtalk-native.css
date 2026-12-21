@@ -109,3 +109,4 @@
 #rtNativeDialog #rtn-categories .rt-groups+button{max-height:44px}
 @media(max-width:900px){#rtNativeDialog #rtn-categories .rt-groups{position:sticky;left:0;z-index:1}}
 @media(max-height:755px){.rt-turns:has(>.rt-turn:nth-child(8)) .rt-turn{padding:3px 0}.rt-turns:has(>.rt-turn:nth-child(8)) .rt-who{--size:28px}}
+.rt-icon.rt-cast3{background-image:url('data/realtalk/cast3.webp')} #rtNativeDialog #rtn-categories .rt-groups button{min-width:40px;font-size:12px;padding-inline:2px}

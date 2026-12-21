@@ -35,13 +35,16 @@
   const n=el('i',person?'rt-icon rt-face':'rt-icon');n.setAttribute('aria-hidden','true');
   n.style.backgroundPosition=(index%4*100/3)+'% '+(Math.floor(index/4)*100/3)+'%';return n;
  }
- const extraFile='encounters-v1.json';
+ const extraFile='encounters-v2.json';
  const genres=['yoga','gym','phone','family','club','airport','exchange'];
+ const latest=['library', 'bike', 'salon', 'post', 'radio', 'garden', 'film', 'clay'], specialists=['司書', '整備士', '美容師', '郵便局員', '司会者', '栽培担当', '監督', '陶芸家'];
  let fresh=true;
  function newIcon(i,person=false){
-  const n=icon(i,person);n.classList.add('rt-cast2');return n;
+  const n=icon(i%16,person);n.classList.add(i>=16?'rt-cast3':'rt-cast2');return n;
  }
  function avatar(id,label){
+  if(specialists.includes(label))return newIcon(16+specialists.indexOf(label),true);
+  if(latest.includes(id.split('-')[1]))return icon([1,3,14,7,4,15,11,9][latest.indexOf(id.split('-')[1])],true);
   const cast={'ヨガ講師':0,'トレーナー':1,'受付':2,'電話をかける人':3,'保護者':4,'キャプテン':5,'空港職員':6,'留学生':7};
   if(Object.hasOwn(cast,label))return newIcon(cast[label],true);
   const people={'受講生':[7,3,14,5],'利用者':[4,7,5,14],'担任':[2],'部員':[1,4,11,3],'パートリーダー':[14],'チームメイト':[15],'旅行者':[1,9,5,7]};
@@ -50,6 +53,7 @@
   return icon(pool[i%pool.length]??pool[0],true);
  }
  function sceneIcon(s){
+  if(latest.includes(s.id.split('-')[1]))return newIcon(24+latest.indexOf(s.id.split('-')[1]));
   if(genres.includes(s.id.split('-')[1])){
    if(s.title.includes('スーツケース'))return newIcon(15);
    if(/吹奏楽|バスケ/.test(s.title))return icon(8);
@@ -75,11 +79,11 @@
   $('rtn-levels').replaceChildren(...Object.entries(levels).map(([id,name])=>{
    const b=btn(name,()=>{level=id;if(!catalog.some(e=>e.level===id&&e.category===category))category='all';page=0;filters();render()});b.setAttribute('aria-pressed',String(level===id));return b}));
   const tabs=el('div','rt-groups');
-  for(const mode of [true,false]){
-   const tab=btn(mode?'新着':'定番',()=>{fresh=mode;category='all';page=0;filters();render()});
+  for(const mode of [true,2,false]){
+   const tab=btn(mode===true?'新着':mode?'特集':'定番',()=>{fresh=mode;category='all';page=0;filters();render()});
    tab.setAttribute('aria-pressed',String(fresh===mode));tabs.append(tab);
   }
-  const visible=manifest.packs.filter(p=>Boolean(p.extra)===fresh&&(!p.extra||p.levels[level]));
+  const visible=manifest.packs.filter(p=>(p.extra||false)===fresh&&(!p.extra||p.levels[level]));
   $('rtn-categories').replaceChildren(tabs,...[{category:'all'},...visible].map((p,i)=>{
    const b=btn('',()=>{category=p.category;page=0;filters();render()});
    b.append(i?(p.extra?newIcon(p.sprite):icon(i-1)):el('span','rt-grid','▦'),el('span','',i?p.category:'すべて'));
@@ -96,7 +100,8 @@
   if(!catalog)return;
   const rev=++revision,q=normalize(term);selection++;clearTimeout(timer);
   const rows=catalog.filter(s=>s.level===level&&(category==='all'||s.category===category));
-  rows.sort((a,b)=>Number((b.file===extraFile)===fresh)-Number((a.file===extraFile)===fresh));
+  const group=s=>s.file!==extraFile?false:latest.includes(s.id.split('-')[1])?true:2;
+  rows.sort((a,b)=>Number(group(b)===fresh)-Number(group(a)===fresh));
   if(!q)return results(rows,preferred);
   status('検索中…');$('rtn-preview').replaceChildren();$('rtn-list').replaceChildren();$('rtn-pages').replaceChildren();
   timer=setTimeout(async()=>{
@@ -160,9 +165,9 @@
  function attachExtra(packData){
   const {scenes}=packData;
   packCache.set(extraFile,Promise.resolve(new Map(scenes.map(s=>[s.id,s]))));
-  for(const [i,key] of genres.entries()){
+  for(const [i,key] of [...latest,...genres].entries()){
    const subset=scenes.filter(s=>s.id.startsWith('rt-'+key+'-'));
-   manifest.packs.push({file:extraFile,category:subset[0].category,extra:true,sprite:i+8,
+   manifest.packs.push({file:extraFile,category:subset[0].category,extra:i<8?true:2,sprite:i<8?24+i:i,
     levels:Object.fromEntries(Object.keys(levels).map(l=>[l,subset.filter(s=>s.level===l).length]))});
   }
   catalog.push(...scenes.map(({turns,...s})=>({...s,file:extraFile,turnCount:turns.length})));
