@@ -51,7 +51,18 @@ function paint(full=false){
    const t=node('span','spLine');t.lang='ja';t.dataset.jp=text;
    t.setAttribute('aria-label',text);return t;
  }
- if(valid)ends.forEach((last,i)=>last.after(translation(japanese[i])));
+ const turns=l.realtalkSceneId&&l.dialogue;
+ const lines=l.jpn.split(/\r?\n/);
+ if(Array.isArray(turns)&&turns.length===box.children.length&&lines.length===turns.length&&
+    [...box.children].every(row=>row.children.length===2)){
+   turns.forEach((turn,i)=>{
+     const row=box.children[i],badge=row.firstElementChild;
+     row.classList.add('copeak-realtalk-row');
+     badge.prepend(window.CopeakRealTalkNative.avatar(l.realtalkSceneId,turn.speaker));
+     const prefix=turn.speaker+'：';
+     row.lastElementChild.append(translation(turn.ja||(lines[i].startsWith(prefix)?lines[i].slice(prefix.length):lines[i])));
+   });
+ }else if(valid)ends.forEach((last,i)=>last.after(translation(japanese[i])));
  else if(!matched||l.type==='dialogue'){
    box.append(translation(l.jpn));
  }else if(!full&&currentMode==='memo'){
