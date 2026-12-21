@@ -9,8 +9,8 @@ for(const p of manifest.packs)for(const s of JSON.parse(fs.readFileSync(path.joi
  n++;
 }
 assert.equal(n,1000);assert.equal(lines,7000);console.log('REALTALK_NATIVE_OK: 1000 dialogues, 7000 utterances, role labels excluded from native English source, native focus ranges');
-const extra=require('../data/realtalk/encounters-v1.json').scenes;
-assert.equal(new Set(extra.map(s=>s.category)).size,7);
+const extra=require('../data/realtalk/encounters-v2.json').scenes;
+assert.equal(new Set(extra.map(s=>s.category)).size,15);
 const ids=new Set(require('../data/realtalk/catalog-v1.json').map(s=>s.id));
 let count=0;
 for(const s of extra){
@@ -28,5 +28,5 @@ for(const s of extra){
   assert.deepEqual(l.dialogue.map(d=>d.ja),lines.map(t=>t.ja));
  }
 }
-assert.equal(extra.length,35);
+assert.equal(extra.length,59);
 console.log('ENCOUNTERS_OK:',ids.size,'dialogues,',count+lines,'turns including',count,'new turns');
