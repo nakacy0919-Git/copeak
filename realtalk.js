@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const E=window.CopeakRealTalk,$=id=>document.getElementById(id);
-const state={manifest:null,scenes:[],level:'j',category:'all',query:'',page:0,scene:null,mode:'role',role:'A',index:0,started:false,phase:'ready',results:[],revealed:false,token:0,recognition:null,utterance:null};
+const state={manifest:null,scenes:[],level:'j',category:'all',query:'',page:0,scene:null,mode:'role',role:'A',index:0,started:false,phase:'ready',results:[],revealed:false,token:0,recognition:null,utterance:null,speechTimer:null,recognitionTimer:null};
 const levelNames={e:'小学生',j:'中学生',h:'高校生'},pageSize=8;
 const packCache=new Map();
 const icons=['☕','↗','◷','✋','▣','⌕','▦','🌐','♡','⌨'];
@@ -39,6 +39,7 @@ function renderCatalog(){
 }
 function invalidate(){
  state.token++;
+ clearTimeout(state.speechTimer);clearTimeout(state.recognitionTimer);
  if(state.recognition){const r=state.recognition;state.recognition=null;try{r.abort()}catch(_){}}
  if(synth)try{synth.cancel()}catch(_){}
  state.utterance=null;
@@ -74,7 +75,7 @@ function renderTurn(){
  const t=current();if(!t)return;
  const mine=learner();$('mode-label').textContent={all:'Dialogue Reading',role:'Role Play',vanish:'Vanish'}[state.mode];
  $('turn-progress').textContent=(state.index+1)+' / '+state.scene.turns.length;
- $('progress-fill').style.width=(state.index/state.scene.turns.length*100)+'%';
+ $('progress-fill').style.width=((state.index+1)/state.scene.turns.length*100)+'%';
  $('target-chip').textContent='Target: '+(state.mode==='vanish'&&mine&&!state.revealed?'（ヒントで表示）':state.scene.targetExpression);
  $('turn-card').classList.toggle('mine',mine);$('speaker-icon').textContent=t.speakerId;$('speaker-name').textContent=state.scene.roles.find(r=>r.id===t.speakerId).label;$('speaker-type').textContent=mine?'YOUR TURN · あなたの発話':'PARTNER · 相手の発話';
  if(state.mode==='vanish'&&mine&&!state.revealed){$('turn-en').textContent='… … …';show('reveal',true)}else{highlight($('turn-en'),t);show('reveal',false)}
@@ -84,10 +85,10 @@ function renderTurn(){
 }
 function controls(){
  const live=state.started,mine=learner(),phase=state.phase;
- show('start',!live);show('mic',live&&mine&&(phase==='waiting'||phase==='recording'));
+ show('start',!live&&phase!=='complete');show('mic',live&&mine&&(phase==='waiting'||phase==='recording'));
  $('mic').disabled=!recognitionClass;$('mic').classList.toggle('recording',phase==='recording');$('mic').textContent=phase==='recording'?'■ 発話を終了':'🎙 話す';
  show('retry',live&&mine&&phase==='feedback');show('next',live&&(phase==='feedback'||(!mine&&phase!=='speaking')));
- show('skip',live&&mine&&phase==='waiting');$('listen').disabled=!synth||phase==='recording'||phase==='speaking';$('reveal').disabled=phase==='recording'||phase==='speaking';
+ show('skip',live&&mine&&phase==='waiting');$('listen').disabled=!synth||phase==='recording'||phase==='speaking'||phase==='complete';$('reveal').disabled=phase==='recording'||phase==='speaking';
 }
 function enterTurn(){
  state.phase='waiting';state.revealed=false;renderTurn();
@@ -95,16 +96,37 @@ function enterTurn(){
  else {status('相手の番です。');if($('auto-partner').checked)playVoice(true)}
 }
 function begin(){if(state.started)return;state.started=true;enterTurn()}
-function voicesFor(speaker){const list=synth?.getVoices?.().filter(v=>/^en(-|_)/i.test(v.lang))||[];const preferred=list.filter(v=>v.lang==='en-US');const sorted=preferred.length>1?preferred:list;return sorted.length?sorted[(speaker==='B'&&sorted.length>1)?1:0]:null}
+// Some browsers populate their voice list asynchronously. Refresh it on every playback.
+if(synth)try{synth.getVoices();synth.addEventListener?.('voiceschanged',()=>synth.getVoices())}catch(_){}
 function playVoice(advance){
- if(!synth||typeof SpeechSynthesisUtterance==='undefined'){status('お手本音声を利用できません。');return}
- if(state.phase==='recording'||state.phase==='speaking')return;
- const pre=state.phase,token=++state.token,t=current();try{synth.cancel()}catch(_){}
- const u=new SpeechSynthesisUtterance(E.expectedText(state.scene,state.index));u.lang='en-US';const voice=voicesFor(t.speakerId);if(voice)u.voice=voice;u.rate=state.scene.level==='e'?.84:state.scene.level==='j'?.92:1;
- state.utterance=u;state.phase='speaking';controls();status(learner()?'お手本を再生中…':'相手のセリフを再生中…');
- let watchdog;const complete=ok=>{clearTimeout(watchdog);if(token!==state.token)return;state.utterance=null;state.phase=pre;controls();if(ok&&advance&&state.started&&!learner()){advanceTurn();return}status(ok?'再生が終わりました。':'音声を再生できませんでした。再生ボタンまたは「次へ」を押してください。')};
- u.onend=()=>complete(true);u.onerror=()=>complete(false);watchdog=setTimeout(()=>{if(token!==state.token)return;try{synth.cancel()}catch(_){}complete(false)},Math.max(12000,u.text.length*160));
- try{synth.speak(u)}catch(_){complete(false)}
+ if(!synth||typeof SpeechSynthesisUtterance==='undefined'){status('この端末ではお手本音声を利用できません。英文を読んで「次へ」に進めます。');return}
+ if(state.phase==='recording'||state.phase==='speaking'||state.phase==='complete')return;
+ const pre=state.phase,token=++state.token,t=current(),text=E.expectedText(state.scene,state.index);
+ let voices=[];try{voices=synth.getVoices()||[]}catch(_){}
+ const candidates=E.voiceCandidates(voices,t.speakerId);let attempt=0;
+ state.phase='speaking';controls();status(learner()?'お手本を再生中…':'相手のセリフを再生中…');
+ const finish=ok=>{if(token!==state.token)return;clearTimeout(state.speechTimer);state.utterance=null;state.phase=pre;controls();
+  if(ok&&advance&&state.started&&!learner()){advanceTurn();return}
+  status(ok?'再生が終わりました。':'英語音声を再生できませんでした。端末の英語音声設定を確認するか、再生ボタン・「次へ」を押してください。');
+ };
+ const play=()=>{
+  if(token!==state.token)return;
+  if(attempt>=candidates.length){finish(false);return}
+  const voice=candidates[attempt++];let settled=false;
+  try{synth.cancel();if(synth.paused)synth.resume()}catch(_){}
+  const u=new SpeechSynthesisUtterance(text);u.lang=voice?.lang||'en-US';if(voice)u.voice=voice;u.rate=state.scene.level==='e'?.84:state.scene.level==='j'?.92:1;
+  state.utterance=u;
+  const complete=(ok,retry=true)=>{if(settled||token!==state.token)return;settled=true;clearTimeout(state.speechTimer);
+   if(ok){finish(true);return}
+   if(!retry){finish(false);return}
+   play();
+  };
+  u.onend=()=>complete(true);
+  u.onerror=e=>complete(false,!['not-allowed','canceled','interrupted'].includes(e.error));
+  state.speechTimer=setTimeout(()=>{if(settled||token!==state.token)return;settled=true;try{synth.cancel()}catch(_){}finish(false)},Math.max(12000,text.length*160));
+  try{synth.speak(u)}catch(_){complete(false)}
+ };
+ play();
 }
 function renderFeedback(result,transcript){
  const f=$('feedback');f.replaceChildren();f.append(make('strong','',result.score+'%'),make('span','','語句一致度'));
@@ -121,15 +143,16 @@ function startRecognition(){
   state.phase='recording';controls();status('聞き取り中… セリフだけを話してください。');
   r.onresult=e=>{if(token!==state.token)return;const final=Array.from(e.results).filter(x=>x.isFinal);const text=final.map(x=>x[0].transcript).join(' ').trim();if(text){heard=text;best=E.compare(E.expectedText(state.scene,state.index),heard)}};
   r.onerror=e=>{if(token!==state.token)return;error=e.error||'unknown'};
-  r.onend=()=>{if(token!==state.token)return;state.recognition=null;if(!heard||!best){state.phase='waiting';controls();status(error==='not-allowed'?'マイクの許可を確認してください。':error==='network'?'音声認識サービスに接続できません。':'音声を認識できませんでした。もう一度お試しください。');return;}
+  r.onend=()=>{if(token!==state.token)return;clearTimeout(state.recognitionTimer);state.recognition=null;if(!heard||!best){state.phase='waiting';controls();status(error==='not-allowed'?'マイクの許可を確認してください。':error==='network'?'音声認識サービスに接続できません。':'音声を認識できませんでした。もう一度お試しください。');return;}
    state.results[state.index]=best;state.phase='feedback';controls();renderFeedback(best,heard);status('認識結果を確認し、もう一度練習するか次に進みましょう。');
   };
+  state.recognitionTimer=setTimeout(()=>{if(token!==state.token)return;invalidate();state.phase='waiting';controls();status('聞き取りがタイムアウトしました。もう一度お試しください。')},30000);
   r.start()
- }catch(err){console.warn('[RealTalk] microphone',err);state.recognition=null;state.phase='waiting';controls();status('マイクを開始できませんでした。もう一度お試しください。')}
+ }catch(err){console.warn('[RealTalk] microphone',err);clearTimeout(state.recognitionTimer);state.recognition=null;state.phase='waiting';controls();status('マイクを開始できませんでした。もう一度お試しください。')}
 }
 function advanceTurn(){invalidate();if(state.index+1>=state.scene.turns.length){finish();return}state.index++;enterTurn()}
 function finish(){
- state.phase='complete';state.started=false;$('progress-fill').style.width='100%';
+ state.phase='complete';state.started=false;controls();$('progress-fill').style.width='100%';
  const goalCount=state.scene.turns.filter((_,i)=>E.isLearnerTurn(state.scene,i,state.mode,state.role)).length;
  const sum=E.summary(state.results,goalCount);$('result-score').textContent=sum.average===null?'採点なし':sum.average+'%';
  $('result-detail').textContent='採点済み '+sum.assessed+' / '+goalCount+' 発話 · 未採点 '+sum.skipped+' 発話'+(sum.average===null?'':'（採点済み発話の平均語句一致度）');
