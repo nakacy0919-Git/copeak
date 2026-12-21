@@ -44,7 +44,7 @@ function invalidate(){
  if(synth)try{synth.cancel()}catch(_){}
  state.utterance=null;
 }
-function resetSession(){invalidate();state.index=0;state.started=false;state.phase='ready';state.results=[];state.revealed=false;show('result',false);renderTurn();status(recognitionClass?'練習スタートを押してください。':'このブラウザは音声認識に対応していません。お手本と採点なしの練習はできます。')}
+function resetSession(){invalidate();state.index=0;state.started=false;state.phase='ready';state.results=[];state.revealed=false;show('result',false);show('script-panel',false);$('script-toggle').setAttribute('aria-expanded','false');renderTurn();status('会話の流れを確認し、練習モードを選んで始めましょう。')}
 async function selectScene(entry,button){
  if(button)button.disabled=true;
  try{if(!state.manifest.packs.some(p=>p.file===entry.file))throw Error('pack');
@@ -64,6 +64,19 @@ function renderSettings(){
 }
 function learner(){return E.isLearnerTurn(state.scene,state.index,state.mode,state.role)}
 function current(){return state.scene.turns[state.index]}
+function renderPreview(){
+ const list=$('preview-list');list.replaceChildren();
+ $('preview-count').textContent=state.scene.turns.length+' 発話 · '+state.scene.roles.map(r=>r.label).join(' × ');
+ for(const [i,t] of state.scene.turns.entries()){
+  const mine=E.isLearnerTurn(state.scene,i,state.mode,state.role);
+  const row=make('article','preview-turn '+(mine?'mine':'partner'));
+  const person=make('div','preview-person');person.append(make('span','preview-avatar',t.speakerId),make('strong','preview-role',state.scene.roles.find(r=>r.id===t.speakerId).label));
+  if(state.mode!=='all'&&mine)person.append(make('small','preview-you','あなた'));
+  const body=make('div','preview-copy'),en=make('p','preview-en');en.lang='en';highlight(en,t);body.append(en);
+  if($('translation').checked)body.append(make('p','preview-ja',t.ja));
+  row.append(person,body);list.append(row);
+ }
+}
 function renderScript(){
  const area=$('script-list');area.replaceChildren();for(const [i,t] of state.scene.turns.entries()){
   const row=make('div','script-turn'+(i===state.index?' active':''));row.append(make('small','',state.scene.roles.find(r=>r.id===t.speakerId).label));const en=make('p');
@@ -73,10 +86,11 @@ function renderScript(){
 }
 function renderTurn(){
  const t=current();if(!t)return;
+ const preview=state.phase==='ready';show('dialogue-preview',preview);show('practice-progress',!preview);show('turn-card',!preview);show('script-toggle',!preview);if(preview)renderPreview();
  const mine=learner();$('mode-label').textContent={all:'Dialogue Reading',role:'Role Play',vanish:'Vanish'}[state.mode];
  $('turn-progress').textContent=(state.index+1)+' / '+state.scene.turns.length;
  $('progress-fill').style.width=((state.index+1)/state.scene.turns.length*100)+'%';
- $('target-chip').textContent='Target: '+(state.mode==='vanish'&&mine&&!state.revealed?'（ヒントで表示）':state.scene.targetExpression);
+ $('target-chip').textContent='Target: '+(!preview&&state.mode==='vanish'&&mine&&!state.revealed?'（ヒントで表示）':state.scene.targetExpression);
  $('turn-card').classList.toggle('mine',mine);$('speaker-icon').textContent=t.speakerId;$('speaker-name').textContent=state.scene.roles.find(r=>r.id===t.speakerId).label;$('speaker-type').textContent=mine?'YOUR TURN · あなたの発話':'PARTNER · 相手の発話';
  if(state.mode==='vanish'&&mine&&!state.revealed){$('turn-en').textContent='… … …';show('reveal',true)}else{highlight($('turn-en'),t);show('reveal',false)}
  $('turn-ja').textContent=t.ja;show('turn-ja',$('translation').checked);if(state.phase!=='feedback')show('feedback',false);
@@ -85,7 +99,7 @@ function renderTurn(){
 }
 function controls(){
  const live=state.started,mine=learner(),phase=state.phase;
- show('start',!live&&phase!=='complete');show('mic',live&&mine&&(phase==='waiting'||phase==='recording'));
+ show('start',!live&&phase!=='complete');$('start').textContent={all:'全セリフの音読を始める',role:'ロールプレイを始める',vanish:'英文を隠して練習する'}[state.mode];show('mic',live&&mine&&(phase==='waiting'||phase==='recording'));
  $('mic').disabled=!recognitionClass;$('mic').classList.toggle('recording',phase==='recording');$('mic').textContent=phase==='recording'?'■ 発話を終了':'🎙 話す';
  show('retry',live&&mine&&phase==='feedback');show('next',live&&(phase==='feedback'||(!mine&&phase!=='speaking')));
  show('skip',live&&mine&&phase==='waiting');$('listen').disabled=!synth||phase==='recording'||phase==='speaking'||phase==='complete';$('reveal').disabled=phase==='recording'||phase==='speaking';
@@ -95,7 +109,7 @@ function enterTurn(){
  if(learner()){status(recognitionClass?'あなたの番です。マイクを押してセリフを話してください。':'音声認識非対応です。お手本を聞き、採点なしで練習できます。')}
  else {status('相手の番です。');if($('auto-partner').checked)playVoice(true)}
 }
-function begin(){if(state.started)return;state.started=true;enterTurn()}
+function begin(){if(state.started)return;state.started=true;if(state.mode!=='vanish'&&window.innerWidth>=1150){show('script-panel',true);$('script-toggle').setAttribute('aria-expanded','true')}enterTurn()}
 // Some browsers populate their voice list asynchronously. Refresh it on every playback.
 if(synth)try{synth.getVoices();synth.addEventListener?.('voiceschanged',()=>synth.getVoices())}catch(_){}
 function playVoice(advance){
@@ -165,7 +179,7 @@ $('search').addEventListener('input',e=>{state.query=e.target.value;state.page=0
 $('prev-page').onclick=()=>{state.page--;renderCatalog()};$('next-page').onclick=()=>{state.page++;renderCatalog()};
 $('library-back').onclick=$('result-back').onclick=closeScene;
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||state.mode===b.dataset.mode)return;state.mode=b.dataset.mode;renderSettings();resetSession()});
-$('translation').onchange=()=>{show('turn-ja',$('translation').checked);renderScript()};
+$('translation').onchange=()=>{show('turn-ja',$('translation').checked);if(state.phase==='ready')renderPreview();renderScript()};
 $('auto-partner').onchange=()=>{if(state.started&&!learner()&&state.phase==='waiting'&&$('auto-partner').checked)playVoice(true)};
 $('script-toggle').onclick=()=>{const opened=$('script-panel').hidden;show('script-panel',opened);$('script-toggle').setAttribute('aria-expanded',String(opened));renderScript()};
 $('start').onclick=begin;$('listen').onclick=()=>playVoice(state.started&&!learner());$('reveal').onclick=()=>{state.revealed=true;renderTurn()};
