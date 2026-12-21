@@ -174,41 +174,69 @@
 #rtMission .tm-audio-settings{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;border:1px solid #bedde0;border-radius:14px;background:#fafffe}
 #rtMission .tm-audio-settings label{display:inline-flex;align-items:center;gap:5px;font-weight:650}
 #rtMission .tm-audio-settings input{margin:0 3px 0 0}
-#rtMission .tm-rate select{font:inherit;color:#075d62;border:1px solid #98c7c5;background:white;border-radius:8px;padding:5px}
+#rtMission .tm-audio-settings select{max-width:100%;min-width:0;font:inherit;color:#075d62;border:1px solid #98c7c5;background:white;border-radius:8px;padding:5px}
 #rtMission.tm-result main{grid-template-rows:auto minmax(0,1fr) auto}
 #rtMission.tm-result progress[hidden]{display:none}
-#rtMission .tm-meter{--ink:#008578;--track:#c6dfdf;--face:#ddf8f0;display:inline-grid;justify-items:center;align-content:center;color:#104353;vertical-align:middle}
-#rtMission .tm-learning{--ink:#bf6926}
-#rtMission .tm-unscored{--ink:#728997}
-#rtMission .tm-dial{position:relative;width:54px;aspect-ratio:2/1;overflow:hidden;isolation:isolate}
-#rtMission .tm-dial::before,#rtMission .tm-dial::after{content:"";position:absolute;top:0;left:0;width:100%;aspect-ratio:1;border-radius:50%}
-#rtMission .tm-dial::before{background:conic-gradient(from 270deg,var(--ink) 0deg var(--angle),var(--track) var(--angle) 180deg,transparent 180deg)}
-#rtMission .tm-dial::after{width:77%;left:11.5%;top:23%;background:var(--face)}
-#rtMission .tm-value{position:absolute;bottom:-1px;inset-inline:0;text-align:center;z-index:1;font:800 12px/1 system-ui;font-variant-numeric:tabular-nums}
-#rtMission .tm-meter-label{font:650 9px/1.15 system-ui;letter-spacing:.03em;margin-top:2px}
+#rtMission .tm-voice{min-width:0;max-width:100%}
+#rtMission .tm-voice select{max-width:min(255px,58vw)}
+#rtMission .tm-preview{padding:5px 14px;min-height:34px;font-size:14px}
+#rtMission .tm-meter{
+ --arc-start:#1bbfbd;--arc-mid:#008d93;--arc-end:#16549a;--track:#cde5e8;
+ display:inline-grid;justify-items:center;align-content:center;vertical-align:middle;color:#113c4d
+}
+#rtMission .tm-learning{--arc-start:#f6ba73;--arc-mid:#dc8c42;--arc-end:#a96221}
+#rtMission .tm-dial{position:relative;width:68px;aspect-ratio:2/1;overflow:hidden;isolation:isolate}
+/* Transparent center keeps the figures clear of the thin semicircular scale. */
+#rtMission .tm-dial::before,#rtMission .tm-dial::after{
+ content:"";position:absolute;inset:0 0 auto;aspect-ratio:1;border-radius:50%;
+ -webkit-mask:radial-gradient(closest-side,transparent 84%,#000 85%);
+ mask:radial-gradient(closest-side,transparent 84%,#000 85%)
+}
+#rtMission .tm-dial::before{background:var(--track)}
+#rtMission .tm-dial::after{
+ background:conic-gradient(from 270deg,var(--arc-start) 0deg,var(--arc-mid) calc(var(--angle) * .50),var(--arc-end) var(--angle),transparent var(--angle))
+}
+#rtMission .tm-value{
+ position:absolute;z-index:1;inset-inline:0;bottom:2%;display:flex;justify-content:center;align-items:baseline;gap:.09em;
+ font:780 16px/1 system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums
+}
+#rtMission .tm-unit{font:650 .48em/1 system-ui;letter-spacing:0}
+#rtMission .tm-meter-label{font:650 9px/1.1 system-ui;letter-spacing:.04em;margin-top:3px;color:#466877}
 #rtMission .tm-log .tm-past:not(.tm-expanded) .tm-heard.tm-diff{max-width:min(40ch,100%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#456574;font-weight:550}
-#rtMission .tm-summary{--face:#f4fbfb;position:relative;isolation:isolate;overflow:hidden;flex:0 0 100%;display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,38px);padding:8px 10px;box-sizing:border-box;background:#f4fbfb;border:1px solid #c3dcde;border-radius:16px}
-#rtMission .tm-overall{--face:#f4fbfb}
-#rtMission .tm-overall .tm-dial{width:clamp(114px,14vw,168px)}
-#rtMission .tm-overall .tm-value{font-size:clamp(25px,3.2vw,39px)}
-#rtMission .tm-summary-detail{display:grid;text-align:start;gap:3px}
-#rtMission .tm-summary-detail strong{font-size:clamp(15px,1.8vw,20px);letter-spacing:.02em}
-#rtMission .tm-summary-detail span,#rtMission .tm-summary-detail small{font:650 13px/1.4 system-ui;color:#426471}
-#rtMission .tm-celebrate{background:#fff8de;border-color:#e7c25d}
-#rtMission .tm-celebrate .tm-overall{--face:#fff8de;--ink:#c78d14;--track:#ede0ac}
+#rtMission.tm-result .tm-foot{display:grid;justify-items:center;justify-content:stretch;gap:7px;border:0}
+#rtMission .tm-summary{
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:fit-content;max-width:100%;
+ display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.3vw,26px);padding:10px clamp(14px,2vw,25px);
+ border:1px solid #cfdee3;border-radius:20px;
+ background:linear-gradient(115deg,#f2fafb,#fff 72%);box-shadow:0 4px 15px #153e5410
+}
+#rtMission .tm-overall .tm-dial{width:clamp(142px,17vw,202px)}
+#rtMission .tm-overall .tm-value{font-size:clamp(34px,4vw,48px);bottom:4%}
+#rtMission .tm-summary-detail{display:grid;gap:3px;text-align:start;border-inline-start:1px solid #d5e0e4;padding-inline-start:clamp(12px,2vw,22px)}
+#rtMission .tm-summary-detail strong{font:750 clamp(15px,1.6vw,20px)/1.25 system-ui;color:#16384a}
+#rtMission .tm-summary-detail span,#rtMission .tm-summary-detail small{font:600 13px/1.4 system-ui;color:#436275}
+#rtMission .tm-celebrate .tm-overall{--arc-start:#f4c65a;--arc-mid:#e5a02d;--arc-end:#b56b23;--track:#ede6d5}
+#rtMission .tm-result-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
 #rtMission .tm-sparks{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 #rtMission .tm-sparks i{position:absolute;left:var(--x);top:90%;width:5px;height:12px;background:#cf991e;border-radius:2px;opacity:0}
 #rtMission .tm-sparks i:nth-child(3n){background:#159c95}
 @media(prefers-reduced-motion:no-preference){
- #rtMission .tm-overall .tm-dial::before{animation:rtGaugeReveal .85s ease-out both;transform-origin:center}
+ #rtMission .tm-overall .tm-dial::after{animation:rtGaugeReveal .85s ease-out both;transform-origin:center}
  #rtMission .tm-celebrate .tm-sparks i{animation:rtSpark 1.8s var(--delay) ease-out 2}
  #rtMission .tm-celebrate{animation:rtGlow 1.2s ease-in-out 2 alternate}
  @keyframes rtGaugeReveal{from{transform:rotate(-180deg)}to{transform:rotate(0)}}
  @keyframes rtSpark{0%{opacity:0;transform:translateY(8px)}15%{opacity:.95}85%{opacity:.7}100%{opacity:0;transform:translateY(-125px) rotate(var(--tilt))}}
- @keyframes rtGlow{to{box-shadow:inset 0 0 22px #f4c34985,0 0 14px #eabd3d55}}
+ @keyframes rtGlow{to{box-shadow:0 0 0 2px #e8bd5b60,0 4px 18px #ddb05235}}
 }
 @media(max-height:500px){
  #rtMission.tm-result .tm-summary{padding:3px 8px}
- #rtMission.tm-result .tm-overall .tm-dial{width:88px}
- #rtMission.tm-result .tm-overall .tm-value{font-size:20px}
+ #rtMission.tm-result .tm-overall .tm-dial{width:116px}
+ #rtMission.tm-result .tm-overall .tm-value{font-size:28px}
+}
+
+@media(max-width:430px){
+ #rtMission .tm-summary{gap:10px;padding:8px 12px}
+ #rtMission .tm-summary-detail{padding-inline-start:10px}
+ #rtMission .tm-mini .tm-dial{width:60px}
+ #rtMission .tm-result-actions button{min-width:0}
 }
