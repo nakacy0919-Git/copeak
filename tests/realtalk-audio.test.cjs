@@ -62,5 +62,28 @@ require('../realtalk-audio.js');
  oldEnd(); assert.equal(completions, 1);
  audio.close(); oldEnd(); assert.equal(completions, 1);
  assert(revoked);
+ const voices = [
+  {name:'Standard',voiceURI:'standard',lang:'en-US',localService:true},
+  {name:'Samantha Enhanced',voiceURI:'enhanced',lang:'en-US',localService:true},
+  {name:'Japanese Premium',voiceURI:'ja',lang:'ja-JP',localService:true}
+ ];
+ let utterance, saved, cancels = 0;
+ global.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+ global.speechSynthesis = {getVoices:()=>voices,speak(u){utterance=u},cancel(){cancels++}};
+ global.localStorage = {getItem:()=>saved, setItem(k,v){saved=v}};
+ const browser = global.RealTalkAudio.create(scene);
+ browser.prepare('A'); browser.speak(turn,.9,ended,assert.fail);
+ assert.equal(utterance.voice.voiceURI,'enhanced');
+ assert.equal(utterance.text,turn.en); assert.equal(utterance.rate,.9);
+ assert.deepEqual(browser.voices().map(v=>v.voiceURI),['enhanced','standard']);
+ const stale = utterance.onend;
+ browser.setVoice('standard'); browser.speak(turn,1.25,ended,assert.fail);
+ stale(); assert.equal(completions,1); assert.equal(cancels,1);
+ assert.equal(saved,'standard'); assert.equal(utterance.voice.voiceURI,'standard');
+ utterance.onend(); assert.equal(completions,2);
+ voices.length=0; browser.speak(turn,1,ended,assert.fail);
+ assert.equal(utterance.lang,'en-US'); assert.equal(utterance.voice,undefined);
+ browser.close();
+ console.log('BROWSER_VOICE_OK quality ranking, language, preference, speed and stale callbacks');
  console.log('REALTALK_AUDIO_OK', turns, 'turns covered; ranges, speed, cancellation and completion');
 })().catch(error => { console.error(error); process.exitCode = 1; });

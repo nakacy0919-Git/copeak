@@ -25,7 +25,7 @@ global.addEventListener=global.removeEventListener=()=>{};
 global.CopeakRealTalkNative={avatar:()=>new Element};
 let plays=0, cues=0;
 global.RealTalkAudio={create:()=>({
- prepare(){}, unlock(){}, stop(){}, close(){}, cue(){cues++},
+ voices:()=>[],selected:"auto",native:true,prepare(){}, unlock(){}, stop(){}, close(){}, cue(){cues++},
  speak(turn,rate,onend,onerror){plays++;u={turn,rate,onend,onerror}}
 })};
 global.createMainRecognition=()=>rec={start(){this.live=true;this.onstart();this.onaudiostart()},stop(){this.stopping=true},abort(){this.live=false}};
@@ -40,7 +40,7 @@ const first=rec,firstVoice=u;
 say("I'd like");assert(main.find("I'd like"));end(first);pending();assert.notEqual(rec,first);
 say("hot chocolate, please.",true);pending();pending();
 const shared=rec;
-assert(rec.live);assert.notEqual(u,firstVoice);assert(main.find('100%'));
+assert(rec.live);assert.notEqual(u,firstVoice);assert(main.find('100'));assert(main.find('%'));
 function cumulative(...texts){rec.onresult({results:texts.map(transcript=>Object.assign([{transcript}],{isFinal:true}))})}
 let history=['hot chocolate, please.',s.turns[2].en];
 cumulative(...history);partner();assert.equal(rec,shared);

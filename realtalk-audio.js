@@ -1,4 +1,4 @@
-// Reuse one unlocked media element across asynchronous partner turns on iPad.
+// Browser voices are the default. Keep prepared clips available as a backup.
 (function (root) {
  'use strict';
  const base = './data/realtalk/speech/';
@@ -13,6 +13,28 @@
 
  function create(scene) {
   const player = new Audio();
+  const synth = root.speechSynthesis;
+  const native = !!(synth && root.SpeechSynthesisUtterance);
+  let selected = 'auto', warming, startupTimer;
+  try { selected = root.localStorage.getItem('realtalk.voice') || 'auto'; } catch {}
+  function rank(voice) {
+   const name = voice.name;
+   let quality = 0;
+   if (/premium|enhanced|natural|neural|拡張|プレミアム|ナチュラル/i.test(name)) quality = 4;
+   else if (/Google US English|Samantha|Ava|Allison|Serena|Zoe|Aria|Jenny/i.test(name)) quality = 3;
+   else if (/Google|Microsoft/i.test(name)) quality = 2;
+   if (/compact|eSpeak|novelty/i.test(name)) quality = -1;
+   return quality * 10 + (/^en[-_]US$/i.test(voice.lang) ? 3 : 0) + Number(!!voice.localService);
+  }
+  function voices() {
+   return (synth?.getVoices() || []).filter(v => /^en(?:[-_]|$)/i.test(v.lang))
+    .sort((a, b) => rank(b) - rank(a));
+  }
+  function setVoice(id) {
+   selected = id;
+   try { root.localStorage.setItem('realtalk.voice', id); } catch {}
+  }
+  function useBrowser() { return native && selected !== 'recorded'; }
   const clips = new Map();
   const urls = new Map();
   const controller = new AbortController();
@@ -36,7 +58,16 @@
    }).catch(error => { clips.delete(text); throw error; }));
    return clips.get(text);
   }
-  function unlock() {
+  function unlock(warmVoice = false) {
+   // On a learner-first scene the first audible partner turn is asynchronous.
+   if (warmVoice && useBrowser() && !warming) {
+    try {
+     warming = new root.SpeechSynthesisUtterance(' ');
+     warming.lang = 'en-US'; warming.volume = 0;
+     warming.onend = warming.onerror = () => { warming = null; };
+     synth.speak(warming);
+    } catch { warming = null; }
+   }
    try {
     const Context = root.AudioContext || root.webkitAudioContext;
     if (Context && !context) context = new Context();
@@ -62,7 +93,7 @@
    osc.start(start); osc.stop(start + .12);
   }
   function stop() {
-   generation++;
+   generation++; clearTimeout(startupTimer);
    player.onended = player.onerror = null;
    if (playingClip) player.pause();
    playingClip = false;
@@ -75,44 +106,55 @@
   function speak(turn, rate, ended, failed) {
    stop();
    const ticket = generation;
-   function fallback() {
-    if (generation !== ticket || activeUtterance) return;
-    player.onended = player.onerror = null;
-    player.pause();
+   const fail = () => { if (ticket === generation) failed(); };
+   if (useBrowser()) {
     try {
-     const synth = root.speechSynthesis;
-     const u = new SpeechSynthesisUtterance(turn.en);
-     u.lang = 'en-US'; u.rate = rate;
-     const voice = root.CopeakRealTalk.voiceCandidates(synth.getVoices(), turn.speakerId)[0];
-     if (voice) u.voice = voice;
-     activeUtterance = u;
-     u.onend = () => { if (generation === ticket) ended(); };
-     u.onerror = () => { if (generation === ticket) failed(); };
-     synth.resume(); synth.speak(u);
-    } catch { failed(); }
+     const available = voices();
+     const voice = available.find(v => v.voiceURI === selected) || available[0];
+     const utterance = new root.SpeechSynthesisUtterance(turn.en);
+     utterance.lang = voice?.lang || 'en-US';
+     if (voice) utterance.voice = voice;
+     utterance.rate = rate;
+     activeUtterance = utterance;
+     utterance.onstart = () => { if (generation === ticket) clearTimeout(startupTimer); };
+     utterance.onend = () => {
+      if (generation !== ticket) return;
+      clearTimeout(startupTimer); activeUtterance = null; ended();
+     };
+     utterance.onerror = () => { if (generation === ticket) { clearTimeout(startupTimer); fail(); } };
+     // Some devices decline an asynchronous first utterance without an error event.
+     startupTimer = setTimeout(() => {
+      if (ticket === generation && activeUtterance === utterance && !synth.speaking) fail();
+     }, 3000);
+     if (synth.paused) synth.resume();
+     synth.speak(utterance);
+    } catch { fail(); }
+    return;
    }
    function playClip(url) {
     if (generation !== ticket) return;
     playingClip = true;
     player.src = url; player.playbackRate = rate; player.preservesPitch = true;
     player.onended = () => { if (generation === ticket) ended(); };
-    player.onerror = fallback;
-    try { player.play().catch(fallback); } catch { fallback(); }
+    player.onerror = fail;
+    try { player.play().catch(fail); } catch { fail(); }
    }
    // A tap on retry must reach play() inside the user gesture on WebKit.
    if (urls.has(turn.en)) playClip(urls.get(turn.en));
-   else clip(turn.en).then(playClip).catch(fallback);
+   else clip(turn.en).then(playClip).catch(fail);
   }
   function prepare(role) {
+   if (useBrowser()) { voices(); return; }
    for (const t of scene.turns) if (t.speakerId !== role) clip(t.en).catch(() => {});
   }
   function close() {
    stop(); controller.abort();
+   if (warming) { warming.onend = warming.onerror = null; warming = null; synth.cancel(); }
    player.removeAttribute('src'); player.load();
    for (const url of urls.values()) URL.revokeObjectURL(url);
    context?.close().catch(() => {});
   }
-  return { unlock, cue, speak, stop, prepare, close };
+  return { unlock, cue, speak, stop, prepare, close, voices, setVoice, native, get selected() { return selected; } };
  }
  root.RealTalkAudio = { create };
 })(globalThis);

@@ -32,10 +32,22 @@ function open(scene){
   const old=rec;rec=null;try{old?.abort()}catch{}
  }
  function clear(next){stop();phase=next;main.replaceChildren();main.scrollTop=0;return epoch}
- function close(){stop();sound.close();box.remove();document.removeEventListener('visibilitychange',hide);root.removeEventListener('pagehide',close)}
+ function close(){root.speechSynthesis?.removeEventListener?.('voiceschanged',refreshVoices);stop();sound.close();box.remove();document.removeEventListener('visibilitychange',hide);root.removeEventListener('pagehide',close)}
  function hide(){if(document.hidden&&['partner','user'].includes(phase))pause('一時停止しました')}
  box.onclose=close;box.querySelector('button').onclick=()=>box.close();
  root.addEventListener('pagehide',close);document.addEventListener('visibilitychange',hide);
+ let voiceSelect=null;
+ function refreshVoices(){
+  if(phase!=='setup'||!voiceSelect)return;
+  voiceSelect.replaceChildren();
+  function choice(id,label){const opt=node(voiceSelect,'option',label);opt.value=id}
+  const voices=sound.voices();
+  if(sound.native)choice('auto',voices.length?'自動 · '+voices[0].name:'自動 · ブラウザーの英語音声');
+  for(const voice of voices)choice(voice.voiceURI,voice.name+' ('+voice.lang+')');
+  choice('recorded','教材の予備音声');
+  voiceSelect.value=sound.selected==='recorded'||voices.some(v=>v.voiceURI===sound.selected)?sound.selected:(sound.native?'auto':'recorded');
+ }
+ root.speechSynthesis?.addEventListener?.('voiceschanged',refreshVoices);
  function setup(){
   box.classList.remove('tm-live','tm-result');clear('setup');node(main,'h2',scene.title);node(main,'p','あなたの役を選択');
   const roles=node(main,'div','','tm-flex');
@@ -52,8 +64,24 @@ function open(scene){
   const speed=node(rateLabel,'select','');speed.setAttribute('aria-label','読み上げ速度');
   for(const value of speeds){const option=node(speed,'option',value+'倍');option.value=String(value);option.selected=value===rate}
   speed.disabled=!voiceOn;
-  speed.onchange=()=>{rate=Number(speed.value);save('realtalk.voiceRate',String(rate))};
-  audio.onchange=()=>{voiceOn=audio.checked;speed.disabled=!voiceOn;if(voiceOn)sound.prepare(role)};
+  speed.onchange=()=>{if(sampling)endSample();rate=Number(speed.value);save('realtalk.voiceRate',String(rate))};
+  const voiceLabel=node(settings,'label','英語音声','tm-voice');
+  voiceSelect=node(voiceLabel,'select','');voiceSelect.setAttribute('aria-label','英語音声');refreshVoices();
+  const sample=scene.turns.find(t=>t.speakerId!==role);
+  let sampling=false;
+  const preview=button(settings,'試聴',()=>{
+   if(sampling){endSample();return}
+   sound.unlock();sampling=true;preview.textContent='停止';
+   watch=setTimeout(()=>endSample('再試聴'),15000+sample.en.length*100);
+   sound.speak(sample,rate,()=>endSample(),()=>endSample('再試聴'));
+  },'tm-preview');
+  function endSample(label='試聴'){
+   clearTimeout(watch);sound.stop();sampling=false;preview.textContent=label;
+  }
+  voiceSelect.onchange=()=>{endSample();sound.setVoice(voiceSelect.value);if(voiceOn)sound.prepare(role)};
+  function enableVoice(){voiceSelect.disabled=speed.disabled=!voiceOn;preview.disabled=!voiceOn||!sample}
+  enableVoice();
+  audio.onchange=()=>{endSample();voiceOn=audio.checked;enableVoice();if(voiceOn)sound.prepare(role)};
   const effectLabel=node(settings,'label','相手の登場音');
   const effect=document.createElement('input');effect.type='checkbox';effect.checked=effects;effectLabel.prepend(effect);
   effect.onchange=()=>{effects=effect.checked;save('realtalk.cues',effects?'on':'off')};
@@ -65,7 +93,7 @@ function open(scene){
  }
  let log,footer,bar,progress,activeCard,serial=0;
  function start(){
-  clear('ready');sound.unlock();results=[];index=0;box.classList.remove('tm-result');box.classList.add('tm-live');
+  clear('ready');sound.unlock(voiceOn&&scene.turns[0].speakerId===role);results=[];index=0;box.classList.remove('tm-result');box.classList.add('tm-live');
   bar=node(main,'div','','tm-bar');
   progress=node(main,'progress','');progress.max=scene.turns.length;
   log=node(main,'div','','tm-log');log.setAttribute('aria-label','会話履歴');
@@ -249,7 +277,8 @@ function open(scene){
   dial.style.setProperty('--angle',((value??0)*1.8)+'deg');
   if(value===null)gauge.classList.add('tm-unscored');
   else if(value<80)gauge.classList.add('tm-learning');
-  node(dial,'span',value===null?'—':value+'%','tm-value');
+  const number=node(dial,'span',value===null?'—':String(value),'tm-value');
+  if(value!==null)node(number,'span','%','tm-unit');
   if(!large)node(gauge,'span',value===null?'未採点':'Accuracy','tm-meter-label');
  }
  function finish(){
@@ -274,9 +303,10 @@ function open(scene){
   node(detail,'strong','総合 Accuracy');
   node(detail,'span',avg===null?'未採点':'達成 '+results.filter(r=>r.score>=modes[d][1]).length+' / '+results.length);
   node(detail,'small','未採点 '+(results.length-scored.length)+'　·　ヒント '+results.filter(r=>r.used).length+'回');
-  button(footer,'もう一度',start,'tm-go');button(footer,'役を交代',()=>{role=scene.roles.find(r=>r.id!==role).id;start()});
-  if(d<2)button(footer,'テンポアップ',()=>{d++;start()});
-  button(footer,'設定に戻る',setup);follow();
+  const actions=node(footer,'div','','tm-result-actions');
+  button(actions,'もう一度',start,'tm-go');button(actions,'役を交代',()=>{role=scene.roles.find(r=>r.id!==role).id;start()});
+  if(d<2)button(actions,'テンポアップ',()=>{d++;start()});
+  button(actions,'設定に戻る',setup);follow();
  }
  setup();box.showModal();
 }
