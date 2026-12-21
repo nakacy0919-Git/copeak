@@ -24,6 +24,7 @@ function panel(){
    <button class="cpr-tile cpr-purple" data-mode-choice="write" data-cat="write" type="button"><span data-pic="pen-line"></span><strong>Reading × Writing</strong><small>音読で英文の型と表現を学ぶ</small><i></i></button>
    <a class="cpr-tile cpr-teal" href="./story-theater.html"><span data-pic="clapperboard"></span><strong>Story Theater</strong><small>物語を楽しみながら音読</small></a>
    <button class="cpr-tile cpr-gold" data-cat="quest" type="button"><span data-pic="trophy"></span><strong>Copeak Quest</strong><small>チャレンジで音読力を伸ばす</small></button>
+   <a class="cpr-tile cpr-realtalk" href="./realtalk.html"><span aria-hidden="true">💬</span><strong>RealTalk</strong><small>日常英会話・ロールプレイ</small></a>
  </div>
  <div class="cpr-main">
    <section class="cpr-box cpr-folders" aria-label="教材フォルダ">

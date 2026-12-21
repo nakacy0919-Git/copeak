@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "packVersion": "2026-12-21-v1",
+  "totalCoreScenes": 100,
+  "totalScenes": 1000,
+  "totalTurns": 7000,
+  "levels": {
+    "e": 100,
+    "j": 300,
+    "h": 600
+  },
+  "packs": [
+    {
+      "file": "order-v1.json",
+      "category": "飲食・注文",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "directions-v1.json",
+      "category": "道案内・移動",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "invite-v1.json",
+      "category": "友達・誘い・予定",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "request-v1.json",
+      "category": "学校・家庭・お願い",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "shop-v1.json",
+      "category": "買い物・商品選び",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "lost-v1.json",
+      "category": "忘れ物・トラブル",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "schedule-v1.json",
+      "category": "予約・時間調整",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "culture-v1.json",
+      "category": "国際交流・文化紹介",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "opinion-v1.json",
+      "category": "趣味・好み・意見交換",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    },
+    {
+      "file": "tech-v1.json",
+      "category": "ICT・困ったとき",
+      "coreScenes": 10,
+      "scenes": 100,
+      "levels": {
+        "e": 10,
+        "j": 30,
+        "h": 60
+      }
+    }
+  ],
+  "catalog": "catalog-v1.json"
+}
