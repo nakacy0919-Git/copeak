@@ -16,15 +16,18 @@ for(const [i,n] of [80,85,90].entries()){
  assert(m.pass(n,i,true));assert(!m.pass(n-1,i,true));assert(!m.pass(n,i,false));assert(m.pass(100,i,false));
 }
 class Element{
- children=[];style={};classList={add(){},remove(){}};append(n){this.children.push(n)}prepend(n){this.children.unshift(n)}setAttribute(){}removeAttribute(){}replaceChildren(){this.children=[]}showModal(){this.open=true}remove(){}
+ children=[];style={setProperty(){}};classList={add(){},remove(){}};append(n){this.children.push(n)}prepend(n){this.children.unshift(n)}setAttribute(){}removeAttribute(){}replaceChildren(){this.children=[]}showModal(){this.open=true}remove(){}
  find(text){return this.textContent===text?this:this.children.map(c=>c.find(text)).find(Boolean)}
 }
 let main=new Element,box,rec,u,now=0,pending,interval;
 global.document={createElement(tag){const e=new Element;if(tag==='dialog'){box=e;e.querySelector=q=>q==='main'?main:new Element}return e},getElementById(){},body:new Element,addEventListener(){},removeEventListener(){}};
 global.addEventListener=global.removeEventListener=()=>{};
 global.CopeakRealTalkNative={avatar:()=>new Element};
-global.SpeechSynthesisUtterance=class{};
-global.speechSynthesis={getVoices:()=>[],speak(v){u=v},cancel(){}};
+let plays=0, cues=0;
+global.RealTalkAudio={create:()=>({
+ prepare(){}, unlock(){}, stop(){}, close(){}, cue(){cues++},
+ speak(turn,rate,onend,onerror){plays++;u={turn,rate,onend,onerror}}
+})};
 global.createMainRecognition=()=>rec={start(){this.live=true;this.onstart();this.onaudiostart()},stop(){this.stopping=true},abort(){this.live=false}};
 global.performance={now:()=>now};global.setTimeout=f=>pending=f;global.setInterval=f=>interval=f;
 const s=require(dir+'order-v1.json').scenes.find(s=>s.level==='j');
@@ -37,7 +40,7 @@ const first=rec,firstVoice=u;
 say("I'd like");assert(main.find("I'd like"));end(first);pending();assert.notEqual(rec,first);
 say("hot chocolate, please.",true);pending();pending();
 const shared=rec;
-assert(rec.live);assert.notEqual(u,firstVoice);assert(main.find('Accuracy 100%'));
+assert(rec.live);assert.notEqual(u,firstVoice);assert(main.find('100%'));
 function cumulative(...texts){rec.onresult({results:texts.map(transcript=>Object.assign([{transcript}],{isFinal:true}))})}
 let history=['hot chocolate, please.',s.turns[2].en];
 cumulative(...history);partner();assert.equal(rec,shared);
@@ -45,22 +48,29 @@ now=4000;interval();assert(main.find(s.turns[3].en).style.opacity>0);
 now=7000;interval();history.push(s.turns[3].en);cumulative(...history);pending();
 assert(main.find('認識結果　'+s.turns[3].en));assert.equal(rec,shared);
 partner();history.push(s.turns[4].en);cumulative(...history);now=14000;interval();pending();
-assert(main.find('未採点'));assert(main.find('役を交代'));assert(!rec.live);
+assert(main.find('未採点'));assert(main.find('総合 Accuracy'));assert(main.find('役を交代'));assert(!rec.live);
 assert(main.find(s.turns[0].en));assert(main.find(s.turns[5].en));
 main.find('役を交代').onclick();assert(rec.live);box.onclose();assert(!rec.live);
 console.log('CONTINUOUS_OK',count,'turns, continuous mic, echo, reconnect, history, unscored, close');
-for(const mode of ['error','no-event','no-end','muted']){
+for(const mode of ['error','no-event','muted']){
  rec=null;u=null;m.open(s);
  if(mode==='muted'){
-  const checkbox=main.find('相手の音声を再生（マイクが途切れる場合はオフ）').children[0];
+  const checkbox=main.find('相手のセリフを読み上げる').children[0];
   checkbox.checked=false;checkbox.onchange();
  }
+ const cueCount=cues;
  main.find('リハーサル開始').onclick();
- assert(!main.find('次へ'));
- if(mode==='error')u.onerror();
- if(mode==='no-end')u.onstart();
- if(mode==='muted')assert.equal(u,null);
- pending();pending();assert(rec.live);
+ assert.equal(cues,cueCount+1);
+ if(mode==='muted'){
+  assert.equal(u,null);pending();
+ }else{
+  if(mode==='error')u.onerror();else pending();
+  assert(!rec);assert(main.find('タップして再生'));
+  const before=plays;
+  main.find('タップして再生').onclick();assert.equal(plays,before+1);
+  u.onend();
+ }
+ pending();assert(rec.live);
  u?.onend();assert(rec.live);box.onclose();
 }
-console.log('AUTO_TURN_OK error, missing callbacks, muted, late end');
+console.log('AUDIO_TURN_OK playback completion, explicit recovery, muted, late end');

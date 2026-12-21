@@ -9,7 +9,15 @@ function open(scene){
  const box=document.createElement('dialog');box.id='rtMission';box.setAttribute('aria-label','会話リハーサル');
  box.innerHTML=`<header><strong>Copeak <b>会話リハーサル</b></strong><button aria-label="閉じる">×</button></header><main></main>`;
  document.body.append(box);
- const main=box.querySelector('main'),synth=root.speechSynthesis;
+ const main=box.querySelector('main'),sound=root.RealTalkAudio.create(scene);
+ const speeds=[0.75,0.9,1,1.1,1.25];
+ let rate=1, effects=true;
+ try{
+  const saved=Number(root.localStorage.getItem('realtalk.voiceRate'));
+  if(speeds.includes(saved))rate=saved;
+  effects=root.localStorage.getItem('realtalk.cues')!=='off';
+ }catch{}
+ function save(key,value){try{root.localStorage.setItem(key,value)}catch{}}
  let role=engine.roleForTarget(scene),d=1,index=0,epoch=0,rec=null,timer,watch,advance,results=[],phase='setup',hints=true,voiceOn=true;
  function node(parent,tag,str,cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=str;parent.append(n);return n}
  function button(parent,text,fn,cls=''){const b=node(parent,'button',text,cls);b.type='button';b.onclick=fn;return b}
@@ -19,17 +27,17 @@ function open(scene){
  }
  function stop(keep=false){
   epoch++;clearInterval(timer);clearTimeout(watch);clearTimeout(advance);
+  sound.stop();
   if(keep)return;
   const old=rec;rec=null;try{old?.abort()}catch{}
-  if(phase==='partner')synth?.cancel();
  }
  function clear(next){stop();phase=next;main.replaceChildren();main.scrollTop=0;return epoch}
- function close(){stop();box.remove();document.removeEventListener('visibilitychange',hide);root.removeEventListener('pagehide',close)}
+ function close(){stop();sound.close();box.remove();document.removeEventListener('visibilitychange',hide);root.removeEventListener('pagehide',close)}
  function hide(){if(document.hidden&&['partner','user'].includes(phase))pause('一時停止しました')}
  box.onclose=close;box.querySelector('button').onclick=()=>box.close();
  root.addEventListener('pagehide',close);document.addEventListener('visibilitychange',hide);
  function setup(){
-  box.classList.remove('tm-live');clear('setup');node(main,'h2',scene.title);node(main,'p','あなたの役を選択');
+  box.classList.remove('tm-live','tm-result');clear('setup');node(main,'h2',scene.title);node(main,'p','あなたの役を選択');
   const roles=node(main,'div','','tm-flex');
   for(const r of scene.roles){const b=button(roles,'',()=>{role=r.id;setup()});who(b,r.id);b.setAttribute('aria-pressed',String(r.id===role))}
   node(main,'p','テンポと自動進行の条件');
@@ -37,7 +45,19 @@ function open(scene){
   modes.forEach(([label,goal,sec],i)=>{const b=button(tempos,label,()=>{d=i;setup()});node(b,'small',sec+'秒〜 ／ '+goal+'%');b.setAttribute('aria-pressed',String(i===d))});
   const label=node(main,'label','残り時間が半分になったら英文を徐々に表示');
   const chk=document.createElement('input');chk.type='checkbox';chk.checked=hints;chk.onchange=()=>hints=chk.checked;label.prepend(chk);
-  const audioLabel=node(main,'label','相手の音声を再生（マイクが途切れる場合はオフ）');const audio=node(audioLabel,'input','');audio.type='checkbox';audio.checked=voiceOn;audio.onchange=()=>voiceOn=audio.checked;
+  const settings=node(main,'div','','tm-audio-settings');
+  const audioLabel=node(settings,'label','相手のセリフを読み上げる');
+  const audio=document.createElement('input');audio.type='checkbox';audio.checked=voiceOn;audioLabel.prepend(audio);
+  const rateLabel=node(settings,'label','読み上げ速度','tm-rate');
+  const speed=node(rateLabel,'select','');speed.setAttribute('aria-label','読み上げ速度');
+  for(const value of speeds){const option=node(speed,'option',value+'倍');option.value=String(value);option.selected=value===rate}
+  speed.disabled=!voiceOn;
+  speed.onchange=()=>{rate=Number(speed.value);save('realtalk.voiceRate',String(rate))};
+  audio.onchange=()=>{voiceOn=audio.checked;speed.disabled=!voiceOn;if(voiceOn)sound.prepare(role)};
+  const effectLabel=node(settings,'label','相手の登場音');
+  const effect=document.createElement('input');effect.type='checkbox';effect.checked=effects;effectLabel.prepend(effect);
+  effect.onchange=()=>{effects=effect.checked;save('realtalk.cues',effects?'on':'off')};
+  if(voiceOn)sound.prepare(role);
   node(main,'small','相手の音声が終わり、マイクがオンになったら英語で返答。時間切れでも会話は続きます。');
   node(main,'small','初回の返答から練習終了までマイクを維持します。相手の番は採点しません。イヤホン推奨。');
   node(main,'small','Accuracy は音声認識した語句と台本の一致率です。');
@@ -45,7 +65,7 @@ function open(scene){
  }
  let log,footer,bar,progress,activeCard,serial=0;
  function start(){
-  results=[];index=0;clear('ready');box.classList.add('tm-live');
+  clear('ready');sound.unlock();results=[];index=0;box.classList.remove('tm-result');box.classList.add('tm-live');
   bar=node(main,'div','','tm-bar');
   progress=node(main,'progress','');progress.max=scene.turns.length;
   log=node(main,'div','','tm-log');log.setAttribute('aria-label','会話履歴');
@@ -57,12 +77,10 @@ function open(scene){
  }
  function pause(msg){
   stop();phase='paused';footer.replaceChildren();node(footer,'strong',msg);
-  button(footer,'このセリフから再開',()=>{activeCard?.remove();play()},'tm-go');
+  button(footer,'このセリフから再開',()=>{sound.unlock();activeCard?.remove();activeCard=null;play()},'tm-go');
   button(footer,'設定に戻る',setup);
  }
- function play(){
-  if(index>=scene.turns.length)return finish();
-  stop(true);
+ function collapseCard(){
   if(activeCard){
    activeCard.classList.add('tm-past');
    const past=activeCard;
@@ -70,6 +88,11 @@ function open(scene){
    past.tabIndex=0;past.setAttribute('role','button');
    past.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();past.onclick()}};
   }
+ }
+ function play(){
+  if(index>=scene.turns.length)return finish();
+  stop(true);
+  collapseCard();
   const t=scene.turns[index],mine=t.speakerId===role,token=epoch;
   phase=mine?'user':'partner';
   const active=()=>epoch===token&&box.open;
@@ -89,33 +112,32 @@ function open(scene){
     idle.onend=()=>{if(rec===idle&&active()){rec=null;status.textContent='相手の番　次の返答でマイクを再接続'}};
     idle.onerror=idle.onend;
    }
+   if(effects)sound.cue();
    let leaving=false;
    function next(){
     if(!active()||leaving)return;
-    leaving=true;clearTimeout(watch);synth?.cancel();status.textContent='返答の準備中…';
+    leaving=true;clearTimeout(watch);sound.stop();status.textContent='返答の準備中…';
     watch=setTimeout(()=>{if(active()){index++;play()}},260);
    }
    const words=engine.tokens(t.en).length;
-   const delay=Math.min(2400,[1150,800,550][d]+Math.max(0,words-4)*100);
-   const shown=performance.now();
-   function silent(){
-    if(!active()||leaving)return;
-    clearTimeout(watch);status.textContent='相手の番　自動で進みます';
-    watch=setTimeout(next,Math.max(0,delay-(performance.now()-shown)));
+   if(!voiceOn){
+    watch=setTimeout(next,Math.min(2400,[1150,800,550][d]+Math.max(0,words-4)*100));
+    return;
    }
-   if(!voiceOn){silent();return}
-   try{
-    const u=new SpeechSynthesisUtterance(t.en);u.lang='en-US';u.rate=modes[d][3];
-    const voice=engine.voiceCandidates(synth.getVoices(),t.speakerId)[0];if(voice)u.voice=voice;
-    u.onend=next;u.onerror=silent;
-    u.onstart=()=>{
-     if(!active()||leaving)return;
-     clearTimeout(watch);
-     watch=setTimeout(next,Math.ceil((words*500+900)/u.rate));
-    };
-    watch=setTimeout(next,Math.max(delay,1200));
-    synth.speak(u);
-   }catch{silent()}return;
+   function unavailable(){
+    if(!active()||leaving)return;
+    clearTimeout(watch);sound.stop();
+    footer.replaceChildren();node(footer,'span','音声を再生できませんでした','tm-status');
+    button(footer,'タップして再生',()=>{sound.unlock();read()});
+    button(footer,'このセリフをスキップ',next);
+   }
+   function read(){
+    footer.replaceChildren();footer.append(status);status.textContent='相手のセリフを再生中';
+    // Wait for actual playback to finish. Allow for loading and slower voices.
+    watch=setTimeout(unavailable,15000+Math.ceil(words*1200/rate));
+    sound.speak(t,rate,next,unavailable);
+   }
+   read();return;
   }
   const clock=node(top,'b','準備中','tm-clock');
   node(card,'p',t.ja);
@@ -126,7 +148,7 @@ function open(scene){
   function done(){
    if(!active())return;
    const score=engine.compare(t.en,transcript).score;
-   clock.textContent=transcript?'Accuracy '+score+'%':'未採点';clock.style.color=score>=modes[d][1]?'#006d60':'#994326';
+   clock.replaceChildren();meter(clock,transcript?score:null,false);
    hint.style.opacity=1;hint.removeAttribute('aria-hidden');
    if(transcript&&score<100)heard.classList.add('tm-diff');
    heard.textContent=transcript?'認識結果　'+transcript:'認識結果なし';
@@ -219,12 +241,39 @@ function open(scene){
   }
   listen();
  }
+ function meter(parent,value,large){
+  const gauge=node(parent,'div','',large?'tm-meter tm-overall':'tm-meter tm-mini');
+  gauge.setAttribute('role','img');
+  gauge.setAttribute('aria-label','Accuracy '+(value===null?'未採点':value+'%'));
+  const dial=node(gauge,'div','','tm-dial');
+  dial.style.setProperty('--angle',((value??0)*1.8)+'deg');
+  if(value===null)gauge.classList.add('tm-unscored');
+  else if(value<80)gauge.classList.add('tm-learning');
+  node(dial,'span',value===null?'—':value+'%','tm-value');
+  if(!large)node(gauge,'span',value===null?'未採点':'Accuracy','tm-meter-label');
+ }
  function finish(){
-  activeCard?.classList.add('tm-last');stop();phase='result';bar.replaceChildren();footer.replaceChildren();
+  collapseCard();stop();phase='result';bar.replaceChildren();footer.replaceChildren();
   const scored=results.filter(r=>r.heard);
   const avg=scored.length?Math.round(scored.reduce((n,r)=>n+r.score,0)/scored.length):null;
-  node(bar,'strong',avg===null?'未採点':'Accuracy '+avg+'%');
-  node(bar,'span','達成 '+results.filter(r=>r.score>=modes[d][1]).length+' / '+results.length+'　未採点 '+(results.length-scored.length)+'　ヒント '+results.filter(r=>r.used).length+'回');
+  box.classList.add('tm-result');progress.hidden=true;
+  node(bar,'strong',scene.title);node(bar,'span','リハーサル結果');
+  const summary=node(footer,'div','','tm-summary');
+  if(avg!==null&&avg>90){
+   summary.classList.add('tm-celebrate');
+   const sparks=node(summary,'div','','tm-sparks');sparks.setAttribute('aria-hidden','true');
+   for(let i=0;i<22;i++){
+    const spark=node(sparks,'i','');
+    spark.style.setProperty('--x',(3+(i*31)%94)+'%');
+    spark.style.setProperty('--delay',(i%7)*.055+'s');
+    spark.style.setProperty('--tilt',(i%2?1:-1)*(18+i*2)+'deg');
+   }
+  }
+  meter(summary,avg,true);
+  const detail=node(summary,'div','','tm-summary-detail');
+  node(detail,'strong','総合 Accuracy');
+  node(detail,'span',avg===null?'未採点':'達成 '+results.filter(r=>r.score>=modes[d][1]).length+' / '+results.length);
+  node(detail,'small','未採点 '+(results.length-scored.length)+'　·　ヒント '+results.filter(r=>r.used).length+'回');
   button(footer,'もう一度',start,'tm-go');button(footer,'役を交代',()=>{role=scene.roles.find(r=>r.id!==role).id;start()});
   if(d<2)button(footer,'テンポアップ',()=>{d++;start()});
   button(footer,'設定に戻る',setup);follow();
