@@ -37,3 +37,5 @@
 #engContainer .copeak-realtalk-a>div:first-child{background:#d1fae5!important;color:#065f46!important;border-color:#a7f3d0!important}
 #engContainer .copeak-realtalk-row>div:last-child{min-width:0}
 @media(max-width:700px){#engContainer .copeak-realtalk-row{grid-template-columns:minmax(45px,68px) minmax(0,1fr);gap:.35rem!important}}
+
+#rtn-learning-back{min-height:32px!important;padding:6px 10px!important;border:1px solid #79cde4aa!important;border-radius:4px!important;margin-left:6px!important;font-weight:800!important;flex:none!important}
