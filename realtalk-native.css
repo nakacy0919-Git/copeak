@@ -102,3 +102,10 @@
  .rt-actions{gap:3px}
 }
 #rtn-learning-back{min-height:32px!important;padding:6px 10px!important;border:1px solid #79cde4aa!important;border-radius:4px!important;margin-left:6px!important;font-weight:800!important;flex:none!important}
+.rt-icon.rt-cast2{background-image:url('data/realtalk/cast2.webp')}
+#rtNativeDialog #rtn-categories .rt-groups{display:flex;gap:4px;background:#dfeef6;border-radius:13px;padding:3px;flex:none}
+#rtNativeDialog #rtn-categories .rt-groups button{justify-content:center;padding:7px 5px;flex:1;min-width:46px}
+#rtNativeDialog #rtn-categories .rt-groups [aria-pressed=true]{background:#115577;color:white;border-color:transparent}
+#rtNativeDialog #rtn-categories .rt-groups+button{max-height:44px}
+@media(max-width:900px){#rtNativeDialog #rtn-categories .rt-groups{position:sticky;left:0;z-index:1}}
+@media(max-height:755px){.rt-turns:has(>.rt-turn:nth-child(8)) .rt-turn{padding:3px 0}.rt-turns:has(>.rt-turn:nth-child(8)) .rt-who{--size:28px}}

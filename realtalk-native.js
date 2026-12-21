@@ -35,11 +35,26 @@
   const n=el('i',person?'rt-icon rt-face':'rt-icon');n.setAttribute('aria-hidden','true');
   n.style.backgroundPosition=(index%4*100/3)+'% '+(Math.floor(index/4)*100/3)+'%';return n;
  }
+ const extraFile='encounters-v1.json';
+ const genres=['yoga','gym','phone','family','club','airport','exchange'];
+ let fresh=true;
+ function newIcon(i,person=false){
+  const n=icon(i,person);n.classList.add('rt-cast2');return n;
+ }
  function avatar(id,label){
+  const cast={'ヨガ講師':0,'トレーナー':1,'受付':2,'電話をかける人':3,'保護者':4,'キャプテン':5,'空港職員':6,'留学生':7};
+  if(Object.hasOwn(cast,label))return newIcon(cast[label],true);
+  const people={'受講生':[7,3,14,5],'利用者':[4,7,5,14],'担任':[2],'部員':[1,4,11,3],'パートリーダー':[14],'チームメイト':[15],'旅行者':[1,9,5,7]};
+  if(people[label])return icon(people[label][(Number(id.split('-')[2])-1)%people[label].length],true);
   const pool=portraits[label]||[5],i=Number(id.split('-')[2]||1)-1;
   return icon(pool[i%pool.length]??pool[0],true);
  }
  function sceneIcon(s){
+  if(genres.includes(s.id.split('-')[1])){
+   if(s.title.includes('スーツケース'))return newIcon(15);
+   if(/吹奏楽|バスケ/.test(s.title))return icon(8);
+   return newIcon(8+genres.indexOf(s.id.split('-')[1]));
+  }
   const match=[[/パン屋/,10],[/アイス/,11],[/映画/,12],[/傘/,13],[/水筒/,14],[/写真/,15],[/サッカー|バスケ/,8],[/パソコン|ゲーム/,9],[/買い物/,4],[/図書館|講義室/,3]].find(([re])=>re.test(s.title));
   return icon(match?match[1]:manifest.packs.findIndex(p=>p.category===s.category));
  }
@@ -58,10 +73,16 @@
  }
  function filters(){
   $('rtn-levels').replaceChildren(...Object.entries(levels).map(([id,name])=>{
-   const b=btn(name,()=>{level=id;page=0;filters();render()});b.setAttribute('aria-pressed',String(level===id));return b}));
-  $('rtn-categories').replaceChildren(...[{category:'all'},...manifest.packs].map((p,i)=>{
+   const b=btn(name,()=>{level=id;if(!catalog.some(e=>e.level===id&&e.category===category))category='all';page=0;filters();render()});b.setAttribute('aria-pressed',String(level===id));return b}));
+  const tabs=el('div','rt-groups');
+  for(const mode of [true,false]){
+   const tab=btn(mode?'新着':'定番',()=>{fresh=mode;category='all';page=0;filters();render()});
+   tab.setAttribute('aria-pressed',String(fresh===mode));tabs.append(tab);
+  }
+  const visible=manifest.packs.filter(p=>Boolean(p.extra)===fresh&&(!p.extra||p.levels[level]));
+  $('rtn-categories').replaceChildren(tabs,...[{category:'all'},...visible].map((p,i)=>{
    const b=btn('',()=>{category=p.category;page=0;filters();render()});
-   b.append(i?icon(i-1):el('span','rt-grid','▦'),el('span','',i?p.category:'すべて'));
+   b.append(i?(p.extra?newIcon(p.sprite):icon(i-1)):el('span','rt-grid','▦'),el('span','',i?p.category:'すべて'));
    b.setAttribute('aria-pressed',String(category===p.category));return b}));
  }
  let revision=0,timer;
@@ -75,6 +96,7 @@
   if(!catalog)return;
   const rev=++revision,q=normalize(term);selection++;clearTimeout(timer);
   const rows=catalog.filter(s=>s.level===level&&(category==='all'||s.category===category));
+  rows.sort((a,b)=>Number((b.file===extraFile)===fresh)-Number((a.file===extraFile)===fresh));
   if(!q)return results(rows,preferred);
   status('検索中…');$('rtn-preview').replaceChildren();$('rtn-list').replaceChildren();$('rtn-pages').replaceChildren();
   timer=setTimeout(async()=>{
@@ -135,6 +157,16 @@
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)section.animate?.([{transform:'translateX(32px)',opacity:.5},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});
   }catch(err){if(token===selection)section.replaceChildren(btn('会話の読み込みを再試行',()=>preview(entry)))}
  }
+ function attachExtra(packData){
+  const {scenes}=packData;
+  packCache.set(extraFile,Promise.resolve(new Map(scenes.map(s=>[s.id,s]))));
+  for(const [i,key] of genres.entries()){
+   const subset=scenes.filter(s=>s.id.startsWith('rt-'+key+'-'));
+   manifest.packs.push({file:extraFile,category:subset[0].category,extra:true,sprite:i+8,
+    levels:Object.fromEntries(Object.keys(levels).map(l=>[l,subset.filter(s=>s.level===l).length]))});
+  }
+  catalog.push(...scenes.map(({turns,...s})=>({...s,file:extraFile,turnCount:turns.length})));
+ }
  function persist(lesson){
   return new Promise((resolve,reject)=>{
    if(typeof db==='undefined'||!db){reject(Error('教材保存領域の準備中です。'));return}
@@ -159,7 +191,7 @@
   if(typeof isMainRecording!=='undefined'&&isMainRecording){if(typeof showMsg==='function')showMsg('録音を終了してから教材を選択してください。');return}
   mount();if(!dialog.open)dialog.showModal();if(catalog){filters();render(selected?.id);return}
   status('教材を読み込み中…');
-  try{manifest=await json('manifest.json');if(manifest.catalog!=='catalog-v1.json'||!Array.isArray(manifest.packs))throw Error('Invalid manifest');catalog=await json(manifest.catalog);if(catalog.length!==manifest.totalScenes)throw Error('Invalid catalog');filters();render()}
+  try{const [base,extra]=await Promise.all([json('manifest.json'),json(extraFile).catch(()=>null)]);manifest=base;if(manifest.catalog!=='catalog-v1.json'||!Array.isArray(manifest.packs))throw Error('Invalid manifest');catalog=await json(manifest.catalog);if(catalog.length!==manifest.totalScenes)throw Error('Invalid catalog');fresh=!!extra;if(extra)attachExtra(extra);filters();render();if(!extra)status('新着を取得できませんでした。再読み込みしてください。')}
   catch(e){status('教材一覧を取得できませんでした。閉じてもう一度開いてください。')}
  }
  function install(){
