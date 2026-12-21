@@ -60,6 +60,7 @@
    for(const t of scene.turns){const row=el('div','rt-native-turn '+(t.speakerId==='A'?'rt-native-a':'rt-native-b'));const en=el('p','rt-native-en');highlight(en,t);const text=el('div','');text.append(en,el('p','rt-native-ja',t.ja));row.append(el('span','rt-native-speaker',scene.roles.find(r=>r.id===t.speakerId).label),text);list.append(row)}
    const actions=el('div','rt-native-actions');actions.append(btn('二役を通しで音読する',()=>launch(scene,'all'),'rt-native-primary'));
    for(const role of scene.roles)actions.append(btn(role.label+'だけ音読',()=>launch(scene,role.id)));
+   const transfer=catalog.find(e=>e.level===scene.level&&e.coreSceneId!==scene.coreSceneId&&e.targetExpression.toLowerCase()===scene.targetExpression.toLowerCase());if(transfer)actions.append(btn('同じ表現を別の場面で',()=>preview(transfer)));
    const note=el('small','rt-native-note','Copeak標準のRead・Paced・Vanish、Accuracy・WPMを利用します。片役音読は選んだ役の英文だけを採点します。');
    section.append(head,list,actions,note);
   }catch(err){if(token===selection)status('教材を読み込めませんでした。再度選択してください。')}
