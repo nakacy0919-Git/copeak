@@ -157,3 +157,15 @@
  @keyframes rtArrival{from{opacity:0;transform:translateX(-105%)}to{opacity:1;transform:translateX(0)}}
 }
 @media(max-width:640px){#rtMission .tm-log section{max-width:96%;padding:10px}#rtMission .tm-log .tm-bar{flex-wrap:wrap}#rtMission .tm-foot{gap:5px}#rtMission .tm-foot button{min-width:72px}}
+#rtMission.tm-live header{padding:4px 16px;font-size:18px}
+#rtMission.tm-live main{padding-block:4px}
+#rtMission .tm-log{padding-block:3px}
+#rtMission .tm-log section.tm-past:not(.tm-expanded){display:flex;align-items:center;gap:9px;max-width:96%;padding:5px 12px;margin-bottom:5px;border-radius:13px;cursor:pointer;flex-wrap:wrap}
+#rtMission .tm-past:not(.tm-expanded) .tm-who{--size:26px;font-size:12px}
+#rtMission .tm-past:not(.tm-expanded) .tm-clock{font-size:13px}
+#rtMission .tm-log .tm-past:not(.tm-expanded) strong{font-size:clamp(15px,1.4vw,19px)}
+#rtMission .tm-past:not(.tm-expanded) :is(small,p,.tm-heard){display:none}
+#rtMission .tm-log .tm-past:not(.tm-expanded) .tm-heard.tm-diff{display:block;font-size:14px;padding:0;border:0}
+#rtMission .tm-log .tm-past.tm-expanded{cursor:pointer}
+#rtMission .tm-foot .tm-flex{flex-wrap:wrap;justify-content:center}
+@media(max-height:750px){#rtMission .tm-log section{padding:8px 14px;margin-bottom:5px}#rtMission .tm-foot{padding:4px 0}}
