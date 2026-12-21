@@ -24,7 +24,7 @@ global.document={createElement(tag){const e=new Element;if(tag==='dialog'){box=e
 global.addEventListener=global.removeEventListener=()=>{};
 global.CopeakRealTalkNative={avatar:()=>new Element};
 global.SpeechSynthesisUtterance=class{};
-global.speechSynthesis={getVoices:()=>[],speak(v){assert(!rec?.live);u=v},cancel(){}};
+global.speechSynthesis={getVoices:()=>[],speak(v){u=v},cancel(){}};
 global.createMainRecognition=()=>rec={start(){this.live=true;this.onstart();this.onaudiostart()},stop(){this.stopping=true},abort(){this.live=false}};
 global.performance={now:()=>now};global.setTimeout=f=>pending=f;global.setInterval=f=>interval=f;
 const s=require(dir+'order-v1.json').scenes.find(s=>s.level==='j');
@@ -35,12 +35,17 @@ function partner(){u.onend();pending();assert(rec.live)}
 m.open(s);main.find('リハーサル開始').onclick();assert(u&&!rec);partner();
 const first=rec,firstVoice=u;
 say("I'd like");assert(main.find("I'd like"));end(first);pending();assert.notEqual(rec,first);
-say("hot chocolate, please.",true);pending();assert(rec.stopping);assert.equal(u,firstVoice);
-const second=rec;end(second);assert.notEqual(u,firstVoice);assert(main.find(s.turns[0].en));assert(main.find('Accuracy 100%'));
-partner();second.onend();assert(rec.live);
+say("hot chocolate, please.",true);pending();pending();
+const shared=rec;
+assert(rec.live);assert.notEqual(u,firstVoice);assert(main.find('Accuracy 100%'));
+function cumulative(...texts){rec.onresult({results:texts.map(transcript=>Object.assign([{transcript}],{isFinal:true}))})}
+let history=['hot chocolate, please.',s.turns[2].en];
+cumulative(...history);partner();assert.equal(rec,shared);
 now=4000;interval();assert(main.find(s.turns[3].en).style.opacity>0);
-now=7000;interval();assert(rec.stopping);say(s.turns[3].en,true);end(rec);assert(main.find('認識結果　'+s.turns[3].en));
-partner();now=14000;interval();end(rec);
-assert(main.find('役を交代'));assert(main.find(s.turns[0].en));assert(main.find(s.turns[5].en));
+now=7000;interval();history.push(s.turns[3].en);cumulative(...history);pending();
+assert(main.find('認識結果　'+s.turns[3].en));assert.equal(rec,shared);
+partner();history.push(s.turns[4].en);cumulative(...history);now=14000;interval();pending();
+assert(main.find('未採点'));assert(main.find('役を交代'));assert(!rec.live);
+assert(main.find(s.turns[0].en));assert(main.find(s.turns[5].en));
 main.find('役を交代').onclick();assert(rec.live);box.onclose();assert(!rec.live);
-console.log('REHEARSAL_OK',count,'turns, delayed final, reconnect, history, swap, close');
+console.log('CONTINUOUS_OK',count,'turns, continuous mic, echo, reconnect, history, unscored, close');
