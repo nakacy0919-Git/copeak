@@ -138,5 +138,22 @@
 #rtMission .tm-status{text-align:center;color:#006d6a;font-weight:800}
 #rtMission .tm-hint{transition:opacity .12s linear}
 @keyframes rtSlide{from{opacity:0;transform:translateX(-65px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){#rtMission main:has(progress):not(:has(.tm-right)) .tm-left{animation:rtSlide .24s ease-out}}
 @media(max-width:680px){#rtNativeDialog .rt-actions{display:grid;grid-template-columns:1fr 1fr}#rtNativeDialog .rt-actions .rt-mission-btn{grid-area:1/2}#rtMission .tm-flex{gap:4px}#rtMission button{font-size:13px;padding:7px}#rtMission .tm-who{flex-wrap:wrap}}
+#rtMission.tm-live[open]{width:100vw;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column}
+#rtMission.tm-live main{flex:1;min-height:0;max-height:none;display:grid;grid-template-rows:auto 6px minmax(0,1fr) auto;overflow:hidden;width:min(100%,1350px);margin:auto;padding:10px 3vw;gap:6px}
+#rtMission.tm-live main>.tm-bar>strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rtMission .tm-log{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px 1% 14px;overflow-anchor:none}
+#rtMission .tm-log section{width:fit-content;max-width:84%;box-sizing:border-box;margin:0 0 14px;padding:12px 18px;box-shadow:0 3px 12px #1038540c;overflow-wrap:anywhere}
+#rtMission .tm-log .tm-right{margin-left:auto}
+#rtMission .tm-log .tm-who{--size:36px;font-size:14px}
+#rtMission .tm-log .tm-clock{font-size:18px}
+#rtMission .tm-log strong{font-size:clamp(19px,2vw,28px)}
+#rtMission .tm-heard{border-top:1px solid #9ddbd0;padding-top:7px;color:#005f57;font-size:clamp(16px,1.5vw,22px);font-weight:700}
+#rtMission .tm-foot{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;padding:9px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid #c5dce8}
+#rtMission .tm-foot button{min-width:96px}
+#rtMission .tm-foot .tm-flex{flex:none}
+@media(prefers-reduced-motion:no-preference){
+ #rtMission.tm-live .tm-log .tm-left{animation:rtArrival .36s cubic-bezier(.16,.84,.26,1) both}
+ @keyframes rtArrival{from{opacity:0;transform:translateX(-105%)}to{opacity:1;transform:translateX(0)}}
+}
+@media(max-width:640px){#rtMission .tm-log section{max-width:96%;padding:10px}#rtMission .tm-log .tm-bar{flex-wrap:wrap}#rtMission .tm-foot{gap:5px}#rtMission .tm-foot button{min-width:72px}}
