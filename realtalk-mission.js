@@ -32,22 +32,10 @@ function open(scene){
   const old=rec;rec=null;try{old?.abort()}catch{}
  }
  function clear(next){stop();phase=next;main.replaceChildren();main.scrollTop=0;return epoch}
- function close(){root.speechSynthesis?.removeEventListener?.('voiceschanged',refreshVoices);stop();sound.close();box.remove();document.removeEventListener('visibilitychange',hide);root.removeEventListener('pagehide',close)}
+ function close(){stop();sound.close();box.remove();document.removeEventListener('visibilitychange',hide);root.removeEventListener('pagehide',close)}
  function hide(){if(document.hidden&&['partner','user'].includes(phase))pause('一時停止しました')}
  box.onclose=close;box.querySelector('button').onclick=()=>box.close();
  root.addEventListener('pagehide',close);document.addEventListener('visibilitychange',hide);
- let voiceSelect=null;
- function refreshVoices(){
-  if(phase!=='setup'||!voiceSelect)return;
-  voiceSelect.replaceChildren();
-  function choice(id,label){const opt=node(voiceSelect,'option',label);opt.value=id}
-  const voices=sound.voices();
-  if(sound.native)choice('auto',voices.length?'自動 · '+voices[0].name:'自動 · ブラウザーの英語音声');
-  for(const voice of voices)choice(voice.voiceURI,voice.name+' ('+voice.lang+')');
-  choice('recorded','教材の予備音声');
-  voiceSelect.value=sound.selected==='recorded'||voices.some(v=>v.voiceURI===sound.selected)?sound.selected:(sound.native?'auto':'recorded');
- }
- root.speechSynthesis?.addEventListener?.('voiceschanged',refreshVoices);
  function setup(){
   box.classList.remove('tm-live','tm-result');clear('setup');node(main,'h2',scene.title);node(main,'p','あなたの役を選択');
   const roles=node(main,'div','','tm-flex');
@@ -65,8 +53,6 @@ function open(scene){
   for(const value of speeds){const option=node(speed,'option',value+'倍');option.value=String(value);option.selected=value===rate}
   speed.disabled=!voiceOn;
   speed.onchange=()=>{if(sampling)endSample();rate=Number(speed.value);save('realtalk.voiceRate',String(rate))};
-  const voiceLabel=node(settings,'label','英語音声','tm-voice');
-  voiceSelect=node(voiceLabel,'select','');voiceSelect.setAttribute('aria-label','英語音声');refreshVoices();
   const sample=scene.turns.find(t=>t.speakerId!==role);
   let sampling=false;
   const preview=button(settings,'試聴',()=>{
@@ -78,8 +64,7 @@ function open(scene){
   function endSample(label='試聴'){
    clearTimeout(watch);sound.stop();sampling=false;preview.textContent=label;
   }
-  voiceSelect.onchange=()=>{endSample();sound.setVoice(voiceSelect.value);if(voiceOn)sound.prepare(role)};
-  function enableVoice(){voiceSelect.disabled=speed.disabled=!voiceOn;preview.disabled=!voiceOn||!sample}
+  function enableVoice(){speed.disabled=!voiceOn;preview.disabled=!voiceOn||!sample}
   enableVoice();
   audio.onchange=()=>{endSample();voiceOn=audio.checked;enableVoice();if(voiceOn)sound.prepare(role)};
   const effectLabel=node(settings,'label','相手の登場音');
@@ -138,7 +123,7 @@ function open(scene){
     const idle=rec;
     idle.onresult=e=>{if(rec===idle&&active())idle.snapshot=Array.from(e.results,x=>x[0].transcript.trim())};
     idle.onend=()=>{if(rec===idle&&active()){rec=null;status.textContent='相手の番　次の返答でマイクを再接続'}};
-    idle.onerror=idle.onend;
+    idle.onerror=idle.onaudioend=idle.onend;
    }
    if(effects)sound.cue();
    let leaving=false;
@@ -171,7 +156,7 @@ function open(scene){
   node(card,'p',t.ja);
   const hint=node(card,'strong',t.en,'tm-hint');hint.style.opacity=0;hint.setAttribute('aria-hidden','true');
   const heard=node(card,'div','ここにあなたの声が文字で表示されます','tm-heard');
-  const controls=node(footer,'div','','tm-flex');
+  const controls=node(footer,'div','','tm-flex tm-actions');
   let end=0,transcript='',used=false,base='',tries=0,remaining=seconds(t.en,d)*1000,closing=false;
   function done(){
    if(!active())return;
@@ -194,8 +179,8 @@ function open(scene){
    stop();card.remove();activeCard=null;play();
   }
   function reveal(alpha){used=true;hint.style.opacity=alpha;hint.removeAttribute('aria-hidden')}
-  button(controls,'ヒントを見る',()=>reveal(1));
-  button(controls,'マイク再接続',retry);button(controls,'スキップ',()=>drain(true));
+  button(controls,'ヒントを見る',()=>reveal(1),'tm-help');
+  button(controls,'マイク再接続',retry,'tm-reconnect');button(controls,'スキップ',()=>drain(true),'tm-skip');
   function tick(){
    if(!active()||closing)return;
    const left=Math.max(0,end-performance.now()),ratio=left/(seconds(t.en,d)*1000);
@@ -217,11 +202,20 @@ function open(scene){
    watch=setTimeout(()=>{if(valid())pause('マイクを起動できません。権限をご確認ください')},10000);
    function ready(){
     if(!valid()||started||closing)return;
-    started=true;clearTimeout(watch);status.textContent='● マイク ON　英語で答えよう';
+    started=true;clearTimeout(watch);status.textContent='● 英語で答えよう';
+    // Some engines silently stop delivering events after playback, without onend.
+    if(reuse && voiceOn && !tries && scene.turns[index-1]?.speakerId!==role)watch=setTimeout(()=>{
+     if(!valid()||closing||transcript)return;
+     clearInterval(timer);rec=null;tries++;
+     try{r.abort()}catch{}
+     status.textContent='マイク再接続中…';
+     watch=setTimeout(listen,280);
+    },2200);
     end=performance.now()+remaining;timer=setInterval(tick,80);tick();
    }
    r.onstart=()=>{if(valid()&&!closing&&!started){status.textContent='音声入力を準備中…';clearTimeout(watch);watch=setTimeout(ready,450)}};
-   r.onaudiostart=ready;r.onsoundstart=ready;r.onspeechstart=ready;
+   r.onaudiostart=ready;r.onsoundstart=ready;
+   r.onspeechstart=()=>{if(valid()&&!closing){ready();clearTimeout(watch)}};
    r.onresult=e=>{
     if(!valid())return;
     ready();
@@ -242,6 +236,7 @@ function open(scene){
      }
     }
     if(!chunk)return;
+    if(!closing)clearTimeout(watch);
     clearTimeout(advance);transcript=(base+' '+chunk).trim();
     const score=engine.compare(t.en,transcript).score,final=parts.every(x=>x.isFinal);
     heard.textContent=transcript;follow();
@@ -263,6 +258,11 @@ function open(scene){
     base=transcript;
     if(++tries>4)return pause('マイクが停止しました');
     status.textContent='マイク再接続中…';watch=setTimeout(listen,250);
+   };
+   r.onaudioend=()=>{
+    if(!valid()||closing)return;
+    clearTimeout(watch);
+    watch=setTimeout(()=>{if(valid()&&!closing){r.onend();try{r.abort()}catch{}}},400);
    };
    if(reuse)return ready();
    try{r.start()}catch{rec=null;if(++tries<=3)watch=setTimeout(listen,350);else pause('マイクを再起動してください')}
