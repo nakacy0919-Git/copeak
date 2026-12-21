@@ -1,0 +1,2352 @@
+{
+ "scenes": [
+  {
+   "id": "rt-yoga-01-01",
+   "coreSceneId": "rt-yoga-01",
+   "title": "ヨガ教室｜マットを借りる",
+   "goal": "マットを借りる",
+   "category": "ヨガ教室",
+   "setting": "ヨガ教室",
+   "level": "e",
+   "levelLabel": "小学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "受講生"
+    },
+    {
+     "id": "B",
+     "label": "ヨガ講師"
+    }
+   ],
+   "targetExpression": "Can I borrow",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Can I borrow a mat?",
+     "ja": "マットを借りてもいいですか。",
+     "targetRanges": [
+      [
+       0,
+       12
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. Pick a color.",
+     "ja": "いいよ。色を選んでね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "The blue one, please.",
+     "ja": "青いのをお願いします。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Here you go.",
+     "ja": "はい、どうぞ。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-yoga-02-01",
+   "coreSceneId": "rt-yoga-02",
+   "title": "ヨガ教室｜ポーズの左右を確認する",
+   "goal": "ポーズの左右を確認する",
+   "category": "ヨガ教室",
+   "setting": "ヨガ教室",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "受講生"
+    },
+    {
+     "id": "B",
+     "label": "ヨガ講師"
+    }
+   ],
+   "targetExpression": "I'm a little lost",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "I'm a little lost.",
+     "ja": "ちょっと分からなくなりました。",
+     "targetRanges": [
+      [
+       0,
+       17
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Which part?",
+     "ja": "どのあたりですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "You said left, but you're using your right hand.",
+     "ja": "左と聞こえたのに、先生は右手を使っていますよね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Good catch! I'm facing you.",
+     "ja": "よく気づきましたね。皆さんの方を向いているんです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Oh, so you're like a mirror?",
+     "ja": "ああ、鏡みたいになっているんですね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Exactly. Let's try that again.",
+     "ja": "そのとおり。もう一度やってみましょう。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-yoga-03-01",
+   "coreSceneId": "rt-yoga-03",
+   "title": "ヨガ教室｜初参加でペースを相談する",
+   "goal": "初参加でペースを相談する",
+   "category": "ヨガ教室",
+   "setting": "ヨガ教室",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "受講生"
+    },
+    {
+     "id": "B",
+     "label": "ヨガ講師"
+    }
+   ],
+   "targetExpression": "keep up",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "It's my first class. I'm not sure I can keep up.",
+     "ja": "初めてなので、ついていけるか心配です。",
+     "targetRanges": [
+      [
+       40,
+       47
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Welcome! Have you tried yoga at home?",
+     "ja": "ようこそ。自宅でヨガをしたことはありますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "A few videos, but I usually hit pause.",
+     "ja": "動画を何本か。でもよく一時停止します。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I know the feeling. What would help?",
+     "ja": "分かります。どうすればやりやすそうですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Could you show us the moves before we start?",
+     "ja": "始める前に動きを見せてもらえますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. I'll walk you through the first few poses.",
+     "ja": "ええ。最初のいくつかを順番に説明しますね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Thanks. Is this a good spot to watch from?",
+     "ja": "ありがとうございます。ここならよく見えますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "A little farther over would be better.",
+     "ja": "もう少し横にずれると見やすいですよ。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-yoga-04-01",
+   "coreSceneId": "rt-yoga-04",
+   "title": "ヨガ教室｜撮影に映りたくないと伝える",
+   "goal": "撮影に映りたくないと伝える",
+   "category": "ヨガ教室",
+   "setting": "ヨガ教室",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "受講生"
+    },
+    {
+     "id": "B",
+     "label": "ヨガ講師"
+    }
+   ],
+   "targetExpression": "I'd rather not",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Is that camera on?",
+     "ja": "あのカメラ、回っていますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Not yet. We're filming a clip for our website.",
+     "ja": "まだです。ウェブサイト用の短い動画を撮る予定です。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "I'd rather not be in it.",
+     "ja": "できれば映りたくないんです。",
+     "targetRanges": [
+      [
+       0,
+       14
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Of course. Thanks for letting me know.",
+     "ja": "もちろんです。知らせてくれてありがとうございます。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Should I move to the back?",
+     "ja": "後ろに移りましょうか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "No need. We'll film after class instead.",
+     "ja": "そのままで大丈夫です。撮影はレッスン後にします。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "That works for me.",
+     "ja": "それなら助かります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I'll let everyone know before we start.",
+     "ja": "始める前に皆さんにもお伝えしますね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-yoga-05-01",
+   "coreSceneId": "rt-yoga-05",
+   "title": "ヨガ教室｜先生の動きをもう一度見る",
+   "goal": "先生の動きをもう一度見る",
+   "category": "ヨガ教室",
+   "setting": "ヨガ教室",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "受講生"
+    },
+    {
+     "id": "B",
+     "label": "ヨガ講師"
+    }
+   ],
+   "targetExpression": "walk me through",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Could you walk me through that again?",
+     "ja": "もう一度順番に教えてもらえますか。",
+     "targetRanges": [
+      [
+       10,
+       25
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. Where did I lose you?",
+     "ja": "もちろん。どこから分からなくなりましたか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Right after we stood up.",
+     "ja": "立ち上がった直後です。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Watch my hands this time.",
+     "ja": "今度は私の手を見てください。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Oh, they go up first!",
+     "ja": "あ、先に手を上げるんですね！",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "You've got it.",
+     "ja": "そう、その調子です。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-gym-01-01",
+   "coreSceneId": "rt-gym-01",
+   "title": "フィットネスクラブ｜キッズクラスの集合場所",
+   "goal": "キッズクラスの集合場所",
+   "category": "フィットネスクラブ",
+   "setting": "フィットネスクラブ",
+   "level": "e",
+   "levelLabel": "小学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "利用者"
+    },
+    {
+     "id": "B",
+     "label": "トレーナー"
+    }
+   ],
+   "targetExpression": "Where do we meet",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Where do we meet?",
+     "ja": "どこに集まりますか。",
+     "targetRanges": [
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "By the pool.",
+     "ja": "プールのそばだよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "By the blue door?",
+     "ja": "青いドアのところですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes. See you there!",
+     "ja": "そう。そこで会おうね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-gym-02-01",
+   "coreSceneId": "rt-gym-02",
+   "title": "フィットネスクラブ｜初めてのジムで案内を頼む",
+   "goal": "初めてのジムで案内を頼む",
+   "category": "フィットネスクラブ",
+   "setting": "フィットネスクラブ",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "利用者"
+    },
+    {
+     "id": "B",
+     "label": "トレーナー"
+    }
+   ],
+   "targetExpression": "show me around",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Hi. I'm new here.",
+     "ja": "こんにちは。初めて来ました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Welcome! Do you have your card?",
+     "ja": "ようこそ。会員証はありますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yes. Could you show me around?",
+     "ja": "はい。中を案内してもらえますか。",
+     "targetRanges": [
+      [
+       15,
+       29
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. What would you like to see first?",
+     "ja": "もちろん。まずどこを見たいですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "The lockers. My bag is pretty heavy.",
+     "ja": "ロッカーです。かばんが結構重くて。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Right this way.",
+     "ja": "こちらへどうぞ。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-gym-03-01",
+   "coreSceneId": "rt-gym-03",
+   "title": "フィットネスクラブ｜満員のクラスで空きを待つ",
+   "goal": "満員のクラスで空きを待つ",
+   "category": "フィットネスクラブ",
+   "setting": "フィットネスクラブ",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "利用者"
+    },
+    {
+     "id": "B",
+     "label": "トレーナー"
+    }
+   ],
+   "targetExpression": "put me on the waiting list",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Is there still room in the cycling class?",
+     "ja": "サイクリングのクラスはまだ空いていますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "We just filled the last spot.",
+     "ja": "ちょうど最後の一枠が埋まりました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Could you put me on the waiting list?",
+     "ja": "キャンセル待ちに入れていただけますか。",
+     "targetRanges": [
+      [
+       10,
+       36
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. There are two people ahead of you.",
+     "ja": "はい。先にお二人お待ちです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "How will I know if a spot opens up?",
+     "ja": "空きが出たらどうすれば分かりますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "We'll text you. Keep an eye on your phone.",
+     "ja": "メッセージを送るので、スマホを確認してください。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "How long do I have to reply?",
+     "ja": "何分以内に返信すればいいですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Ten minutes. Then we call the next person.",
+     "ja": "10分です。その後は次の方に連絡します。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-gym-04-01",
+   "coreSceneId": "rt-gym-04",
+   "title": "フィットネスクラブ｜友達と体験レッスンを予約する",
+   "goal": "友達と体験レッスンを予約する",
+   "category": "フィットネスクラブ",
+   "setting": "フィットネスクラブ",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "利用者"
+    },
+    {
+     "id": "B",
+     "label": "トレーナー"
+    }
+   ],
+   "targetExpression": "bring a guest",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Can I bring a guest on Saturday?",
+     "ja": "土曜日に友達を連れてきてもいいですか。",
+     "targetRanges": [
+      [
+       6,
+       19
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "For the gym or a class?",
+     "ja": "ジムのご利用ですか、レッスンですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "The dance class, if there's room.",
+     "ja": "空きがあればダンスのクラスです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "The morning one's full. How about two?",
+     "ja": "午前は満員です。2時ではいかがですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Let me check with her.",
+     "ja": "ちょっと本人に聞きますね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. Take your time.",
+     "ja": "ええ、ごゆっくり。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "She's in! Can we book two spots?",
+     "ja": "行けるそうです！二人分予約できますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Absolutely. I'll need her name, too.",
+     "ja": "もちろんです。お友達のお名前もお願いします。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-gym-05-01",
+   "coreSceneId": "rt-gym-05",
+   "title": "フィットネスクラブ｜ロッカーの使い方を聞く",
+   "goal": "ロッカーの使い方を聞く",
+   "category": "フィットネスクラブ",
+   "setting": "フィットネスクラブ",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "利用者"
+    },
+    {
+     "id": "B",
+     "label": "トレーナー"
+    }
+   ],
+   "targetExpression": "walk me through",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Could you walk me through this?",
+     "ja": "使い方を順番に教えてもらえますか。",
+     "targetRanges": [
+      [
+       10,
+       25
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. Close the locker first.",
+     "ja": "もちろん。まずロッカーを閉めてください。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Do I need a key?",
+     "ja": "鍵が要りますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "No. Just tap your card here.",
+     "ja": "いいえ。ここにカードをかざすだけです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "How do I open it again?",
+     "ja": "開けるときはどうしますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Tap the same card again.",
+     "ja": "同じカードをもう一度かざしてください。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-phone-01-01",
+   "coreSceneId": "rt-phone-01",
+   "title": "ビジネス電話｜担当者への取り次ぎ",
+   "goal": "担当者への取り次ぎ",
+   "category": "ビジネス電話",
+   "setting": "ビジネス電話",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "電話をかける人"
+    },
+    {
+     "id": "B",
+     "label": "受付"
+    }
+   ],
+   "targetExpression": "Could I speak to",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Hi, this is Kai from East Books.",
+     "ja": "こんにちは。イーストブックスのカイです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Hi, Kai. How can I help?",
+     "ja": "カイさん、こんにちは。ご用件を伺います。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Could I speak to Ms. Lee, please?",
+     "ja": "リーさんをお願いできますか。",
+     "targetRanges": [
+      [
+       0,
+       16
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Is that Amy in sales or Jo in shipping?",
+     "ja": "営業のエイミーですか、発送担当のジョーですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Jo, please. It's about a delivery.",
+     "ja": "ジョーさんです。配送の件です。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "One moment. I'll put you through.",
+     "ja": "少々お待ちください。おつなぎします。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-phone-02-01",
+   "coreSceneId": "rt-phone-02",
+   "title": "ビジネス電話｜社名を聞き返す",
+   "goal": "社名を聞き返す",
+   "category": "ビジネス電話",
+   "setting": "ビジネス電話",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "電話をかける人"
+    },
+    {
+     "id": "B",
+     "label": "受付"
+    }
+   ],
+   "targetExpression": "You're breaking up",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Hello, this is Leo from West Print.",
+     "ja": "ウエストプリントのレオです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sorry, you're breaking up.",
+     "ja": "すみません、声が途切れています。",
+     "targetRanges": [
+      [
+       7,
+       25
+      ]
+     ]
+    },
+    {
+     "speakerId": "A",
+     "en": "Can you hear me now?",
+     "ja": "今は聞こえますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes. Could you say the company name again?",
+     "ja": "はい。会社名をもう一度お願いできますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "West Print. That's West with a W.",
+     "ja": "ウエストプリントです。頭文字はWです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Got it. Thanks, Leo.",
+     "ja": "分かりました。ありがとうございます、レオさん。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-phone-03-01",
+   "coreSceneId": "rt-phone-03",
+   "title": "ビジネス電話｜折り返しと伝言を頼む",
+   "goal": "折り返しと伝言を頼む",
+   "category": "ビジネス電話",
+   "setting": "ビジネス電話",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "電話をかける人"
+    },
+    {
+     "id": "B",
+     "label": "受付"
+    }
+   ],
+   "targetExpression": "call me back",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "This is Ben Clark calling about the revised quote.",
+     "ja": "見積もりの修正版の件でお電話しました、ベン・クラークです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I'm afraid Maya's in a meeting.",
+     "ja": "あいにくマヤは会議中です。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Could you ask her to call me back before noon?",
+     "ja": "正午までに折り返しいただけるようお伝え願えますか。",
+     "targetRanges": [
+      [
+       21,
+       33
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Certainly. Does she have your number?",
+     "ja": "承知しました。マヤはお電話番号を存じていますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yes, but I'll be at my desk today.",
+     "ja": "はい。ただ今日は自席におります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "So the office line, not your cell?",
+     "ja": "では携帯ではなく会社の番号ですね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "That's right. Extension forty.",
+     "ja": "はい。内線40番です。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I'll make sure she gets the message.",
+     "ja": "必ず申し伝えます。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-phone-04-01",
+   "coreSceneId": "rt-phone-04",
+   "title": "ビジネス電話｜納品の行き違いを解消する",
+   "goal": "納品の行き違いを解消する",
+   "category": "ビジネス電話",
+   "setting": "ビジネス電話",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "電話をかける人"
+    },
+    {
+     "id": "B",
+     "label": "受付"
+    }
+   ],
+   "targetExpression": "look into it",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "I'm calling about order five twelve.",
+     "ja": "注文番号512の件でお電話しました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Let me pull that up. I see two boxes.",
+     "ja": "確認いたします。箱は二つですね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Right, but only one arrived this morning.",
+     "ja": "はい、ただ今朝届いたのは一箱だけです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I'm sorry about that. I'll look into it.",
+     "ja": "申し訳ありません。お調べいたします。",
+     "targetRanges": [
+      [
+       27,
+       39
+      ]
+     ]
+    },
+    {
+     "speakerId": "A",
+     "en": "We need the other box for tomorrow's event.",
+     "ja": "もう一箱は明日のイベントで使うんです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Can I put you on hold while I check with shipping?",
+     "ja": "発送担当に確認する間、保留にしてもよろしいですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Actually, I'm about to head out.",
+     "ja": "実はこれから外出するところでして。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "In that case, I'll email you an update within the hour.",
+     "ja": "では、1時間以内にメールで状況をお知らせします。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-phone-05-01",
+   "coreSceneId": "rt-phone-05",
+   "title": "ビジネス電話｜留守中の担当者に伝言を残す",
+   "goal": "留守中の担当者に伝言を残す",
+   "category": "ビジネス電話",
+   "setting": "ビジネス電話",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "電話をかける人"
+    },
+    {
+     "id": "B",
+     "label": "受付"
+    }
+   ],
+   "targetExpression": "leave a message",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Is Tom in today?",
+     "ja": "トムさんは今日いらっしゃいますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "He's out for lunch.",
+     "ja": "今、お昼に出ています。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Can I leave a message?",
+     "ja": "伝言をお願いできますか。",
+     "targetRanges": [
+      [
+       6,
+       21
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Of course. Go ahead.",
+     "ja": "もちろんです。どうぞ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Please tell him the samples are ready.",
+     "ja": "サンプルの準備ができたとお伝えください。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. I'll tell him when he gets back.",
+     "ja": "はい。戻り次第伝えます。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-family-01-01",
+   "coreSceneId": "rt-family-01",
+   "title": "先生と保護者｜面談の日時を変更する",
+   "goal": "面談の日時を変更する",
+   "category": "先生と保護者",
+   "setting": "先生と保護者",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "保護者"
+    },
+    {
+     "id": "B",
+     "label": "担任"
+    }
+   ],
+   "targetExpression": "Would Friday work",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "I'm sorry. I can't make it on Thursday.",
+     "ja": "すみません。木曜日は都合がつかなくて。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Thanks for letting me know.",
+     "ja": "ご連絡ありがとうございます。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Would Friday work for you?",
+     "ja": "金曜日はいかがですか。",
+     "targetRanges": [
+      [
+       0,
+       17
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "I have a meeting until four.",
+     "ja": "4時まで会議があります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "How about half past four?",
+     "ja": "4時半はどうでしょう。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "That works. See you in my classroom.",
+     "ja": "大丈夫です。では教室でお待ちしています。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-family-02-01",
+   "coreSceneId": "rt-family-02",
+   "title": "先生と保護者｜欠席した日のプリント",
+   "goal": "欠席した日のプリント",
+   "category": "先生と保護者",
+   "setting": "先生と保護者",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "保護者"
+    },
+    {
+     "id": "B",
+     "label": "担任"
+    }
+   ],
+   "targetExpression": "pick them up",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "My son missed school yesterday.",
+     "ja": "息子が昨日学校を休みました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "How's he doing today?",
+     "ja": "今日は具合はいかがですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Much better. Did he miss any handouts?",
+     "ja": "だいぶ良くなりました。何かプリントは出ましたか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes, two worksheets.",
+     "ja": "はい、ワークシートが2枚あります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Can I pick them up after work?",
+     "ja": "仕事の帰りに取りに伺えますか。",
+     "targetRanges": [
+      [
+       6,
+       18
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. I'll leave them in the office.",
+     "ja": "はい。事務室に預けておきます。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-family-03-01",
+   "coreSceneId": "rt-family-03",
+   "title": "先生と保護者｜授業で発言しづらい理由を探る",
+   "goal": "授業で発言しづらい理由を探る",
+   "category": "先生と保護者",
+   "setting": "先生と保護者",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "保護者"
+    },
+    {
+     "id": "B",
+     "label": "担任"
+    }
+   ],
+   "targetExpression": "speak up",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "How's Hana settling in?",
+     "ja": "ハナは新しい環境になじんでいますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "She seems comfortable in pairs.",
+     "ja": "ペア活動では安心して話せているようです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "She says it's hard to speak up in class.",
+     "ja": "みんなの前では発言しづらいと言っています。",
+     "targetRanges": [
+      [
+       22,
+       30
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "I've noticed that, too.",
+     "ja": "私もその点は気になっていました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "She worries someone else will answer first.",
+     "ja": "誰かに先に答えられるのが心配なようです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "What if I give everyone time to jot down ideas first?",
+     "ja": "まず全員に考えをメモする時間を取ったらどうでしょう。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "That might take some of the pressure off.",
+     "ja": "それなら少し気が楽になりそうです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Let's try it and check in again next week.",
+     "ja": "試してみて、来週また様子をお話ししましょう。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-family-04-01",
+   "coreSceneId": "rt-family-04",
+   "title": "先生と保護者｜提出済みの課題が未提出と表示される",
+   "goal": "提出済みの課題が未提出と表示される",
+   "category": "先生と保護者",
+   "setting": "先生と保護者",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "保護者"
+    },
+    {
+     "id": "B",
+     "label": "担任"
+    }
+   ],
+   "targetExpression": "on my end",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "The portal says Ren's project is missing.",
+     "ja": "サイトではレンの課題が未提出になっています。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Let me check what I see on my end.",
+     "ja": "こちらの画面で確認してみますね。",
+     "targetRanges": [
+      [
+       24,
+       33
+      ]
+     ]
+    },
+    {
+     "speakerId": "A",
+     "en": "He showed me the file last night.",
+     "ja": "昨夜、本人がファイルを見せてくれました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I see a draft, but nothing's been submitted.",
+     "ja": "下書きはありますが、提出されていませんね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Oh, so saving it isn't enough?",
+     "ja": "保存だけではだめなんですね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Right. There's one more button to click.",
+     "ja": "はい。もう一つ押すボタンがあります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Could you show him where it is tomorrow?",
+     "ja": "明日、本人に場所を教えていただけますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Of course. I'll go over it with him before class.",
+     "ja": "もちろんです。授業前に一緒に確認します。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-family-05-01",
+   "coreSceneId": "rt-family-05",
+   "title": "先生と保護者｜学校行事の集合時間を確認する",
+   "goal": "学校行事の集合時間を確認する",
+   "category": "先生と保護者",
+   "setting": "先生と保護者",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "保護者"
+    },
+    {
+     "id": "B",
+     "label": "担任"
+    }
+   ],
+   "targetExpression": "double-check",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Can I double-check the time for tomorrow?",
+     "ja": "明日の時間をもう一度確認してもいいですか。",
+     "targetRanges": [
+      [
+       6,
+       18
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Of course. Do you mean the concert?",
+     "ja": "もちろんです。演奏会のことですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yes. Do parents need to arrive at eight?",
+     "ja": "はい。保護者も8時に来る必要がありますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "That's just for the students.",
+     "ja": "それは生徒だけです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "So when do the doors open?",
+     "ja": "では、開場は何時ですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "At nine. The concert starts at nine thirty.",
+     "ja": "9時です。開演は9時半です。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-club-01-01",
+   "coreSceneId": "rt-club-01",
+   "title": "部活動｜野球部のボール拾い",
+   "goal": "野球部のボール拾い",
+   "category": "部活動",
+   "setting": "部活動",
+   "level": "e",
+   "levelLabel": "小学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "部員"
+    },
+    {
+     "id": "B",
+     "label": "キャプテン"
+    }
+   ],
+   "targetExpression": "Can I help",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Can I help?",
+     "ja": "手伝ってもいいですか。",
+     "targetRanges": [
+      [
+       0,
+       10
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes! Get the balls, please.",
+     "ja": "うん！ボールを集めてね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "In this bag?",
+     "ja": "この袋に入れるの？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes, thanks!",
+     "ja": "そう、ありがとう！",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-club-02-01",
+   "coreSceneId": "rt-club-02",
+   "title": "部活動｜練習に遅れると伝える",
+   "goal": "練習に遅れると伝える",
+   "category": "部活動",
+   "setting": "部活動",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "部員"
+    },
+    {
+     "id": "B",
+     "label": "キャプテン"
+    }
+   ],
+   "targetExpression": "running late",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Hey, I'm running late.",
+     "ja": "ごめん、ちょっと遅れそう。",
+     "targetRanges": [
+      [
+       9,
+       21
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Everything okay?",
+     "ja": "大丈夫？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yeah. My bus is stuck in traffic.",
+     "ja": "うん。バスが渋滞にはまってる。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "We're starting with a warm-up.",
+     "ja": "最初はウォーミングアップだよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Can you let Coach know?",
+     "ja": "コーチに伝えてくれる？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. See you at the field.",
+     "ja": "もちろん。グラウンドでね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-club-03-01",
+   "coreSceneId": "rt-club-03",
+   "title": "部活動｜試合前に守備の連携を確認する",
+   "goal": "試合前に守備の連携を確認する",
+   "category": "部活動",
+   "setting": "部活動",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "部員"
+    },
+    {
+     "id": "B",
+     "label": "キャプテン"
+    }
+   ],
+   "targetExpression": "back me up",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Can we go over that last play?",
+     "ja": "さっきのプレーを確認してもいい？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "The one where the ball got past you?",
+     "ja": "ボールが後ろに抜けたときのこと？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yeah. I thought you were going to back me up.",
+     "ja": "うん。カバーに来てくれると思ってた。",
+     "targetRanges": [
+      [
+       34,
+       44
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "I was covering second.",
+     "ja": "二塁のカバーに入ってたんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Oh, that explains it.",
+     "ja": "ああ、そういうことか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Next time, I'll call out where I'm going.",
+     "ja": "次はどこに行くか声を出すよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Good idea. Can we run it again?",
+     "ja": "いいね。もう一度やってみない？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. Let's get everyone in position.",
+     "ja": "うん。みんなに守備位置についてもらおう。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-club-04-01",
+   "coreSceneId": "rt-club-04",
+   "title": "部活動｜吹奏楽部で合奏の入りを合わせる",
+   "goal": "吹奏楽部で合奏の入りを合わせる",
+   "category": "部活動",
+   "setting": "部活動",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "部員"
+    },
+    {
+     "id": "B",
+     "label": "パートリーダー"
+    }
+   ],
+   "targetExpression": "come in",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "I keep missing my cue.",
+     "ja": "何度も入るタイミングを逃しちゃう。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Are you counting the rests?",
+     "ja": "休符を数えてる？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "I am, but I lose count halfway through.",
+     "ja": "うん。でも途中で分からなくなるんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Listen for the flute solo.",
+     "ja": "フルートのソロを聴いてみて。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Do I come in right after it?",
+     "ja": "その直後に入るの？",
+     "targetRanges": [
+      [
+       5,
+       12
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Wait two beats, then watch me.",
+     "ja": "二拍待ってから私を見て。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Could we start a few bars earlier?",
+     "ja": "少し前の小節から始めてくれる？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. From the top of the page.",
+     "ja": "いいよ。このページの頭からね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-club-05-01",
+   "coreSceneId": "rt-club-05",
+   "title": "部活動｜バスケ部で練習相手を誘う",
+   "goal": "バスケ部で練習相手を誘う",
+   "category": "部活動",
+   "setting": "部活動",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "部員"
+    },
+    {
+     "id": "B",
+     "label": "チームメイト"
+    }
+   ],
+   "targetExpression": "join us",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Want to join us?",
+     "ja": "一緒にやらない？",
+     "targetRanges": [
+      [
+       8,
+       15
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. What are you working on?",
+     "ja": "うん。何の練習をしてるの？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Free throws. We're taking turns.",
+     "ja": "フリースローだよ。交代でやってるんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "How many shots each?",
+     "ja": "一人何本？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Five. You're up next.",
+     "ja": "5本だよ。次は君の番。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Great. I'll grab a ball.",
+     "ja": "よし。ボールを取ってくるね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-airport-01-01",
+   "coreSceneId": "rt-airport-01",
+   "title": "空港・乗り継ぎ｜搭乗口の場所を聞く",
+   "goal": "搭乗口の場所を聞く",
+   "category": "空港・乗り継ぎ",
+   "setting": "空港・乗り継ぎ",
+   "level": "e",
+   "levelLabel": "小学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "旅行者"
+    },
+    {
+     "id": "B",
+     "label": "空港職員"
+    }
+   ],
+   "targetExpression": "Where is",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Where is gate ten?",
+     "ja": "10番ゲートはどこですか。",
+     "targetRanges": [
+      [
+       0,
+       8
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "See that big clock?",
+     "ja": "あの大きな時計が見えますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "The red one?",
+     "ja": "赤い時計ですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes. It's right under it.",
+     "ja": "はい。その真下です。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-airport-02-01",
+   "coreSceneId": "rt-airport-02",
+   "title": "空港・乗り継ぎ｜搭乗口の変更を確かめる",
+   "goal": "搭乗口の変更を確かめる",
+   "category": "空港・乗り継ぎ",
+   "setting": "空港・乗り継ぎ",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "旅行者"
+    },
+    {
+     "id": "B",
+     "label": "空港職員"
+    }
+   ],
+   "targetExpression": "double-check",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Can I double-check my gate?",
+     "ja": "搭乗口をもう一度確認してもいいですか。",
+     "targetRanges": [
+      [
+       6,
+       18
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure. Where are you flying to?",
+     "ja": "もちろんです。行き先はどちらですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Sydney. My boarding pass says twelve.",
+     "ja": "シドニーです。搭乗券には12番とあります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "It's now gate twenty.",
+     "ja": "今は20番ゲートです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Is that far from here?",
+     "ja": "ここから遠いですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "About five minutes on foot.",
+     "ja": "歩いて5分くらいです。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-airport-03-01",
+   "coreSceneId": "rt-airport-03",
+   "title": "空港・乗り継ぎ｜到着が遅れて乗り継ぎに間に合わない",
+   "goal": "到着が遅れて乗り継ぎに間に合わない",
+   "category": "空港・乗り継ぎ",
+   "setting": "空港・乗り継ぎ",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "旅行者"
+    },
+    {
+     "id": "B",
+     "label": "空港職員"
+    }
+   ],
+   "targetExpression": "make my connection",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Our flight just landed. I don't think I'll make my connection.",
+     "ja": "今到着したところです。乗り継ぎに間に合いそうにありません。",
+     "targetRanges": [
+      [
+       43,
+       61
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "May I see your boarding pass?",
+     "ja": "搭乗券を拝見できますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Here you go. Is the flight to Vancouver still boarding?",
+     "ja": "どうぞ。バンクーバー行きはまだ搭乗中ですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I'm afraid the gate just closed.",
+     "ja": "あいにく、たった今搭乗を締め切りました。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Is there another flight tonight?",
+     "ja": "今夜はまだ便がありますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "There's one at nine. I can rebook you on that one.",
+     "ja": "9時の便があります。そちらに変更できます。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "What about my checked bag?",
+     "ja": "預けた荷物はどうなりますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Let me scan your bag tag and check.",
+     "ja": "手荷物のタグを読み取って確認しますね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-airport-04-01",
+   "coreSceneId": "rt-airport-04",
+   "title": "空港・乗り継ぎ｜似たスーツケースの取り違え",
+   "goal": "似たスーツケースの取り違え",
+   "category": "空港・乗り継ぎ",
+   "setting": "空港・乗り継ぎ",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "旅行者"
+    },
+    {
+     "id": "B",
+     "label": "空港職員"
+    }
+   ],
+   "targetExpression": "looks just like",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "I think someone took my suitcase by mistake.",
+     "ja": "誰かが間違えて私のスーツケースを持っていったようです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "What makes you think that?",
+     "ja": "どうしてそう思われたのですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "That one looks just like mine, but the name's different.",
+     "ja": "あれが私のとそっくりなんですが、名前が違うんです。",
+     "targetRanges": [
+      [
+       9,
+       24
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Let's leave it here. Do you have your claim tag?",
+     "ja": "あれはここに置いておきましょう。手荷物の引換証はありますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yes. Mine also has a green ribbon on the handle.",
+     "ja": "はい。私のは持ち手に緑のリボンも付いています。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Was it a hard case or a soft one?",
+     "ja": "ハードタイプですか、ソフトタイプですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "A navy hard case with a cracked wheel.",
+     "ja": "紺色のハードタイプで、車輪にひびがあります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Thanks. Let's file a report at the desk.",
+     "ja": "ありがとうございます。カウンターで届け出をしましょう。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-airport-05-01",
+   "coreSceneId": "rt-airport-05",
+   "title": "空港・乗り継ぎ｜迎えの人と合流する",
+   "goal": "迎えの人と合流する",
+   "category": "空港・乗り継ぎ",
+   "setting": "空港・乗り継ぎ",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "旅行者"
+    },
+    {
+     "id": "B",
+     "label": "空港職員"
+    }
+   ],
+   "targetExpression": "running late",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "My host family is running late.",
+     "ja": "ホストファミリーが遅れているんです。",
+     "targetRanges": [
+      [
+       18,
+       30
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Where did you plan to meet?",
+     "ja": "どこで待ち合わせですか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "By the big sign that says “Welcome.”",
+     "ja": "「ようこそ」と書いた大きな看板のところです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "That's in the next hall.",
+     "ja": "それは隣のホールにあります。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Can I get there from here?",
+     "ja": "ここから行けますか。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes. Go past the coffee shop.",
+     "ja": "はい。コーヒーショップの前を通り過ぎてください。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-exchange-01-01",
+   "coreSceneId": "rt-exchange-01",
+   "title": "国際交流・ホームステイ｜名前の呼び方を聞く",
+   "goal": "名前の呼び方を聞く",
+   "category": "国際交流・ホームステイ",
+   "setting": "国際交流・ホームステイ",
+   "level": "e",
+   "levelLabel": "小学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "日本の生徒"
+    },
+    {
+     "id": "B",
+     "label": "留学生"
+    }
+   ],
+   "targetExpression": "Call me",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Hi! I'm Haruka.",
+     "ja": "こんにちは！ハルカです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Hi, Haruka! I'm Benjamin.",
+     "ja": "こんにちは、ハルカ！ベンジャミンです。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Benjamin?",
+     "ja": "ベンジャミン？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Call me Ben!",
+     "ja": "ベンって呼んでね！",
+     "targetRanges": [
+      [
+       0,
+       7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rt-exchange-02-01",
+   "coreSceneId": "rt-exchange-02",
+   "title": "国際交流・ホームステイ｜昼休みに輪に誘う",
+   "goal": "昼休みに輪に誘う",
+   "category": "国際交流・ホームステイ",
+   "setting": "国際交流・ホームステイ",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "日本の生徒"
+    },
+    {
+     "id": "B",
+     "label": "留学生"
+    }
+   ],
+   "targetExpression": "join us",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Want to join us for lunch?",
+     "ja": "一緒にお昼を食べない？",
+     "targetRanges": [
+      [
+       8,
+       15
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Sure! Where do you usually eat?",
+     "ja": "いいね！いつもどこで食べるの？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Outside, if it's sunny.",
+     "ja": "晴れてたら外だよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "I need to buy lunch first.",
+     "ja": "先にお昼を買わなくちゃ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "No worries. I'll wait for you.",
+     "ja": "大丈夫。待ってるよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Thanks! I won't be long.",
+     "ja": "ありがとう！すぐ戻るね。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-exchange-03-01",
+   "coreSceneId": "rt-exchange-03",
+   "title": "国際交流・ホームステイ｜ホームステイ先の遠慮を読み違える",
+   "goal": "ホームステイ先の遠慮を読み違える",
+   "category": "国際交流・ホームステイ",
+   "setting": "国際交流・ホームステイ",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "日本の生徒"
+    },
+    {
+     "id": "B",
+     "label": "留学生"
+    }
+   ],
+   "targetExpression": "help yourself",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Did you get enough to eat last night?",
+     "ja": "昨日の夜、十分食べられた？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Honestly, I was still hungry.",
+     "ja": "正直、まだおなかがすいてたんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Oh! Mom said you could help yourself.",
+     "ja": "そうなの！母が自由に取っていいって言ってたよ。",
+     "targetRanges": [
+      [
+       23,
+       36
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "I thought I should wait for someone to offer me more.",
+     "ja": "誰かがおかわりを勧めてくれるまで待つものだと思ってた。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "I see. At our place, we just pass the bowl around.",
+     "ja": "なるほど。うちでは器をみんなで回すんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "So it's okay to ask for seconds?",
+     "ja": "じゃあ、おかわりを頼んでもいいの？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Absolutely. Just say, “Could you pass the rice?”",
+     "ja": "もちろん。「ご飯を回してくれる？」って言えばいいよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Good to know. I loved that rice!",
+     "ja": "聞けてよかった。あのご飯、おいしかったよ！",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-exchange-04-01",
+   "coreSceneId": "rt-exchange-04",
+   "title": "国際交流・ホームステイ｜オンライン交流で発言が重なる",
+   "goal": "オンライン交流で発言が重なる",
+   "category": "国際交流・ホームステイ",
+   "setting": "国際交流・ホームステイ",
+   "level": "h",
+   "levelLabel": "高校生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "日本の生徒"
+    },
+    {
+     "id": "B",
+     "label": "留学生"
+    }
+   ],
+   "targetExpression": "go ahead",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Sorry, we both started talking.",
+     "ja": "ごめん、二人同時に話し始めたね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "There's a bit of a delay. You go ahead.",
+     "ja": "少し音が遅れてるね。先にどうぞ。",
+     "targetRanges": [
+      [
+       30,
+       38
+      ]
+     ]
+    },
+    {
+     "speakerId": "A",
+     "en": "I was going to ask about your school festival.",
+     "ja": "学校祭について聞こうと思ってたんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Oh, I was just about to show you a video!",
+     "ja": "あ、ちょうど動画を見せようとしてたところだよ！",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Perfect. Could you share your screen?",
+     "ja": "ちょうどいいね。画面を共有してくれる？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Can you see the stage now?",
+     "ja": "今、ステージが見える？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Yes, but we can't hear the music.",
+     "ja": "うん。でも音楽が聞こえないよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Hang on. I forgot to share the audio.",
+     "ja": "ちょっと待って。音声の共有を忘れてた。",
+     "targetRanges": []
+    }
+   ]
+  },
+  {
+   "id": "rt-exchange-05-01",
+   "coreSceneId": "rt-exchange-05",
+   "title": "国際交流・ホームステイ｜初登校で校内を案内する",
+   "goal": "初登校で校内を案内する",
+   "category": "国際交流・ホームステイ",
+   "setting": "国際交流・ホームステイ",
+   "level": "j",
+   "levelLabel": "中学生",
+   "roles": [
+    {
+     "id": "A",
+     "label": "日本の生徒"
+    },
+    {
+     "id": "B",
+     "label": "留学生"
+    }
+   ],
+   "targetExpression": "show you around",
+   "turns": [
+    {
+     "speakerId": "A",
+     "en": "Would you like me to show you around?",
+     "ja": "学校を案内しようか。",
+     "targetRanges": [
+      [
+       21,
+       36
+      ]
+     ]
+    },
+    {
+     "speakerId": "B",
+     "en": "Yes, please. I have art next.",
+     "ja": "お願い。次は美術なんだ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "The art room is upstairs.",
+     "ja": "美術室は上の階だよ。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Is it near the music room?",
+     "ja": "音楽室の近く？",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "A",
+     "en": "Right across from it. I'll take you there.",
+     "ja": "真向かいだよ。連れていくね。",
+     "targetRanges": []
+    },
+    {
+     "speakerId": "B",
+     "en": "Thanks! I know the way back from there.",
+     "ja": "ありがとう！そこからなら帰り道が分かるよ。",
+     "targetRanges": []
+    }
+   ]
+  }
+ ]
+}
