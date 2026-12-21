@@ -109,7 +109,7 @@
       [
         "e",
         "注文する",
-        "What would you like",
+        "please",
         "What would you like?|何にしますか。\n{item}, please.|{item}をお願いします。\nAnything else?|ほかに何かいりますか。\nNo, thank you.|いいえ、結構です。",
         1
       ],
@@ -124,7 +124,7 @@
         "j",
         "値段を聞いて注文",
         "How much",
-        "Hi! Are you ready to order?|こんにちは。ご注文はお決まりですか。\nHow much would I pay for {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nOK. I'll have that, please.|では、それをお願いします。\nWould you like anything else?|ほかに何かいかがですか。\nNo, that's fine. Thanks.|いいえ、大丈夫です。ありがとう。",
+        "Hi! Are you ready to order?|こんにちは。ご注文はお決まりですか。\nHow much for {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nOK. I'll have that, please.|では、それをお願いします。\nWould you like anything else?|ほかに何かいかがですか。\nNo, that's fine. Thanks.|いいえ、大丈夫です。ありがとう。",
         1
       ],
       [
@@ -138,7 +138,7 @@
         "h",
         "好みを伝える",
         "Would it be possible",
-        "Good afternoon. What can I get for you?|こんにちは。何にしましょうか。\nI'd like {item}, please.|{item}をお願いします。\nOf course. Any special requests?|もちろんです。何かご希望はありますか。\nWould it be possible to have it {need}?|{need}お願いできますか。\nLet me check with the kitchen.|調理担当に確認しますね。\nThanks. I don't mind waiting.|ありがとうございます。待っていても大丈夫です。\nYes, we can do that.|はい、ご希望どおりにできます。\nGreat. I appreciate it.|よかったです。ありがとうございます。",
+        "Good afternoon. What can I get for you?|こんにちは。何にしましょうか。\nI'd like {item}, please.|{item}をお願いします。\nOf course. Any special requests?|もちろんです。何かご希望はありますか。\nWould it be possible to get it {need}?|{need}お願いできますか。\nLet me check with the kitchen.|調理担当に確認しますね。\nThanks. I don't mind waiting.|ありがとうございます。待っていても大丈夫です。\nYes, we can do that.|はい、ご希望どおりにできます。\nGreat. I appreciate it.|よかったです。ありがとうございます。",
         1
       ],
       [
@@ -152,7 +152,7 @@
         "h",
         "料金を確認する",
         "Does that include",
-        "How much would I pay for {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nDoes that include tax?|税込みですか。\nYes, it does.|はい、含まれています。\nIs there an extra charge for takeaway?|持ち帰りには追加料金がかかりますか。\nNo, the price is the same.|いいえ、料金は同じです。\nPerfect. I'd like one to go.|よかったです。1人前、持ち帰りでお願いします。\nI'll get it ready for you.|ご用意しますね。",
+        "How much for {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nDoes that include tax?|税込みですか。\nYes, it does.|はい、含まれています。\nIs there an extra charge for takeaway?|持ち帰りには追加料金がかかりますか。\nNo, the price is the same.|いいえ、料金は同じです。\nPerfect. I'd like one to go.|よかったです。1人前、持ち帰りでお願いします。\nI'll get it ready for you.|ご用意しますね。",
         0
       ],
       [
@@ -495,8 +495,8 @@
       [
         "h",
         "相手の予定を尊重する",
-        "Would you be up for",
-        "Would you be up for getting together to {activity} on {day}?|{day}に{activity}のはどう？\nI'd love to, but I've got quite a lot to do.|ぜひそうしたいけど、やることがたくさんあるんだ。\nNo pressure. Would {alternative} be better?|無理しなくていいよ。{alternative}のほうがいい？\nActually, that would be much better.|実は、そのほうがずっと都合がいいよ。\nShall we meet at {time}?|{time}に会おうか。\nYes, let's do that.|うん、そうしよう。\nGreat. I'll send you a message beforehand.|よかった。前もってメッセージを送るね。\nThanks for being understanding.|事情をわかってくれてありがとう。",
+        "Would you like to",
+        "Would you like to get together and {activity} on {day}?|{day}に{activity}のはどう？\nI'd love to, but I've got quite a lot to do.|ぜひそうしたいけど、やることがたくさんあるんだ。\nNo pressure. Would {alternative} be better?|無理しなくていいよ。{alternative}のほうがいい？\nActually, that would be much better.|実は、そのほうがずっと都合がいいよ。\nShall we meet at {time}?|{time}に会おうか。\nYes, let's do that.|うん、そうしよう。\nGreat. I'll send you a message beforehand.|よかった。前もってメッセージを送るね。\nThanks for being understanding.|事情をわかってくれてありがとう。",
         0
       ],
       [
@@ -632,7 +632,7 @@
         "j",
         "事情を説明する",
         "Could you",
-        "Could you {action}, please?|{action}もらえますか。\nSure. What's the matter?|いいですよ。どうしましたか。\n{reason}|{reason}\nI see. I'll help you.|そっか。手伝うよ。\nThanks a lot.|本当にありがとう。\nYou're welcome.|どういたしまして。",
+        "Could you {action}, please?|{action}もらえる？\nSure. What's the matter?|いいよ。どうしたの？\n{reason}|{reason}\nI see. I'll help you.|そっか。手伝うよ。\nThanks a lot.|本当にありがとう。\nYou're welcome.|どういたしまして。",
         0
       ],
       [
@@ -883,7 +883,8 @@
       "item",
       "where",
       "detail",
-      "time"
+      "time",
+      "question"
     ],
     "contexts": [
       [
@@ -892,7 +893,8 @@
         "water bottle~水筒",
         "the gym~体育館",
         "It's blue.~青色です。",
-        "this morning~今朝"
+        "this morning~今朝",
+        "Where is my water bottle?~私の水筒はどこ？"
       ],
       [
         "傘の忘れ物",
@@ -900,7 +902,8 @@
         "umbrella~傘",
         "the waiting area~待合スペース",
         "It's black.~黒色です。",
-        "an hour ago~1時間前"
+        "an hour ago~1時間前",
+        "Where is my umbrella?~私の傘はどこ？"
       ],
       [
         "かばんの忘れ物",
@@ -908,7 +911,8 @@
         "bag~かばん",
         "the cafe~カフェ",
         "It's small and green.~小さくて緑色です。",
-        "after lunch~昼食後"
+        "after lunch~昼食後",
+        "Where is my bag?~私のかばんはどこ？"
       ],
       [
         "ノートをなくす",
@@ -916,7 +920,8 @@
         "notebook~ノート",
         "the classroom~教室",
         "It has a red cover.~表紙が赤です。",
-        "yesterday~昨日"
+        "yesterday~昨日",
+        "Where is my notebook?~私のノートはどこ？"
       ],
       [
         "帽子をなくす",
@@ -924,7 +929,8 @@
         "cap~帽子",
         "the playground~遊び場",
         "It's white.~白色です。",
-        "this afternoon~今日の午後"
+        "this afternoon~今日の午後",
+        "Where is my cap?~私の帽子はどこ？"
       ],
       [
         "本をなくす",
@@ -932,15 +938,17 @@
         "book~本",
         "the reading room~閲覧室",
         "It has a yellow cover.~表紙が黄色です。",
-        "yesterday~昨日"
+        "yesterday~昨日",
+        "Where is my book?~私の本はどこ？"
       ],
       [
         "バス停の忘れ物",
         "バス停",
-        "pair of gloves~手袋",
+        "gloves~手袋",
         "the bus stop~バス停",
         "They're dark gray.~濃いグレーです。",
-        "this morning~今朝"
+        "this morning~今朝",
+        "Where are my gloves?~私の手袋はどこ？"
       ],
       [
         "ペンケースの忘れ物",
@@ -948,7 +956,8 @@
         "pencil case~ペンケース",
         "the library~図書館",
         "It's purple.~紫色です。",
-        "after school yesterday~昨日の放課後"
+        "after school yesterday~昨日の放課後",
+        "Where is my pencil case?~私のペンケースはどこ？"
       ],
       [
         "スカーフの忘れ物",
@@ -956,23 +965,25 @@
         "scarf~スカーフ",
         "the cinema~映画館",
         "It's red and white.~赤と白です。",
-        "last night~昨晩"
+        "last night~昨晩",
+        "Where is my scarf?~私のスカーフはどこ？"
       ],
       [
         "鍵をなくす",
         "地域センター",
-        "set of keys~鍵の束",
+        "keys~鍵",
         "the community center~地域センター",
-        "It has a yellow key ring.~黄色のキーホルダーが付いています。",
-        "this afternoon~今日の午後"
+        "They have a yellow key ring.~黄色のキーホルダーが付いています。",
+        "this afternoon~今日の午後",
+        "Where are my keys?~私の鍵はどこ？"
       ]
     ],
     "scripts": [
       [
         "e",
         "忘れ物を探す",
-        "Where is",
-        "Where is my {item}?|私の{item}はどこ？\nI don't know.|わからないよ。\nCan you help me?|手伝ってくれる？\nSure.|いいよ。",
+        "Where",
+        "{question}|{question}\nI don't know.|わからないよ。\nCan you help me?|手伝ってくれる？\nSure.|いいよ。",
         0
       ],
       [
@@ -1000,7 +1011,7 @@
         "h",
         "遺失物の情報を伝える",
         "I'd like to report",
-        "I'd like to report that my {item} is missing.|{item}をなくしたことを届け出たいのですが。\nWhen did you last see it?|最後に見たのはいつですか。\nI think it was {time}, at {where}.|{time}、{where}だったと思います。\nCould you describe it for me?|特徴を教えていただけますか。\n{detail}|{detail}\nThank you. I'll check our lost property.|ありがとうございます。遺失物を確認いたします。\nI appreciate your help.|ご協力ありがとうございます。\nI'll let you know what I find.|確認結果をお伝えします。",
+        "I'd like to report a lost item. I can't find my {item}.|忘れ物の届け出をしたいです。{item}が見つかりません。\nWhen did you last see it?|最後に見たのはいつですか。\nI think it was {time}, at {where}.|{time}、{where}だったと思います。\nCould you describe it for me?|特徴を教えていただけますか。\n{detail}|{detail}\nThank you. I'll check our lost property.|ありがとうございます。遺失物を確認いたします。\nI appreciate your help.|ご協力ありがとうございます。\nI'll let you know what I find.|確認結果をお伝えします。",
         0
       ],
       [
@@ -1052,7 +1063,8 @@
       "day",
       "time",
       "otherday",
-      "othertime"
+      "othertime",
+      "question"
     ],
     "contexts": [
       [
@@ -1062,7 +1074,8 @@
         "Monday~月曜日",
         "three~3時",
         "Tuesday~火曜日",
-        "four~4時"
+        "four~4時",
+        "What time can I use the study room?~学習室は何時に使えますか。"
       ],
       [
         "英会話レッスン",
@@ -1071,7 +1084,8 @@
         "Wednesday~水曜日",
         "five~5時",
         "Thursday~木曜日",
-        "six~6時"
+        "six~6時",
+        "What time is my English lesson?~英会話レッスンは何時ですか。"
       ],
       [
         "歯科検診",
@@ -1080,7 +1094,8 @@
         "Tuesday~火曜日",
         "ten~10時",
         "Friday~金曜日",
-        "eleven~11時"
+        "eleven~11時",
+        "What time is my dental checkup?~歯科検診は何時ですか。"
       ],
       [
         "スポーツコート",
@@ -1089,7 +1104,8 @@
         "Saturday~土曜日",
         "two~2時",
         "Sunday~日曜日",
-        "three~3時"
+        "three~3時",
+        "What time can I use the tennis court?~テニスコートは何時に使えますか。"
       ],
       [
         "料理教室",
@@ -1098,7 +1114,8 @@
         "Sunday~日曜日",
         "ten~10時",
         "Saturday~土曜日",
-        "eleven~11時"
+        "eleven~11時",
+        "What time is the cooking class?~料理教室は何時ですか。"
       ],
       [
         "楽器の練習室",
@@ -1107,7 +1124,8 @@
         "Friday~金曜日",
         "four~4時",
         "Saturday~土曜日",
-        "five~5時"
+        "five~5時",
+        "What time can I use the practice room?~練習室は何時に使えますか。"
       ],
       [
         "美容室",
@@ -1116,7 +1134,8 @@
         "Saturday~土曜日",
         "ten~10時",
         "Sunday~日曜日",
-        "eleven~11時"
+        "eleven~11時",
+        "What time is my haircut?~散髪の予約は何時ですか。"
       ],
       [
         "博物館ツアー",
@@ -1125,7 +1144,8 @@
         "Sunday~日曜日",
         "two~2時",
         "Saturday~土曜日",
-        "three~3時"
+        "three~3時",
+        "What time is the tour?~ツアーは何時ですか。"
       ],
       [
         "オンライン学習相談",
@@ -1134,7 +1154,8 @@
         "Thursday~木曜日",
         "five~5時",
         "Friday~金曜日",
-        "six~6時"
+        "six~6時",
+        "What time is my online lesson?~オンラインレッスンは何時ですか。"
       ],
       [
         "写真撮影",
@@ -1143,7 +1164,8 @@
         "Saturday~土曜日",
         "one~1時",
         "Sunday~日曜日",
-        "two~2時"
+        "two~2時",
+        "What time is my photo session?~写真撮影は何時ですか。"
       ]
     ],
     "scripts": [
@@ -1151,7 +1173,7 @@
         "e",
         "時間を尋ねる",
         "What time",
-        "What time can I come for {event}?|{event}は何時に来ればいいですか。\nAt {time}.|{time}です。\nThank you.|ありがとうございます。\nYou're welcome.|どういたしまして。",
+        "{question}|{question}\nAt {time}.|{time}です。\nThank you.|ありがとうございます。\nYou're welcome.|どういたしまして。",
         0
       ],
       [
@@ -1164,8 +1186,8 @@
       [
         "j",
         "空き時間を確認する",
-        "Is there a slot",
-        "Is there a slot for {event} on {day}?|{day}に{event}の空きはありますか。\nSorry, we're fully booked.|すみません。予約でいっぱいです。\nHow about {otherday}?|{otherday}はどうですか。\nWe have a slot at {othertime}.|{othertime}に空きがあります。\nThat works for me.|その時間で大丈夫です。\nGreat. I'll book it for you.|かしこまりました。予約しますね。",
+        "available on",
+        "Is {event} available on {day}?|{day}に{event}の空きはありますか。\nSorry, we're fully booked.|すみません。予約でいっぱいです。\nHow about {otherday}?|{otherday}はどうですか。\nWe have a slot at {othertime}.|{othertime}に空きがあります。\nThat works for me.|その時間で大丈夫です。\nGreat. I'll book it for you.|かしこまりました。予約しますね。",
         0
       ],
       [
@@ -1330,7 +1352,7 @@
         "e",
         "知っているか尋ねる",
         "Do you know",
-        "Do you know about {topic}?|{topic}を知っていますか。\nNo, I don't.|いいえ、知りません。\n{simple}|{simple}\nOh, I see!|ああ、なるほど！",
+        "Do you know about {topic}?|{topic}を知っている？\nNo, I don't.|ううん、知らない。\n{simple}|{simple}\nOh, I see!|へえ、そうなんだ！",
         0
       ],
       [
@@ -1518,8 +1540,8 @@
       [
         "j",
         "おすすめを聞く",
-        "What do you recommend",
-        "Do you have any suggestions about {topic}?|{topic}についておすすめはある？\nI like {option}.|私は{option}が好きだよ。\nWhat do you recommend for a beginner?|初心者には何がおすすめ？\nI'd start with something simple.|簡単なものから始めるといいよ。\nThanks. I'd like to learn more.|ありがとう。もっと知りたいな。\nGreat!|いいね！",
+        "Which would you recommend",
+        "Which would you recommend, {option} or {other}?|{option}と{other}ならどちらがおすすめ？\nI'd choose {option}.|私は{option}を選ぶかな。\nWhy do you like it?|なぜ好きなの？\n{reason}|{reason}\nThanks. I'll keep that in mind.|ありがとう。参考にするね。\nAnytime!|いつでも聞いてね！",
         0
       ],
       [
@@ -1694,7 +1716,7 @@
         "h",
         "状況を詳しく説明する",
         "The issue is that",
-        "I'm having trouble with my {thing}.|{thing}の調子が悪いんです。\nWhat seems to be the issue?|どのような問題ですか。\nThe issue is that it isn't working as expected. {problem}|問題は、正常に動かないことです。{problem}\nWhen did you first notice that?|最初に気付いたのはいつですか。\nA few minutes ago, when I tried to {goal}.|数分前、{goal}ために使ったときです。\nI see. Let's check it together.|なるほど。一緒に確認しましょう。\nI'd appreciate that.|助かります。\nOf course.|もちろんです。",
+        "I'm having trouble with my {thing}.|{thing}の調子が悪いんです。\nWhat seems to be the issue?|どのような問題ですか。\nThe issue is that it isn't working properly. {problem}|問題は、正常に動かないことです。{problem}\nWhen did you first notice that?|最初に気付いたのはいつですか。\nA few minutes ago, when I tried to {goal}.|数分前、{goal}ために使ったときです。\nI see. Let's check it together.|なるほど。一緒に確認しましょう。\nI'd appreciate that.|助かります。\nOf course.|もちろんです。",
         0
       ],
       [
@@ -1722,7 +1744,7 @@
         "h",
         "修正後の確認",
         "How can I make sure",
-        "I've had a look at your {thing}. Could you try it again?|{thing}を確認しました。もう一度試してもらえますか。\nIt seems to be working now.|今は動いているようです。\nThat's good. Try doing what you were doing before.|よかったです。以前やっていた作業を試してみてください。\nI'll try to {goal}.|{goal}のを試します。\nIs everything all right?|問題なく使えていますか。\nYes. How can I make sure it stays that way?|はい。今後もその状態を保つにはどうすればいいですか。\nIf the same issue happens again, let us know.|同じ問題がまた起きたら知らせてください。\nI'll do that. Thank you.|そうします。ありがとうございます。",
+        "I've had a look at your {thing}. Could you try it again?|{thing}を確認しました。もう一度試してもらえますか。\nIt seems to be working now.|今は動いているようです。\nThat's good. Try doing what you were doing before.|よかったです。以前やっていた作業を試してみてください。\nI'll try to {goal}.|{goal}ために使ってみます。\nIs everything all right?|問題なく使えていますか。\nYes. How can I make sure it stays that way?|はい。今後もその状態を保つにはどうすればいいですか。\nIf the same issue happens again, let us know.|同じ問題がまた起きたら知らせてください。\nI'll do that. Thank you.|そうします。ありがとうございます。",
         1
       ],
       [
