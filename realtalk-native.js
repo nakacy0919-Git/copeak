@@ -153,6 +153,7 @@
    }
    const actions=el('div','rt-actions');actions.append(btn('二役を通しで音読する',()=>launch(scene,'all'),'rt-native-primary'));
    for(const role of scene.roles)actions.append(btn(role.label+'だけ音読',()=>launch(scene,role.id)));
+   actions.append(btn('タイムミッション',()=>window.RealTalkMission.open(scene),'rt-mission-btn'));
    const related=catalog.filter(e=>e.level===level&&normalize(e.targetExpression)===normalize(scene.targetExpression));
    const start=related.findIndex(e=>e.id===scene.id);
    const transfer=related.slice(start+1).concat(related.slice(0,start)).find(e=>e.coreSceneId!==scene.coreSceneId);
