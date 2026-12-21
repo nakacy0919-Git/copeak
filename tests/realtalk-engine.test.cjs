@@ -15,3 +15,10 @@ assert(E.compare('Good morning','Customer Good morning').score<100);
 assert.deepEqual(E.summary([null,{score:80},{score:100}],3),{assessed:2,goalCount:3,average:90,skipped:1});
 assert.equal(E.summary([],2).average,null);
 console.log('REALTALK_ENGINE_OK: scoring, role selection, isolated utterance, catalog, and scene transfer across all 7000 turns');
+
+const v1={lang:'en-US',localService:true},v2={lang:'en-US',localService:true},v3={lang:'en-GB',localService:false},v4={lang:'ja-JP',localService:true};
+assert.deepEqual(E.voiceCandidates([v4,v3,v1,v2],'A'),[v1,v2,null]);
+assert.deepEqual(E.voiceCandidates([v4,v3,v1,v2],'B'),[v2,v1,null]);
+assert.deepEqual(E.voiceCandidates([],'A'),[null]);
+assert.deepEqual(E.voiceCandidates([v3,v1],'B'),[v1,v3,null]);
+console.log('REALTALK_VOICE_OK: local English preference, role variant and default fallback');
