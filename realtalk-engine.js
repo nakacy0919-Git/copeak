@@ -38,9 +38,16 @@
     return scenes.filter(s=>s.id!==current.id&&s.coreSceneId!==current.coreSceneId&&s.level===current.level&&s.targetExpression.toLowerCase()===target)
       .sort((a,b)=>Number(a.category===current.category)-Number(b.category===current.category)||a.id.localeCompare(b.id));
   }
+  function voiceCandidates(voices,speaker){
+    const english=Array.from(voices||[]).filter(v=>/^en(?:[-_]|$)/i.test(v.lang||''));
+    const rank=v=>(v.localService===true?0:4)+(/^en[-_]US$/i.test(v.lang)?0:2);
+    const preferred=english.sort((a,b)=>rank(a)-rank(b));
+    if(speaker==='B'&&preferred.length>1&&rank(preferred[0])===rank(preferred[1]))[preferred[0],preferred[1]]=[preferred[1],preferred[0]];
+    return [...preferred.slice(0,2),null];
+  }
   function summary(results,goalCount){
     const assessed=results.filter(r=>r&&Number.isFinite(r.score));
     return {assessed:assessed.length,goalCount,average:assessed.length?Math.round(assessed.reduce((s,r)=>s+r.score,0)/assessed.length):null,skipped:goalCount-assessed.length};
   }
-  return {tokens,compare,expectedText,roleForTarget,isLearnerTurn,transferChoices,summary};
+  return {tokens,compare,expectedText,roleForTarget,isLearnerTurn,transferChoices,voiceCandidates,summary};
 });
