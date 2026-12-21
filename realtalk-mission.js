@@ -92,20 +92,29 @@ function open(scene){
    let leaving=false;
    function next(){
     if(!active()||leaving)return;
-    leaving=true;clearTimeout(watch);if(synth?.speaking)synth.cancel();status.textContent='返答の準備中…';
+    leaving=true;clearTimeout(watch);synth?.cancel();status.textContent='返答の準備中…';
     watch=setTimeout(()=>{if(active()){index++;play()}},260);
    }
+   const words=engine.tokens(t.en).length;
+   const delay=Math.min(2400,[1150,800,550][d]+Math.max(0,words-4)*100);
+   const shown=performance.now();
    function silent(){
     if(!active()||leaving)return;
-    clearTimeout(watch);status.textContent='文字で進行中　マイク OFF';
-    watch=setTimeout(next,Math.max(2600,t.en.length*75));
+    clearTimeout(watch);status.textContent='相手の番　自動で進みます';
+    watch=setTimeout(next,Math.max(0,delay-(performance.now()-shown)));
    }
-   button(footer,'次へ',next);
-   if(!voiceOn){status.textContent='相手の番　文字のみ・採点なし';watch=setTimeout(next,Math.max(1900,t.en.length*70));return}
+   if(!voiceOn){silent();return}
    try{
     const u=new SpeechSynthesisUtterance(t.en);u.lang='en-US';u.rate=modes[d][3];
     const voice=engine.voiceCandidates(synth.getVoices(),t.speakerId)[0];if(voice)u.voice=voice;
-    u.onend=next;u.onerror=silent;watch=setTimeout(silent,Math.max(6500,t.en.length*160));synth.speak(u);
+    u.onend=next;u.onerror=silent;
+    u.onstart=()=>{
+     if(!active()||leaving)return;
+     clearTimeout(watch);
+     watch=setTimeout(next,Math.ceil((words*500+900)/u.rate));
+    };
+    watch=setTimeout(next,Math.max(delay,1200));
+    synth.speak(u);
    }catch{silent()}return;
   }
   const clock=node(top,'b','準備中','tm-clock');
