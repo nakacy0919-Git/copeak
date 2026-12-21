@@ -11,7 +11,7 @@
   if(!scene||!levels[scene.level]||!Array.isArray(scene.turns)||!['all','A','B'].includes(role))throw Error('Invalid scene');
   const selected=scene.turns.filter(t=>role==='all'||t.speakerId===role);
   if(!selected.length)throw Error('No utterances');
-  const dialogue=selected.map(t=>({speaker:scene.roles.find(r=>r.id===t.speakerId).label,speakerId:t.speakerId,text:t.en,focusRanges:(t.targetRanges||[]).map(([a,b])=>[a,b,-1,0,1])}));
+  const dialogue=selected.map(t=>({speaker:scene.roles.find(r=>r.id===t.speakerId).label,speakerId:t.speakerId,ja:t.ja,text:t.en,focusRanges:(t.targetRanges||[]).map(([a,b])=>[a,b,-1,0,1])}));
   const eng=dialogue.map(t=>t.text).join('\n');
   return {sourceId:'realtalk-native-'+scene.id+'-'+role,realtalkSceneId:scene.id,realtalkRole:role,
    title:'RealTalk｜'+scene.title+(role==='all'?'':'（'+scene.roles.find(r=>r.id===role).label+'）'),
@@ -25,45 +25,115 @@
  const btn=(text,action,cls='rt-native-button')=>{const b=el('button',cls,text);b.type='button';b.onclick=action;return b};
  function status(text){$('rtn-status').textContent=text}
  async function json(path){const res=await fetch('./data/realtalk/'+path,{cache:'force-cache'});if(!res.ok)throw Error('教材を取得できません');return res.json()}
+ const portraits={
+  '客':[1,7,4,14],'店員':[0,12,6,6],'販売員':[6,5],'道を尋ねる人':[9,15],'案内する人':[8,5],
+  '友達A':[3,1,14,7],'友達B':[4,15,5,11],'お願いする人':[3,4,7],'相手':[2,5,13],
+  '探す人':[7,1,14],'係員・友人':[8,5],'拾った人':[13,15],'予約する人':[1,9],'受付担当':[2,10],
+  '日本の生徒':[3,1],'交流相手':[14,15,4],'困っている人':[11,3],'サポート担当':[10]
+ };
+ function icon(index,person=false){
+  const n=el('i',person?'rt-icon rt-face':'rt-icon');n.setAttribute('aria-hidden','true');
+  n.style.backgroundPosition=(index%4*100/3)+'% '+(Math.floor(index/4)*100/3)+'%';return n;
+ }
+ function avatar(id,label){
+  const pool=portraits[label]||[5],i=Number(id.split('-')[2]||1)-1;
+  return icon(pool[i%pool.length]??pool[0],true);
+ }
+ function sceneIcon(s){
+  const match=[[/パン屋/,10],[/アイス/,11],[/映画/,12],[/傘/,13],[/水筒/,14],[/写真/,15],[/サッカー|バスケ/,8],[/パソコン|ゲーム/,9],[/買い物/,4],[/図書館|講義室/,3]].find(([re])=>re.test(s.title));
+  return icon(match?match[1]:manifest.packs.findIndex(p=>p.category===s.category));
+ }
  function mount(){
   if(dialog)return;
   dialog=el('dialog','rt-native-dialog');dialog.id='rtNativeDialog';dialog.setAttribute('aria-label','RealTalk 教材ライブラリ');
-  dialog.innerHTML='<header class="rt-native-head"><div><strong>Copeak RealTalk</strong><small>会話教材ライブラリ</small></div><button type="button" id="rtn-close" aria-label="閉じる">×</button></header><div class="rt-native-body"><aside class="rt-native-filter"><div id="rtn-levels" class="rt-native-levels"></div><input id="rtn-search" type="search" placeholder="場面・表現を検索" aria-label="場面・表現を検索"><div id="rtn-categories"></div></aside><section class="rt-native-main"><div id="rtn-status" role="status"></div><div id="rtn-list"></div><div id="rtn-pages"></div><section id="rtn-preview" hidden></section></section></div>';
-  document.body.append(dialog);$('rtn-close').onclick=()=>dialog.close();$('rtn-search').oninput=e=>{term=e.target.value;page=0;selected=null;selection++;render()};
-  dialog.addEventListener('close',()=>{selection++});
+  dialog.innerHTML=`<header><strong>Copeak <em>RealTalk</em></strong><div id="rtn-levels"></div>
+   <label><input id="rtn-search" type="search" placeholder="場面・英語表現・和訳を検索" aria-label="場面・表現を検索"></label>
+   <button type="button" id="rtn-close" aria-label="閉じる">×</button></header>
+   <div class="rt-body"><aside id="rtn-categories"></aside>
+   <section class="rt-results"><div id="rtn-status" role="status"></div><div id="rtn-list"></div><div id="rtn-pages"></div></section>
+   <section id="rtn-preview" aria-label="会話プレビュー"></section></div>`;
+  document.body.append(dialog);$('rtn-close').onclick=()=>dialog.close();
+  $('rtn-search').oninput=e=>{term=e.target.value;page=0;render()};
+  dialog.addEventListener('close',()=>{selection++;revision++;clearTimeout(timer)});
  }
  function filters(){
-  $('rtn-levels').replaceChildren(...Object.entries(levels).map(([id,name])=>{const b=btn(name,()=>{level=id;category='all';page=0;selected=null;selection++;filters();render()});b.setAttribute('aria-pressed',String(level===id));return b}));
-  $('rtn-categories').replaceChildren(...[{category:'all',label:'すべて',count:manifest.levels[level]},...manifest.packs.map(p=>({category:p.category,label:p.category,count:p.levels[level]}))].map(p=>{const b=btn(p.label+' '+p.count,()=>{category=p.category;page=0;selected=null;selection++;filters();render()});b.setAttribute('aria-pressed',String(category===p.category));return b}));
+  $('rtn-levels').replaceChildren(...Object.entries(levels).map(([id,name])=>{
+   const b=btn(name,()=>{level=id;page=0;filters();render()});b.setAttribute('aria-pressed',String(level===id));return b}));
+  $('rtn-categories').replaceChildren(...[{category:'all'},...manifest.packs].map((p,i)=>{
+   const b=btn('',()=>{category=p.category;page=0;filters();render()});
+   b.append(i?icon(i-1):el('span','rt-grid','▦'),el('span','',i?p.category:'すべて'));
+   b.setAttribute('aria-pressed',String(category===p.category));return b}));
  }
- function render(){
+ let revision=0,timer;
+ const normalize=str=>str.normalize('NFKC').toLowerCase().replace(/[’‘']/g,'').replace(/\s+/g,' ').trim();
+ function pack(file){
+  if(!manifest.packs.some(p=>p.file===file))throw Error('Invalid pack');
+  if(!packCache.has(file))packCache.set(file,json(file).then(p=>new Map(p.scenes.map(s=>[s.id,s]))).catch(e=>{packCache.delete(file);throw e}));
+  return packCache.get(file);
+ }
+ function render(preferred){
   if(!catalog)return;
-  $('rtn-preview').hidden=true;$('rtn-list').hidden=false;$('rtn-pages').hidden=false;
-  const q=term.trim().toLowerCase();const rows=catalog.filter(s=>s.level===level&&(category==='all'||s.category===category)&&(!q||[s.title,s.setting,s.category,s.targetExpression].join(' ').toLowerCase().includes(q)));
-  const pages=Math.max(1,Math.ceil(rows.length/8));page=Math.min(page,pages-1);status(rows.length+' 教材 / 全 '+catalog.length+' 教材');
-  $('rtn-list').replaceChildren(...rows.slice(page*8,page*8+8).map(s=>{const b=btn('',()=>preview(s),'rt-native-scene');b.append(el('small','',s.setting+' · '+s.turnCount+'発話'),el('strong','',s.title),el('span','',s.targetExpression));return b}));
-  if(!rows.length)$('rtn-list').append(el('p','','該当する会話教材がありません。'));
-  const prev=btn('‹ 前へ',()=>{page--;render()}),next=btn('次へ ›',()=>{page++;render()});prev.disabled=page===0;next.disabled=page>=pages-1;$('rtn-pages').replaceChildren(prev,el('span','',(page+1)+' / '+pages),next);
+  const rev=++revision,q=normalize(term);selection++;clearTimeout(timer);
+  const rows=catalog.filter(s=>s.level===level&&(category==='all'||s.category===category));
+  if(!q)return results(rows,preferred);
+  status('検索中…');$('rtn-preview').replaceChildren();$('rtn-list').replaceChildren();$('rtn-pages').replaceChildren();
+  timer=setTimeout(async()=>{
+   const files=[...new Set(rows.map(s=>s.file))],data=new Map();
+   await Promise.allSettled(files.map(async f=>data.set(f,await pack(f))));
+   if(rev!==revision||!dialog.open)return;
+   const matches=rows.filter(s=>{
+    const scene=data.get(s.file)?.get(s.id);
+    const body=normalize([s.title,s.category,s.setting,s.targetExpression,...(scene?.turns||[]).flatMap(t=>[t.en,t.ja])].join(' '));
+    return body.includes(q)||q.split(' ').every(word=>body.includes(word));
+   });
+   results(matches,preferred);
+   if(data.size<files.length)status('一部の本文を検索できませんでした');
+  },180);
+ }
+ function results(rows,preferred){
+  const size=6,pages=Math.max(1,Math.ceil(rows.length/size));
+  const index=rows.findIndex(s=>s.id===preferred);
+  page=index<0?Math.min(page,pages-1):Math.floor(index/size);
+  status((category==='all'?'すべて':category)+'　'+rows.length+'件');
+  const slice=rows.slice(page*size,page*size+size);
+  $('rtn-list').replaceChildren(...slice.map(s=>{
+   const b=btn('',()=>preview(s),'rt-native-scene');b.dataset.scene=s.id;
+   const copy=el('span','rt-copy');copy.append(el('strong','',s.title.replace('｜',' · ')),el('small','',s.targetExpression));
+   b.append(sceneIcon(s),copy);return b}));
+  $('rtn-list').scrollTop=0;
+  const prev=btn('‹ 前へ',()=>{page--;render()}),next=btn('次へ ›',()=>{page++;render()});
+  prev.disabled=page===0;next.disabled=page>=pages-1;
+  $('rtn-pages').replaceChildren(prev,el('span','',(page+1)+' / '+pages),next);
+  if(rows.length)preview(rows[index]||slice[0]);
+  else{selected=null;$('rtn-preview').replaceChildren(el('p','','該当する会話がありません。'),btn('検索をクリア',()=>{term=$('rtn-search').value='';render()}))}
  }
  function highlight(parent,t){let pos=0;for(const [a,b] of t.targetRanges||[]){parent.append(document.createTextNode(t.en.slice(pos,a)),el('mark','',t.en.slice(a,b)));pos=b}parent.append(document.createTextNode(t.en.slice(pos)))}
  async function preview(entry){
-  const token=++selection;status('会話を取得中…');
+  const token=++selection,section=$('rtn-preview');
+  for(const b of $('rtn-list').children)b.setAttribute('aria-pressed',String(b.dataset.scene===entry.id));
+  section.replaceChildren(el('p','','会話を読み込み中…'));
   try{
-   if(!manifest.packs.some(p=>p.file===entry.file))throw Error('Invalid pack');
-   if(!packCache.has(entry.file))packCache.set(entry.file,await json(entry.file));
-   const scene=packCache.get(entry.file).scenes.find(s=>s.id===entry.id);if(!scene)throw Error('Missing scene');
+   const scene=(await pack(entry.file)).get(entry.id);if(!scene)throw Error('Missing scene');
    if(token!==selection||!dialog.open)return;
-   selected=scene;status('');$('rtn-list').hidden=true;$('rtn-pages').hidden=true;
-   const section=$('rtn-preview');section.hidden=false;section.replaceChildren();
-   const head=el('div','rt-native-preview-head');head.append(btn('‹ 一覧',()=>{selected=null;render()}),el('h2','',scene.title),el('span','',scene.turns.length+' 発話'));
-   const list=el('div','rt-native-turns');
-   for(const t of scene.turns){const row=el('div','rt-native-turn '+(t.speakerId==='A'?'rt-native-a':'rt-native-b'));const en=el('p','rt-native-en');highlight(en,t);const text=el('div','');text.append(en,el('p','rt-native-ja',t.ja));row.append(el('span','rt-native-speaker',scene.roles.find(r=>r.id===t.speakerId).label),text);list.append(row)}
-   const actions=el('div','rt-native-actions');actions.append(btn('二役を通しで音読する',()=>launch(scene,'all'),'rt-native-primary'));
+   selected=scene;
+   const head=el('div','rt-head');head.append(sceneIcon(scene),el('h2','',scene.title),el('small','',scene.turns.length+'発話'));
+   const list=el('div','rt-turns');
+   for(const t of scene.turns){
+    const role=scene.roles.find(r=>r.id===t.speakerId).label;
+    const row=el('div','rt-turn rt-'+t.speakerId),en=el('p','rt-en');highlight(en,t);
+    const copy=el('div','');copy.append(en,el('p','rt-ja',t.ja));
+    const who=el('div','rt-who');who.append(avatar(scene.id,role),el('span','',role));row.append(who,copy);list.append(row);
+   }
+   const actions=el('div','rt-actions');actions.append(btn('二役を通しで音読する',()=>launch(scene,'all'),'rt-native-primary'));
    for(const role of scene.roles)actions.append(btn(role.label+'だけ音読',()=>launch(scene,role.id)));
-   const transfer=catalog.find(e=>e.level===scene.level&&e.coreSceneId!==scene.coreSceneId&&e.targetExpression.toLowerCase()===scene.targetExpression.toLowerCase());if(transfer)actions.append(btn('同じ表現を別の場面で',()=>preview(transfer)));
-   const note=el('small','rt-native-note','Copeak標準のRead・Paced・Vanish、Accuracy・WPMを利用します。片役音読は選んだ役の英文だけを採点します。');
-   section.append(head,list,actions,note);
-  }catch(err){if(token===selection)status('教材を読み込めませんでした。再度選択してください。')}
+   const related=catalog.filter(e=>e.level===level&&normalize(e.targetExpression)===normalize(scene.targetExpression));
+   const start=related.findIndex(e=>e.id===scene.id);
+   const transfer=related.slice(start+1).concat(related.slice(0,start)).find(e=>e.coreSceneId!==scene.coreSceneId);
+   if(transfer)head.append(btn('別の場面へ →',()=>{category='all';term=$('rtn-search').value=scene.targetExpression;filters();render(transfer.id)},'rt-transfer'));
+   section.replaceChildren(head,list,actions);
+   section.getAnimations?.().forEach(a=>a.cancel());
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)section.animate?.([{transform:'translateX(32px)',opacity:.5},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});
+  }catch(err){if(token===selection)section.replaceChildren(btn('会話の読み込みを再試行',()=>preview(entry)))}
  }
  function persist(lesson){
   return new Promise((resolve,reject)=>{
@@ -87,7 +157,7 @@
  }
  async function open(){
   if(typeof isMainRecording!=='undefined'&&isMainRecording){if(typeof showMsg==='function')showMsg('録音を終了してから教材を選択してください。');return}
-  mount();if(!dialog.open)dialog.showModal();if(catalog){filters();if(selected){const e=catalog.find(s=>s.id===selected.id);if(e)preview(e);else render()}else render();return}
+  mount();if(!dialog.open)dialog.showModal();if(catalog){filters();render(selected?.id);return}
   status('教材を読み込み中…');
   try{manifest=await json('manifest.json');if(manifest.catalog!=='catalog-v1.json'||!Array.isArray(manifest.packs))throw Error('Invalid manifest');catalog=await json(manifest.catalog);if(catalog.length!==manifest.totalScenes)throw Error('Invalid catalog');filters();render()}
   catch(e){status('教材一覧を取得できませんでした。閉じてもう一度開いてください。')}
@@ -103,5 +173,5 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
  }
- return {lessonFromScene,open,install};
+ return {lessonFromScene,open,install,avatar};
 });
