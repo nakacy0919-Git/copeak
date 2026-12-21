@@ -1051,6 +1051,23 @@
             const library =
                 await response.json();
 
+            // K–12 English Patterns: versioned static packs, cached by browser.
+            // A missing pack must never block the existing lesson library.
+            const patternPacks = await Promise.all(['e','j','h'].map(async level => {
+                try {
+                    const r = await fetch(`./data/english-patterns-${level}-v1.json`, { cache: 'force-cache' });
+                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                    const data = await r.json();
+                    if (!Array.isArray(data.items) || !Array.isArray(data.folders)) throw new Error('Invalid pattern pack');
+                    return data;
+                } catch (err) {
+                    console.warn('[Copeak] English Patterns pack unavailable:', level, err);
+                    return { folders: [], items: [] };
+                }
+            }));
+            library.folders = [...(library.folders || []), ...patternPacks.flatMap(p => p.folders)];
+            library.items = [...(library.items || []), ...patternPacks.flatMap(p => p.items)];
+
 
             // ==================================
             // フォルダ追加
@@ -1264,6 +1281,7 @@
                                 null,
 
 
+                            pattern: item.pattern || null,
                             scoreExclusions: globalThis.CopeakScoreExclusions.safeList(item.scoreExclusions || existing?.scoreExclusions || []),
 
                             // ----------------------
