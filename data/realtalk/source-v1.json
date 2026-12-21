@@ -1,0 +1,1737 @@
+[
+  {
+    "id": "order",
+    "category": "飲食・注文",
+    "roles": [
+      "客",
+      "店員"
+    ],
+    "fields": [
+      "item",
+      "other",
+      "size",
+      "price",
+      "need"
+    ],
+    "contexts": [
+      [
+        "カフェで注文",
+        "カフェ",
+        "hot chocolate~ホットチョコレート",
+        "tea~紅茶",
+        "small~小さいサイズ",
+        "four dollars~4ドル",
+        "without whipped cream~ホイップクリームなしで"
+      ],
+      [
+        "パン屋で注文",
+        "パン屋",
+        "a cheese sandwich~チーズサンドイッチ",
+        "a salad~サラダ",
+        "large~大きいサイズ",
+        "six dollars~6ドル",
+        "without onions~玉ねぎ抜きで"
+      ],
+      [
+        "アイスクリーム店",
+        "アイスクリーム店",
+        "chocolate ice cream~チョコレートアイス",
+        "vanilla ice cream~バニラアイス",
+        "small~小さいサイズ",
+        "three dollars~3ドル",
+        "in a cup~カップで"
+      ],
+      [
+        "映画館の売店",
+        "映画館",
+        "popcorn~ポップコーン",
+        "nachos~ナチョス",
+        "medium~中サイズ",
+        "five dollars~5ドル",
+        "without extra salt~塩の追加なしで"
+      ],
+      [
+        "フードコート",
+        "フードコート",
+        "fried rice~チャーハン",
+        "noodles~麺料理",
+        "regular~普通サイズ",
+        "eight dollars~8ドル",
+        "without chili~唐辛子抜きで"
+      ],
+      [
+        "ジュース店",
+        "ジュース店",
+        "orange juice~オレンジジュース",
+        "apple juice~リンゴジュース",
+        "large~大きいサイズ",
+        "five dollars~5ドル",
+        "without ice~氷なしで"
+      ],
+      [
+        "ピザ屋",
+        "ピザ屋",
+        "a mushroom pizza~マッシュルームピザ",
+        "a cheese pizza~チーズピザ",
+        "small~小さいサイズ",
+        "twelve dollars~12ドル",
+        "without olives~オリーブ抜きで"
+      ],
+      [
+        "スープ店",
+        "スープ店",
+        "tomato soup~トマトスープ",
+        "vegetable soup~野菜スープ",
+        "large~大きいサイズ",
+        "seven dollars~7ドル",
+        "without cream~クリームなしで"
+      ],
+      [
+        "朝食のお店",
+        "朝食店",
+        "pancakes~パンケーキ",
+        "toast~トースト",
+        "regular~普通サイズ",
+        "seven dollars~7ドル",
+        "without syrup~シロップなしで"
+      ],
+      [
+        "屋台の飲食店",
+        "屋台",
+        "a chicken wrap~チキンラップ",
+        "a vegetable wrap~野菜ラップ",
+        "regular~普通サイズ",
+        "six dollars~6ドル",
+        "without sauce~ソースなしで"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "注文する",
+        "What would you like",
+        "What would you like?|何にしますか。\n{item}, please.|{item}をお願いします。\nAnything else?|ほかに何かいりますか。\nNo, thank you.|いいえ、結構です。",
+        1
+      ],
+      [
+        "j",
+        "欲しいものを選ぶ",
+        "I'd like",
+        "What would you like?|何にしますか。\nI'd like {item}, please.|{item}をお願いします。\nWhat size would you like?|サイズはどうしますか。\n{size}, please.|{size}でお願いします。\nIs that everything?|以上でよろしいですか。\nYes, that's all.|はい、以上です。",
+        1
+      ],
+      [
+        "j",
+        "値段を聞いて注文",
+        "How much",
+        "Hi! Are you ready to order?|こんにちは。ご注文はお決まりですか。\nHow much would I pay for {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nOK. I'll have that, please.|では、それをお願いします。\nWould you like anything else?|ほかに何かいかがですか。\nNo, that's fine. Thanks.|いいえ、大丈夫です。ありがとう。",
+        1
+      ],
+      [
+        "j",
+        "売り切れへの対応",
+        "I'll have",
+        "I'd like {item}, please.|{item}をお願いします。\nI'm sorry. We're out of that today.|すみません。本日は売り切れです。\nWhat else do you have?|ほかには何がありますか。\nWe have {other}.|{other}があります。\nOK. I'll have that instead.|では、代わりにそれをお願いします。\nSure!|かしこまりました！",
+        0
+      ],
+      [
+        "h",
+        "好みを伝える",
+        "Would it be possible",
+        "Good afternoon. What can I get for you?|こんにちは。何にしましょうか。\nI'd like {item}, please.|{item}をお願いします。\nOf course. Any special requests?|もちろんです。何かご希望はありますか。\nWould it be possible to have it {need}?|{need}お願いできますか。\nLet me check with the kitchen.|調理担当に確認しますね。\nThanks. I don't mind waiting.|ありがとうございます。待っていても大丈夫です。\nYes, we can do that.|はい、ご希望どおりにできます。\nGreat. I appreciate it.|よかったです。ありがとうございます。",
+        1
+      ],
+      [
+        "h",
+        "選択肢を比較する",
+        "What would you recommend",
+        "Are you ready to order?|ご注文はお決まりですか。\nI'm deciding between {item} and {other}.|{item}と{other}で迷っています。\nBoth are popular.|どちらも人気です。\nWhat would you recommend if I'm not very hungry?|あまりお腹が空いていないなら、何がおすすめですか。\nWe can offer a smaller portion of either.|どちらも量を少なめにできます。\nThen I'll go with the first option.|では、最初のほうにします。\nCertainly. Anything to drink?|かしこまりました。お飲み物はいかがですか。\nJust water, please.|お水だけお願いします。",
+        1
+      ],
+      [
+        "h",
+        "料金を確認する",
+        "Does that include",
+        "How much would I pay for {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nDoes that include tax?|税込みですか。\nYes, it does.|はい、含まれています。\nIs there an extra charge for takeaway?|持ち帰りには追加料金がかかりますか。\nNo, the price is the same.|いいえ、料金は同じです。\nPerfect. I'd like one to go.|よかったです。1人前、持ち帰りでお願いします。\nI'll get it ready for you.|ご用意しますね。",
+        0
+      ],
+      [
+        "h",
+        "注文の間違いを伝える",
+        "I think there may be",
+        "Excuse me. I think there may be a mix-up.|すみません。注文が違うようです。\nI'm sorry. What did you order?|申し訳ありません。何をご注文されましたか。\nI ordered {item}, not {other}.|{other}ではなく、{item}を注文しました。\nLet me check your receipt.|レシートを確認します。\nHere it is.|こちらです。\nYou're right. We'll replace it.|おっしゃるとおりです。交換いたします。\nThank you. I understand these things happen.|ありがとうございます。こういうこともありますよね。\nWe appreciate your patience.|お待ちいただきありがとうございます。",
+        0
+      ],
+      [
+        "h",
+        "待ち時間を確認する",
+        "How long do you think",
+        "I'd like {item}, but I'm in a hurry.|{item}を注文したいのですが、急いでいます。\nWe're a little busy at the moment.|ただいま少し混み合っています。\nHow long do you think it will take?|どれくらいかかりそうですか。\nAbout fifteen minutes.|15分ほどです。\nIs {other} available sooner?|{other}ならもう少し早くできますか。\nYes, that should take five minutes.|はい、それなら5分ほどです。\nI'll have that instead, then.|では、代わりにそれをお願いします。\nNo problem.|かしこまりました。",
+        0
+      ],
+      [
+        "h",
+        "注文を変更する",
+        "Would you mind",
+        "Have you decided?|お決まりですか。\nYes, I'd like {item}, please.|はい、{item}をお願いします。\nSure. I'll put in your order.|かしこまりました。注文を通しますね。\nActually, would you mind changing it to {other}?|やっぱり、{other}に変更していただけますか。\nLet me see if it's too late.|まだ間に合うか確認します。\nI'm sorry for changing my mind.|気が変わってしまってすみません。\nNo worries. I've changed it for you.|大丈夫です。変更しておきました。\nThank you for being flexible.|柔軟に対応してくださってありがとうございます。",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "directions",
+    "category": "道案内・移動",
+    "roles": [
+      "道を尋ねる人",
+      "案内する人"
+    ],
+    "fields": [
+      "place",
+      "way",
+      "time",
+      "landmark",
+      "alt"
+    ],
+    "contexts": [
+      [
+        "駅への道",
+        "街中",
+        "the station~駅",
+        "Go straight and turn left.~まっすぐ進んで左に曲がってください。",
+        "five minutes~5分",
+        "the post office~郵便局",
+        "the bus stop~バス停"
+      ],
+      [
+        "図書館への道",
+        "街中",
+        "the library~図書館",
+        "Turn right at the corner.~角を右に曲がってください。",
+        "ten minutes~10分",
+        "the park~公園",
+        "the community center~地域センター"
+      ],
+      [
+        "学校の体育館",
+        "学校",
+        "the gym~体育館",
+        "Go through those doors.~あのドアを通ってください。",
+        "two minutes~2分",
+        "the school office~職員室",
+        "the main hall~大ホール"
+      ],
+      [
+        "ホテルへの道",
+        "観光地",
+        "the hotel~ホテル",
+        "Cross the street and turn right.~道を渡って右に曲がってください。",
+        "ten minutes~10分",
+        "the bank~銀行",
+        "the information center~案内所"
+      ],
+      [
+        "空港の搭乗口",
+        "空港",
+        "Gate 12~12番搭乗口",
+        "Take the escalator upstairs.~エスカレーターで上に行ってください。",
+        "eight minutes~8分",
+        "the duty-free shop~免税店",
+        "the information desk~案内カウンター"
+      ],
+      [
+        "博物館の出口",
+        "博物館",
+        "the exit~出口",
+        "Follow the green signs.~緑の案内表示に沿って進んでください。",
+        "three minutes~3分",
+        "the gift shop~ミュージアムショップ",
+        "the reception desk~受付"
+      ],
+      [
+        "公園のトイレ",
+        "公園",
+        "the restroom~トイレ",
+        "Follow this path.~この道に沿って進んでください。",
+        "four minutes~4分",
+        "the playground~遊び場",
+        "the visitor center~ビジターセンター"
+      ],
+      [
+        "駅の乗り場",
+        "鉄道駅",
+        "platform three~3番ホーム",
+        "Go down the stairs.~階段を下りてください。",
+        "three minutes~3分",
+        "the coffee shop~コーヒーショップ",
+        "the ticket office~切符売り場"
+      ],
+      [
+        "ショッピングモールの映画館",
+        "モール",
+        "the cinema~映画館",
+        "Take the elevator to the top floor.~エレベーターで最上階に行ってください。",
+        "six minutes~6分",
+        "the food court~フードコート",
+        "the information desk~案内カウンター"
+      ],
+      [
+        "大学の講義室",
+        "大学",
+        "Room 204~204号室",
+        "Go up to the second floor.~2階に上がってください。",
+        "four minutes~4分",
+        "the student lounge~学生ラウンジ",
+        "the main office~事務室"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "場所を聞く",
+        "Where is",
+        "Excuse me.|すみません。\nYes?|はい？\nWhere is {place}?|{place}はどこですか。\n{way}|{way}",
+        0
+      ],
+      [
+        "j",
+        "行き方を尋ねる",
+        "How can I get to",
+        "Excuse me. How can I get to {place}?|すみません。{place}にはどう行けばいいですか。\n{way}|{way}\nIs it far from here?|ここから遠いですか。\nNo, it's about {time} away.|いいえ、{time}くらいです。\nThank you very much.|ありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "目印を確認する",
+        "Is it near",
+        "I'm looking for {place}.|{place}を探しています。\n{way}|{way}\nIs it near {landmark}?|{landmark}の近くですか。\nYes, you can use that as a landmark.|はい、それを目印にできます。\nOK, thanks for your help.|わかりました。教えてくれてありがとう。\nNo problem.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "聞き返して確認する",
+        "Could you say that again",
+        "Where is {place}?|{place}はどこですか。\n{way}|{way}\nSorry, could you say that again?|すみません、もう一度言ってもらえますか。\nSure. {way}|もちろんです。{way}\nI see. Thank you.|わかりました。ありがとうございます。\nGlad I could help.|お役に立ててよかったです。",
+        0
+      ],
+      [
+        "h",
+        "時間に余裕があるか確認",
+        "Do you think I have enough time",
+        "Excuse me. I'm trying to find {place}.|すみません。{place}を探しています。\n{way}|{way}\nHow long does it take to get there?|そこまでどのくらいかかりますか。\nAbout {time} if you don't stop.|寄り道しなければ{time}ほどです。\nDo you think I have enough time if I need to be there in fifteen minutes?|15分後までに着きたいのですが、間に合うと思いますか。\nYou should be fine if you leave now.|今出発すれば大丈夫だと思います。\nThat's a relief. Thank you.|安心しました。ありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "案内表示を利用する",
+        "How will I know",
+        "Could you tell me how to get to {place}?|{place}への行き方を教えていただけますか。\n{way}|{way}\nHow will I know I'm going the right way?|正しい方向に進んでいるか、どう確認できますか。\nLook for {landmark}.|{landmark}を探してください。\nIs there anywhere I can ask if I get lost?|迷ったらどこかで聞けますか。\nYes, try {alt}.|はい、{alt}で聞いてみてください。\nThat's very helpful. Thanks.|とても助かります。ありがとうございます。\nHave a good day.|よい一日を。",
+        0
+      ],
+      [
+        "h",
+        "聞いた道順を復唱する",
+        "Let me make sure",
+        "I'm not familiar with this area. Where is {place}?|この辺りに詳しくありません。{place}はどこですか。\n{way}|{way}\nLet me make sure I've got that right.|正しく理解できたか確認させてください。\nOf course.|どうぞ。\nYou told me this: {way}|「{way}」とおっしゃいましたね。\nExactly. It takes about {time}.|そのとおりです。{time}ほどかかります。\nGreat, I'll follow those directions.|よかったです。その道順で行きます。\nGood luck.|気をつけて。",
+        0
+      ],
+      [
+        "h",
+        "地図を見ながら尋ねる",
+        "Could you point out",
+        "Do you have a moment? I'm looking for {place}.|少しよろしいですか。{place}を探しています。\nSure. Do you have a map?|もちろんです。地図はありますか。\nYes. Could you point out where I am?|はい。今いる場所を示してもらえますか。\nYou're right here, near {landmark}.|ここです。{landmark}の近くです。\nAnd which way should I go?|それで、どちらへ行けばいいですか。\n{way}|{way}\nI'll mark that on my map. Thanks.|地図に印を付けます。ありがとうございます。\nYou're very welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "途中の施設を確認",
+        "Is there somewhere",
+        "Excuse me. I need to get to {place}.|すみません。{place}に行きたいのですが。\n{way}|{way}\nIs there somewhere nearby where I can ask for help if necessary?|必要なら、近くで助けを求められる場所はありますか。\nYou can try {alt}.|{alt}で聞いてみてください。\nIs that easy to find?|見つけやすいですか。\nYes. Look for the signs.|はい。案内表示を探してください。\nThanks. I'll keep that in mind.|ありがとうございます。覚えておきます。\nNo problem.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "移動に配慮した案内",
+        "Is there another way",
+        "Could you show me the way to {place}?|{place}への道を教えてもらえますか。\n{way}|{way}\nIs there another way that's easier for someone carrying a heavy bag?|重い荷物を持っていても移動しやすい別の道はありますか。\nI'm not sure, to be honest.|正直なところ、よくわかりません。\nDo you know where I could ask?|どこで聞けばいいかわかりますか。\nTry {alt}. They may be able to help.|{alt}で聞いてみてください。力になってくれるかもしれません。\nThanks for pointing me in the right direction.|案内してくださってありがとうございます。\nHappy to help.|お役に立ててよかったです。",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "invite",
+    "category": "友達・誘い・予定",
+    "roles": [
+      "友達A",
+      "友達B"
+    ],
+    "fields": [
+      "activity",
+      "day",
+      "time",
+      "location",
+      "alternative"
+    ],
+    "contexts": [
+      [
+        "放課後のサッカー",
+        "学校",
+        "play soccer~サッカーをする",
+        "Friday~金曜日",
+        "four~4時",
+        "the school field~学校のグラウンド",
+        "Saturday~土曜日"
+      ],
+      [
+        "映画へ誘う",
+        "学校",
+        "watch a movie~映画を見る",
+        "Saturday~土曜日",
+        "two~2時",
+        "the cinema~映画館",
+        "Sunday~日曜日"
+      ],
+      [
+        "公園で散歩",
+        "公園",
+        "go for a walk~散歩する",
+        "Sunday~日曜日",
+        "ten~10時",
+        "the park entrance~公園の入口",
+        "Saturday~土曜日"
+      ],
+      [
+        "図書館で勉強",
+        "学校",
+        "study together~一緒に勉強する",
+        "Tuesday~火曜日",
+        "four~4時",
+        "the library~図書館",
+        "Wednesday~水曜日"
+      ],
+      [
+        "買い物へ誘う",
+        "街中",
+        "go shopping~買い物に行く",
+        "Saturday~土曜日",
+        "eleven~11時",
+        "the station~駅",
+        "Sunday~日曜日"
+      ],
+      [
+        "美術館へ誘う",
+        "学校",
+        "visit an art museum~美術館に行く",
+        "Sunday~日曜日",
+        "one~1時",
+        "the museum entrance~美術館の入口",
+        "Saturday~土曜日"
+      ],
+      [
+        "ゲームで遊ぶ",
+        "家庭",
+        "play a board game~ボードゲームをする",
+        "Friday~金曜日",
+        "five~5時",
+        "my house~私の家",
+        "Saturday~土曜日"
+      ],
+      [
+        "ランチに誘う",
+        "街中",
+        "have lunch together~一緒に昼食を取る",
+        "Saturday~土曜日",
+        "twelve~12時",
+        "the station~駅",
+        "Sunday~日曜日"
+      ],
+      [
+        "バスケットボール",
+        "学校",
+        "play basketball~バスケットボールをする",
+        "Wednesday~水曜日",
+        "four~4時",
+        "the gym~体育館",
+        "Thursday~木曜日"
+      ],
+      [
+        "写真を撮りに行く",
+        "公園",
+        "take some photos~写真を撮る",
+        "Sunday~日曜日",
+        "nine~9時",
+        "the park entrance~公園の入口",
+        "Saturday~土曜日"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "友達を誘う",
+        "Let's",
+        "Let's {activity}.|{activity}のはどう？\nSounds good!|いいね！\nOn {day}?|{day}？\nOK!|いいよ！",
+        0
+      ],
+      [
+        "j",
+        "予定を決める",
+        "Do you want to",
+        "Do you want to {activity} on {day}?|{day}に{activity}のはどう？\nSure! What time?|いいよ！何時？\nHow about {time}?|{time}はどう？\nThat works for me.|その時間で大丈夫だよ。\nSee you then!|じゃあ、そのときにね！\nSee you!|またね！",
+        0
+      ],
+      [
+        "j",
+        "別の日を提案する",
+        "How about",
+        "Would you like to {activity} on {day}?|{day}に{activity}のはどう？\nI'd love to, but I'm busy that day.|ぜひ行きたいけど、その日は忙しいんだ。\nHow about {alternative}?|{alternative}はどう？\nThat sounds good.|いいね。\nLet's meet at {time}.|{time}に会おう。\nOK. See you then.|わかった。またね。",
+        0
+      ],
+      [
+        "j",
+        "待ち合わせ場所を決める",
+        "Where shall we meet",
+        "Are we going to {activity} on {day}?|{day}に{activity}予定だよね？\nYes, that's right.|うん、そうだよ。\nWhere shall we meet?|どこで待ち合わせしようか。\nLet's meet at {location}.|{location}で会おう。\nWhat time should I be there?|何時に行けばいい？\n{time} is fine.|{time}でいいよ。",
+        0
+      ],
+      [
+        "h",
+        "相手の予定を尊重する",
+        "Would you be up for",
+        "Would you be up for getting together to {activity} on {day}?|{day}に{activity}のはどう？\nI'd love to, but I've got quite a lot to do.|ぜひそうしたいけど、やることがたくさんあるんだ。\nNo pressure. Would {alternative} be better?|無理しなくていいよ。{alternative}のほうがいい？\nActually, that would be much better.|実は、そのほうがずっと都合がいいよ。\nShall we meet at {time}?|{time}に会おうか。\nYes, let's do that.|うん、そうしよう。\nGreat. I'll send you a message beforehand.|よかった。前もってメッセージを送るね。\nThanks for being understanding.|事情をわかってくれてありがとう。",
+        0
+      ],
+      [
+        "h",
+        "予定の変更を調整する",
+        "Would it be all right",
+        "Are we still planning to {activity} on {day}?|まだ{day}に{activity}予定だよね？\nActually, something came up.|実は、急な用事ができたんだ。\nOh, I see. Would it be all right to move it to {alternative}?|そっか。{alternative}に変更しても大丈夫？\nThat should work. I'm sorry about the change.|大丈夫だと思う。変更してごめんね。\nDon't worry about it. Shall we keep the same time?|気にしないで。同じ時間にする？\nYes, {time} is fine.|うん、{time}で大丈夫。\nI'll update my calendar.|予定表を更新しておくね。\nThanks. I'm looking forward to it.|ありがとう。楽しみにしているよ。",
+        0
+      ],
+      [
+        "h",
+        "集合場所の相談",
+        "Would it make sense",
+        "We're going to {activity} on {day}, right?|{day}に{activity}予定だよね？\nYes. Have you decided where to meet?|うん。待ち合わせ場所は決めた？\nWould it make sense to meet at {location}?|{location}で会うのがよさそうかな？\nThat sounds like a convenient spot.|便利な場所だね。\nShall we aim for {time}?|{time}を目安にしようか。\nYes. I'll let you know if I'm running late.|うん。遅れそうなら連絡するね。\nI'll do the same.|私もそうするね。\nPerfect. See you then.|よし。じゃあ、そのときにね。",
+        0
+      ],
+      [
+        "h",
+        "誘いを丁寧に断る",
+        "I really appreciate",
+        "We're thinking of getting together to {activity} on {day}.|{day}に集まって{activity}ことを考えているんだ。\nThat sounds fun, but I can't make it that day.|楽しそうだけど、その日は行けないんだ。\nThat's too bad. Would {alternative} work?|残念だね。{alternative}なら都合はどう？\nI'm afraid I'm busy then as well.|残念だけど、その日も忙しいんだ。\nNo worries. There's always next time.|気にしないで。また次の機会があるよ。\nI really appreciate the invitation.|誘ってくれて本当にありがとう。\nI'll invite you again.|また誘うね。\nPlease do!|ぜひ！",
+        0
+      ],
+      [
+        "h",
+        "予定の詳細を再確認",
+        "Just to make sure",
+        "I'm looking forward to getting together to {activity}.|{activity}のを楽しみにしているよ。\nMe too!|私も！\nJust to make sure, we're meeting on {day}, right?|念のためだけど、会うのは{day}だよね？\nYes, at {time}.|うん、{time}だよ。\nAnd we're meeting at {location}?|それで、待ち合わせは{location}？\nExactly.|そのとおり。\nGreat. I'll send a message when I arrive.|よし。着いたらメッセージを送るね。\nSounds good.|いいね。",
+        0
+      ],
+      [
+        "h",
+        "友人にも声をかける",
+        "Would you mind if",
+        "Are you interested in getting together to {activity} on {day}?|{day}に集まって{activity}のはどう？\nDefinitely. Shall we invite anyone else?|ぜひ。ほかにも誰か誘う？\nWould you mind if I asked one of my classmates?|クラスメートを1人誘ってもいい？\nNot at all. The more, the merrier.|もちろん。人数が多いほうが楽しいよ。\nI'll ask them if they can come at {time}.|{time}に来られるか聞いてみるね。\nGreat. Let's meet at {location}.|いいね。{location}で会おう。\nI'll pass on the details.|詳しいことを伝えておくね。\nThanks for organizing it.|準備してくれてありがとう。",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "request",
+    "category": "学校・家庭・お願い",
+    "roles": [
+      "お願いする人",
+      "相手"
+    ],
+    "fields": [
+      "action",
+      "reason",
+      "later"
+    ],
+    "contexts": [
+      [
+        "鉛筆を借りる",
+        "教室",
+        "lend me a pencil~鉛筆を貸して",
+        "I forgot mine.~自分のを忘れたんだ。",
+        "after this class~この授業のあと"
+      ],
+      [
+        "ドアを開けてもらう",
+        "学校",
+        "open the door for me~ドアを開けて",
+        "My hands are full.~両手がふさがっているんだ。",
+        "in a minute~1分後"
+      ],
+      [
+        "写真を撮ってもらう",
+        "観光地",
+        "take a photo of us~私たちの写真を撮って",
+        "We want to remember today.~今日の思い出を残したいんだ。",
+        "in a minute~1分後"
+      ],
+      [
+        "宿題を確認する",
+        "学校",
+        "check my homework~宿題を確認して",
+        "I'm not sure about my answers.~答えに自信がないんだ。",
+        "after school~放課後"
+      ],
+      [
+        "単語を説明してもらう",
+        "教室",
+        "explain this word~この単語を説明して",
+        "I don't know what it means.~意味がわからないんだ。",
+        "after class~授業のあと"
+      ],
+      [
+        "荷物を運ぶ",
+        "家庭",
+        "help me with these bags~この荷物を運ぶのを手伝って",
+        "They're heavy.~重いんだ。",
+        "in a minute~1分後"
+      ],
+      [
+        "パソコン操作の手助け",
+        "学校",
+        "show me how to save this file~このファイルの保存方法を教えて",
+        "I'm new to this program.~このソフトを使い始めたばかりなんだ。",
+        "after class~授業のあと"
+      ],
+      [
+        "窓を閉める",
+        "教室",
+        "close the window~窓を閉めて",
+        "It's getting cold.~寒くなってきたんだ。",
+        "in a minute~1分後"
+      ],
+      [
+        "発表練習に付き合う",
+        "学校",
+        "listen to my presentation~私の発表を聞いて",
+        "I want to practice.~練習したいんだ。",
+        "after school~放課後"
+      ],
+      [
+        "片付けを頼む",
+        "家庭",
+        "help me clean up~片付けを手伝って",
+        "There's a lot to do.~やることがたくさんあるんだ。",
+        "after lunch~昼食のあと"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "お願いする",
+        "Can you",
+        "Can you {action}?|{action}くれる？\nSure.|いいよ。\nThank you!|ありがとう！\nNo problem.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "事情を説明する",
+        "Could you",
+        "Could you {action}, please?|{action}もらえますか。\nSure. What's the matter?|いいですよ。どうしましたか。\n{reason}|{reason}\nI see. I'll help you.|そっか。手伝うよ。\nThanks a lot.|本当にありがとう。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "あとでお願いする",
+        "Could you",
+        "Could you {action}?|{action}もらえる？\nI'm busy right now.|今は忙しいんだ。\nHow about {later}?|{later}はどう？\nSure, that's fine.|うん、それなら大丈夫。\nThank you.|ありがとう。\nNo problem.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "助けを申し出る",
+        "Do you need",
+        "Do you need any help?|何か手伝おうか。\nYes. Could you {action}?|うん。{action}もらえる？\nOf course.|もちろん。\n{reason}|{reason}\nDon't worry about it.|心配しないで。\nI really appreciate it.|本当に助かるよ。",
+        1
+      ],
+      [
+        "h",
+        "相手の都合に配慮する",
+        "If you have a moment",
+        "If you have a moment, could you {action}?|時間があれば、{action}もらえますか。\nSure, is it urgent?|いいですよ。急ぎですか。\nNot particularly. {reason}|それほどではありません。{reason}\nAll right. Can it wait a little?|わかりました。少し待てますか。\nOf course. Whenever you're free is fine.|もちろんです。お時間のあるときで大丈夫です。\nI'll be with you shortly.|すぐに対応しますね。\nThank you for your time.|お時間を取ってくださってありがとうございます。\nHappy to help.|お役に立ててよかったです。",
+        0
+      ],
+      [
+        "h",
+        "頼みを断られた場合",
+        "Is there anyone else",
+        "Would you be able to {action}?|{action}もらえそうですか。\nI'm sorry, I'm tied up right now.|すみません。今は手が離せないんです。\nNo worries. {reason}|大丈夫です。{reason}\nI can see why you need help.|助けが必要な理由はわかりました。\nIs there anyone else I could ask?|ほかに頼める人はいますか。\nPerhaps someone nearby can help.|近くにいる人が助けてくれるかもしれません。\nThanks. I'll ask around.|ありがとうございます。聞いて回ってみます。\nI hope you find someone.|誰か見つかるといいですね。",
+        0
+      ],
+      [
+        "h",
+        "依頼の時間を交渉する",
+        "Would it be convenient",
+        "I was wondering if you could {action}.|{action}もらえないかと思って。\nI'd be happy to, but I'm busy at the moment.|喜んで力になるけど、今は忙しいんだ。\nWould it be convenient for you {later}?|{later}なら都合がいい？\nYes, that should be fine.|うん、大丈夫だと思う。\nGreat. I'll check with you then.|よかった。そのときにまた確認するね。\nThanks for waiting.|待ってくれてありがとう。\nNo problem. {reason}|大丈夫。{reason}\nAll right, see you then.|わかった。またそのときにね。",
+        0
+      ],
+      [
+        "h",
+        "頼みの理由を詳しく伝える",
+        "The reason I'm asking is",
+        "Could I ask you to {action}?|{action}もらえますか。\nCertainly. Is there a problem?|もちろんです。何か問題がありますか。\nThe reason I'm asking is that I could use a little help.|少し手助けが必要なのでお願いしているんです。\nI see. What happened?|なるほど。どうしたんですか。\n{reason}|{reason}\nAll right. Let's work something out.|わかりました。何とかしましょう。\nThat's very kind of you.|ご親切にありがとうございます。\nDon't mention it.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "無理なら断ってよいと伝える",
+        "Please don't feel obliged",
+        "Could you {action} if you have time?|時間があれば、{action}もらえる？\nI'll see what I can do.|できるかどうか考えてみるね。\nPlease don't feel obliged if you're busy.|忙しいなら無理しないでね。\nThat's kind of you. I think I can help.|ありがとう。力になれそうだよ。\nWould {later} be OK?|{later}で大丈夫？\nYes, that works for me.|うん、それで大丈夫。\nThanks. I really appreciate it.|ありがとう。本当に助かるよ。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "助けのお礼とお返し",
+        "Is there anything I can do",
+        "Thanks for offering to help.|手伝うと言ってくれてありがとう。\nOf course. What do you need?|もちろん。何が必要なの？\nCould you {action}?|{action}くれる？\nSure, I can do that.|うん、できるよ。\n{reason}|{reason}\nI'm glad I can help.|役に立ててうれしいよ。\nIs there anything I can do for you in return?|お返しに何かできることはある？\nThat's very kind, but there's no need.|優しいね。でも大丈夫だよ。",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "shop",
+    "category": "買い物・商品選び",
+    "roles": [
+      "客",
+      "販売員"
+    ],
+    "fields": [
+      "item",
+      "color",
+      "other",
+      "price",
+      "use"
+    ],
+    "contexts": [
+      [
+        "Tシャツを選ぶ",
+        "衣料品店",
+        "this T-shirt~このTシャツ",
+        "blue~青",
+        "black~黒",
+        "twenty dollars~20ドル",
+        "everyday wear~普段着"
+      ],
+      [
+        "かばんを探す",
+        "かばん店",
+        "this backpack~このリュック",
+        "green~緑",
+        "gray~グレー",
+        "forty dollars~40ドル",
+        "school~通学"
+      ],
+      [
+        "ノートを選ぶ",
+        "文房具店",
+        "this notebook~このノート",
+        "pink~ピンク",
+        "blue~青",
+        "five dollars~5ドル",
+        "taking notes~ノートを取ること"
+      ],
+      [
+        "水筒を買う",
+        "雑貨店",
+        "this water bottle~この水筒",
+        "silver~銀色",
+        "white~白",
+        "fifteen dollars~15ドル",
+        "sports~スポーツ"
+      ],
+      [
+        "傘を選ぶ",
+        "雑貨店",
+        "this umbrella~この傘",
+        "yellow~黄色",
+        "navy~紺",
+        "twelve dollars~12ドル",
+        "rainy days~雨の日"
+      ],
+      [
+        "帽子を買う",
+        "衣料品店",
+        "this cap~この帽子",
+        "red~赤",
+        "black~黒",
+        "eighteen dollars~18ドル",
+        "outdoor activities~屋外活動"
+      ],
+      [
+        "靴下を選ぶ",
+        "衣料品店",
+        "this pair of socks~この靴下",
+        "white~白",
+        "gray~グレー",
+        "eight dollars~8ドル",
+        "walking~散歩"
+      ],
+      [
+        "ペンケースを買う",
+        "文房具店",
+        "this pencil case~このペンケース",
+        "purple~紫",
+        "green~緑",
+        "ten dollars~10ドル",
+        "school~学校"
+      ],
+      [
+        "マグカップを選ぶ",
+        "雑貨店",
+        "this mug~このマグカップ",
+        "white~白",
+        "brown~茶色",
+        "nine dollars~9ドル",
+        "drinking tea~お茶を飲むこと"
+      ],
+      [
+        "スカーフを選ぶ",
+        "衣料品店",
+        "this scarf~このスカーフ",
+        "blue~青",
+        "red~赤",
+        "twenty-five dollars~25ドル",
+        "cold weather~寒い日"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "値段を聞く",
+        "How much",
+        "How much is {item}?|{item}はいくらですか。\n{price}.|{price}です。\nOK. I'll take it.|わかりました。これを買います。\nThank you!|ありがとうございます！",
+        0
+      ],
+      [
+        "j",
+        "色を指定する",
+        "Do you have",
+        "Do you have {item} in {color}?|{item}は{color}がありますか。\nYes, we do.|はい、あります。\nHow much is it?|いくらですか。\nIt's {price}.|{price}です。\nGreat. I'll take it.|いいですね。それをください。\nThank you.|ありがとうございます。",
+        0
+      ],
+      [
+        "j",
+        "別の色を選ぶ",
+        "How about",
+        "I'd like {item} in {color}.|{item}の{color}が欲しいです。\nSorry, that color is sold out.|すみません。その色は売り切れです。\nDo you have another color?|ほかの色はありますか。\nHow about {other}?|{other}はいかがですか。\nThat's nice. I'll take it.|いいですね。それをください。\nCertainly.|かしこまりました。",
+        0
+      ],
+      [
+        "j",
+        "支払い方法を確認する",
+        "Can I pay",
+        "How much is {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nCan I pay by card?|カードで払えますか。\nYes, you can.|はい、払えます。\nOK, I'll take it.|では、それをください。\nThank you.|ありがとうございます。",
+        0
+      ],
+      [
+        "h",
+        "目的に適しているか聞く",
+        "Would you recommend",
+        "I'm interested in {item}.|{item}が気になっています。\nWhat do you plan to use it for?|どんな用途で使いますか。\nMainly for {use}.|主に{use}です。\nI see. We have several options.|なるほど。いくつか選択肢があります。\nWould you recommend this one?|これがおすすめですか。\nYes, it's a popular choice.|はい、人気の商品です。\nCould I take a closer look?|もう少しよく見てもいいですか。\nOf course.|もちろんです。",
+        0
+      ],
+      [
+        "h",
+        "予算内の商品を探す",
+        "Is there anything similar",
+        "How much is {item}?|{item}はいくらですか。\nIt's {price}.|{price}です。\nThat's a little more than I planned to spend.|予定していた予算を少し超えています。\nI understand.|承知しました。\nIs there anything similar at a lower price?|似た商品でもっと安いものはありますか。\nYes, let me show you some alternatives.|はい、別の商品をご紹介します。\nThat would be helpful.|助かります。\nRight this way.|こちらへどうぞ。",
+        0
+      ],
+      [
+        "h",
+        "在庫を確認する",
+        "Do you happen to have",
+        "Do you happen to have {item} in {color}?|もしかして{item}の{color}はありますか。\nLet me check. I'm afraid we're out of that color.|確認しますね。申し訳ありません、その色は在庫切れです。\nWill you be getting any more in stock?|再入荷しますか。\nWe're expecting a delivery next week.|来週納品予定です。\nCould I come back then?|そのときにまた来てもいいですか。\nOf course. We also have it in {other} now.|もちろんです。今なら{other}もあります。\nThanks. I'll think about it.|ありがとうございます。考えてみます。\nTake your time.|ごゆっくりどうぞ。",
+        0
+      ],
+      [
+        "h",
+        "返品条件を尋ねる",
+        "What is your return policy",
+        "I'm thinking of buying {item} as a gift.|贈り物に{item}を買おうと思っています。\nThat's a nice choice.|いい選択ですね。\nWhat is your return policy if the recipient wants another color?|相手が別の色を希望した場合、返品についての決まりはどうなっていますか。\nIn that case, an exchange may be possible.|その場合は交換できることがあります。\nAre there any conditions I should know about?|知っておくべき条件はありますか。\nKeep the receipt and check the exchange period here.|レシートを保管し、こちらの交換期限を確認してください。\nThanks. That's useful to know.|ありがとうございます。参考になります。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "贈り物を相談する",
+        "I'm looking for",
+        "I'm looking for a gift for a friend.|友達への贈り物を探しています。\nWhat kind of things does your friend like?|ご友人はどんなものが好きですか。\nI think {item} might be a good choice.|{item}がいいかもしれません。\nWe have it in {color} and {other}.|{color}と{other}があります。\nWhich would you say is more popular?|どちらのほうが人気だと思いますか。\nBoth sell well. It depends on their taste.|どちらもよく売れます。好みによりますね。\nI'll go with {color}, then.|では、{color}にします。\nCertainly.|かしこまりました。",
+        0
+      ],
+      [
+        "h",
+        "購入前に考える時間を取る",
+        "I'd like to think it over",
+        "Can I help you with anything?|何かお探しですか。\nI'm considering {item}.|{item}を買おうか考えています。\nIt's {price}, and we have several colors.|{price}で、何色かあります。\nI'm comparing a few options.|いくつか候補を比べているところです。\nOf course. Do you have any questions?|もちろんです。何か質問はありますか。\nNot right now. I'd like to think it over.|今は大丈夫です。少し考えたいです。\nNo problem. Let me know if you need help.|承知しました。必要でしたらお声がけください。\nThank you.|ありがとうございます。",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "lost",
+    "category": "忘れ物・トラブル",
+    "roles": [
+      "探す人",
+      "係員・友人"
+    ],
+    "fields": [
+      "item",
+      "where",
+      "detail",
+      "time"
+    ],
+    "contexts": [
+      [
+        "水筒の忘れ物",
+        "学校",
+        "water bottle~水筒",
+        "the gym~体育館",
+        "It's blue.~青色です。",
+        "this morning~今朝"
+      ],
+      [
+        "傘の忘れ物",
+        "駅",
+        "umbrella~傘",
+        "the waiting area~待合スペース",
+        "It's black.~黒色です。",
+        "an hour ago~1時間前"
+      ],
+      [
+        "かばんの忘れ物",
+        "カフェ",
+        "bag~かばん",
+        "the cafe~カフェ",
+        "It's small and green.~小さくて緑色です。",
+        "after lunch~昼食後"
+      ],
+      [
+        "ノートをなくす",
+        "学校",
+        "notebook~ノート",
+        "the classroom~教室",
+        "It has a red cover.~表紙が赤です。",
+        "yesterday~昨日"
+      ],
+      [
+        "帽子をなくす",
+        "公園",
+        "cap~帽子",
+        "the playground~遊び場",
+        "It's white.~白色です。",
+        "this afternoon~今日の午後"
+      ],
+      [
+        "本をなくす",
+        "図書館",
+        "book~本",
+        "the reading room~閲覧室",
+        "It has a yellow cover.~表紙が黄色です。",
+        "yesterday~昨日"
+      ],
+      [
+        "バス停の忘れ物",
+        "バス停",
+        "pair of gloves~手袋",
+        "the bus stop~バス停",
+        "They're dark gray.~濃いグレーです。",
+        "this morning~今朝"
+      ],
+      [
+        "ペンケースの忘れ物",
+        "学校",
+        "pencil case~ペンケース",
+        "the library~図書館",
+        "It's purple.~紫色です。",
+        "after school yesterday~昨日の放課後"
+      ],
+      [
+        "スカーフの忘れ物",
+        "映画館",
+        "scarf~スカーフ",
+        "the cinema~映画館",
+        "It's red and white.~赤と白です。",
+        "last night~昨晩"
+      ],
+      [
+        "鍵をなくす",
+        "地域センター",
+        "set of keys~鍵の束",
+        "the community center~地域センター",
+        "It has a yellow key ring.~黄色のキーホルダーが付いています。",
+        "this afternoon~今日の午後"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "忘れ物を探す",
+        "Where is",
+        "Where is my {item}?|私の{item}はどこ？\nI don't know.|わからないよ。\nCan you help me?|手伝ってくれる？\nSure.|いいよ。",
+        0
+      ],
+      [
+        "j",
+        "なくした物を説明する",
+        "I lost",
+        "Excuse me. I lost my {item}.|すみません。{item}をなくしました。\nWhat does it look like?|どんなものですか。\n{detail}|{detail}\nWhere did you last have it?|最後にどこで持っていましたか。\nAt {where}.|{where}です。\nLet's check there.|そこで確認しましょう。",
+        0
+      ],
+      [
+        "j",
+        "時間を伝える",
+        "I think I left",
+        "I think I left my {item} at {where}.|{where}に{item}を忘れたと思います。\nWhen was that?|いつですか。\nIt was {time}.|{time}です。\nOK. Let me check.|わかりました。確認しますね。\nThank you for your help.|助けてくださってありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "見つかった物を確認する",
+        "Is this",
+        "I'm looking for my {item}.|{item}を探しています。\nCan you describe it?|特徴を教えてもらえますか。\n{detail}|{detail}\nIs this yours?|これはあなたのものですか。\nYes, it is! Thank you.|はい、そうです！ありがとうございます。\nI'm glad we found it.|見つかってよかったです。",
+        0
+      ],
+      [
+        "h",
+        "遺失物の情報を伝える",
+        "I'd like to report",
+        "I'd like to report that my {item} is missing.|{item}をなくしたことを届け出たいのですが。\nWhen did you last see it?|最後に見たのはいつですか。\nI think it was {time}, at {where}.|{time}、{where}だったと思います。\nCould you describe it for me?|特徴を教えていただけますか。\n{detail}|{detail}\nThank you. I'll check our lost property.|ありがとうございます。遺失物を確認いたします。\nI appreciate your help.|ご協力ありがとうございます。\nI'll let you know what I find.|確認結果をお伝えします。",
+        0
+      ],
+      [
+        "h",
+        "見つからないときの対応",
+        "What should I do",
+        "I'm trying to find my {item}.|{item}を探しています。\nHave you checked {where}?|{where}は確認しましたか。\nYes, but I couldn't find it there.|はい。でも見つかりませんでした。\nYou could try the lost and found.|忘れ物窓口に聞いてみてください。\nWhat should I do if they don't have it?|そこにもなければどうすればいいですか。\nAsk how you can leave a notice about the missing item.|紛失物の情報をどう残せるか尋ねてください。\nThat makes sense. Thank you.|なるほど。ありがとうございます。\nI hope you find it soon.|早く見つかるといいですね。",
+        0
+      ],
+      [
+        "h",
+        "所有物の特徴を確認",
+        "How can I confirm",
+        "Someone said you may have found my {item}.|誰かが{item}を見つけたと聞きました。\nYes, we have a few similar items.|はい、似たものがいくつかあります。\nHow can I confirm which one is mine?|どれが自分のものか、どう確認できますか。\nCould you tell me what yours looks like?|どんなものか教えていただけますか。\n{detail}|{detail}\nAll right. Let's compare it with the items we have.|わかりました。こちらの品と比べてみましょう。\nThank you. I hope it's here.|ありがとうございます。あるといいのですが。\nLet's have a look.|確認してみましょう。",
+        0
+      ],
+      [
+        "h",
+        "帰宅後に紛失に気付く",
+        "I didn't realize",
+        "I didn't realize until I got home that my {item} was missing.|帰宅するまで{item}がないことに気付きませんでした。\nDo you remember where you had it?|持っていた場所を覚えていますか。\nI was at {where} {time}.|{time}に{where}にいました。\nHave you contacted that place?|そこに連絡しましたか。\nNot yet. I wanted to check what to do first.|まだです。まず何をすべきか確認したくて。\nContact them and give a description of the item.|そこに連絡して、品物の特徴を伝えてください。\nThat's a good idea. Thank you.|いい考えですね。ありがとうございます。\nI hope it turns up.|見つかるといいですね。",
+        0
+      ],
+      [
+        "h",
+        "後で連絡する方法を確認",
+        "Would it be possible",
+        "I'm looking for my {item}.|{item}を探しています。\nI'm afraid we haven't found anything matching that description yet.|申し訳ありません。まだ該当する品は見つかっていません。\nWould it be possible to check again later?|あとでもう一度確認してもいいですか。\nYes. Please contact the lost and found later today.|はい。今日のうちに忘れ物窓口へお問い合わせください。\nIs there anything else I should tell them?|ほかに伝えておくことはありますか。\nMention where and when you last had it.|最後に持っていた場所と時間を伝えてください。\nI was at {where} {time}. I'll tell them that.|{time}に{where}にいました。それを伝えます。\nThat should help.|それが手がかりになると思います。",
+        0
+      ],
+      [
+        "h",
+        "拾った物を届ける",
+        "Where should I take",
+        "I found someone's {item} at {where}.|{where}で誰かの{item}を見つけました。\nThank you for letting us know.|知らせてくださってありがとうございます。\nWhere should I take it?|どこに届ければいいですか。\nYou can bring it to the lost and found.|忘れ物窓口に届けてください。\n{detail}|{detail}\nThat's helpful. When did you find it?|参考になります。いつ見つけましたか。\nI found it {time}.|{time}に見つけました。\nWe'll record those details. Thank you.|その情報を記録します。ありがとうございます。",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "schedule",
+    "category": "予約・時間調整",
+    "roles": [
+      "予約する人",
+      "受付担当"
+    ],
+    "fields": [
+      "event",
+      "day",
+      "time",
+      "otherday",
+      "othertime"
+    ],
+    "contexts": [
+      [
+        "図書館の学習室",
+        "図書館",
+        "a study room~学習室",
+        "Monday~月曜日",
+        "three~3時",
+        "Tuesday~火曜日",
+        "four~4時"
+      ],
+      [
+        "英会話レッスン",
+        "語学教室",
+        "an English lesson~英会話レッスン",
+        "Wednesday~水曜日",
+        "five~5時",
+        "Thursday~木曜日",
+        "six~6時"
+      ],
+      [
+        "歯科検診",
+        "歯科医院",
+        "a dental checkup~歯科検診",
+        "Tuesday~火曜日",
+        "ten~10時",
+        "Friday~金曜日",
+        "eleven~11時"
+      ],
+      [
+        "スポーツコート",
+        "運動施設",
+        "a tennis court~テニスコート",
+        "Saturday~土曜日",
+        "two~2時",
+        "Sunday~日曜日",
+        "three~3時"
+      ],
+      [
+        "料理教室",
+        "地域施設",
+        "a cooking class~料理教室",
+        "Sunday~日曜日",
+        "ten~10時",
+        "Saturday~土曜日",
+        "eleven~11時"
+      ],
+      [
+        "楽器の練習室",
+        "音楽施設",
+        "a practice room~練習室",
+        "Friday~金曜日",
+        "four~4時",
+        "Saturday~土曜日",
+        "five~5時"
+      ],
+      [
+        "美容室",
+        "美容室",
+        "a haircut~散髪",
+        "Saturday~土曜日",
+        "ten~10時",
+        "Sunday~日曜日",
+        "eleven~11時"
+      ],
+      [
+        "博物館ツアー",
+        "博物館",
+        "a guided tour~ガイドツアー",
+        "Sunday~日曜日",
+        "two~2時",
+        "Saturday~土曜日",
+        "three~3時"
+      ],
+      [
+        "オンライン学習相談",
+        "学習施設",
+        "an online tutoring session~オンライン学習相談",
+        "Thursday~木曜日",
+        "five~5時",
+        "Friday~金曜日",
+        "six~6時"
+      ],
+      [
+        "写真撮影",
+        "写真館",
+        "a photo session~写真撮影",
+        "Saturday~土曜日",
+        "one~1時",
+        "Sunday~日曜日",
+        "two~2時"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "時間を尋ねる",
+        "What time",
+        "What time can I come for {event}?|{event}は何時に来ればいいですか。\nAt {time}.|{time}です。\nThank you.|ありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "予約を入れる",
+        "I'd like to book",
+        "I'd like to book {event}.|{event}を予約したいです。\nWhich day would you like?|何曜日がよろしいですか。\n{day}, please.|{day}でお願いします。\nHow about {time}?|{time}はいかがですか。\nThat's fine. Thank you.|大丈夫です。ありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "空き時間を確認する",
+        "Is there a slot",
+        "Is there a slot for {event} on {day}?|{day}に{event}の空きはありますか。\nSorry, we're fully booked.|すみません。予約でいっぱいです。\nHow about {otherday}?|{otherday}はどうですか。\nWe have a slot at {othertime}.|{othertime}に空きがあります。\nThat works for me.|その時間で大丈夫です。\nGreat. I'll book it for you.|かしこまりました。予約しますね。",
+        0
+      ],
+      [
+        "j",
+        "予約の変更を頼む",
+        "Can I change",
+        "Can I change my booking for {event}?|{event}の予約を変更できますか。\nOf course. When is it now?|もちろんです。今の予約はいつですか。\nOn {day} at {time}.|{day}の{time}です。\nWould {otherday} at {othertime} work?|{otherday}の{othertime}はいかがですか。\nYes, thank you.|はい、ありがとうございます。\nI've changed it for you.|変更しました。",
+        0
+      ],
+      [
+        "h",
+        "予約の希望を伝える",
+        "Would there be any availability",
+        "Good morning. I'd like to book {event}.|おはようございます。{event}を予約したいです。\nCertainly. Do you have a preferred date?|承知しました。ご希望の日はありますか。\nWould there be any availability on {day}?|{day}に空きはございますか。\nYes, at {time}.|はい、{time}に空いています。\nThat would be ideal. Do I need to bring anything?|ちょうどいいです。何か持参するものはありますか。\nI'll send you the details when the booking is confirmed.|予約確定後に詳細をお送りします。\nThank you. That sounds good.|ありがとうございます。お願いします。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "都合のよい別枠を探す",
+        "Is there any chance",
+        "I'd like to book {event} on {day}.|{day}に{event}を予約したいです。\nWe only have a slot at {time}.|{time}の枠しか空いていません。\nI'm afraid that time doesn't work for me.|残念ですが、その時間は都合が悪いです。\nWe could offer you {otherday} at {othertime}.|{otherday}の{othertime}ならご案内できます。\nIs there any chance of a cancellation on {day}?|{day}にキャンセルが出る可能性はありますか。\nIt's possible, but we can't guarantee one.|可能性はありますが、確約はできません。\nI'll take the other slot to be safe.|確実にするため、別の枠を取ります。\nCertainly.|かしこまりました。",
+        0
+      ],
+      [
+        "h",
+        "予約の確認をする",
+        "Could you confirm",
+        "I'm calling about my booking for {event}.|{event}の予約についてお電話しています。\nOf course. What day is your booking?|承知しました。ご予約はいつですか。\nIt should be on {day} at {time}.|{day}の{time}のはずです。\nYes, that's correct.|はい、間違いありません。\nCould you confirm how early I should arrive?|どれくらい早く着けばいいか確認できますか。\nArriving a few minutes early would be helpful.|数分前にお越しいただけると助かります。\nGreat. I appreciate the information.|よかったです。情報ありがとうございます。\nWe look forward to seeing you.|お待ちしております。",
+        0
+      ],
+      [
+        "h",
+        "直前に予約変更する",
+        "I was wondering if",
+        "I'm sorry, but I was wondering if I could reschedule {event}.|すみませんが、{event}の予定を変更できないかと思いまして。\nWhen is your current booking?|現在の予約はいつですか。\nOn {day} at {time}.|{day}の{time}です。\nWe have an opening on {otherday} at {othertime}.|{otherday}の{othertime}に空きがあります。\nThat would be much better for me.|そのほうがずっと都合がいいです。\nAll right. I'll update the booking.|承知しました。予約を変更します。\nThank you for accommodating me.|都合に合わせていただいてありがとうございます。\nNo problem.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "キャンセル方法を尋ねる",
+        "What should I do if",
+        "I'd like to book {event} for {day}.|{day}に{event}を予約したいです。\nWe have a slot at {time}.|{time}に空きがあります。\nThat works. What should I do if my plans change?|大丈夫です。予定が変わった場合はどうすればいいですか。\nPlease contact us as soon as you know.|わかり次第、すぐにご連絡ください。\nAre there any cancellation conditions?|キャンセル条件はありますか。\nI'll send you our current policy with your confirmation.|予約確認と一緒に現在の規定をお送りします。\nThank you. I'll read it carefully.|ありがとうございます。よく読んでおきます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "予約の詳細を復唱する",
+        "Let me double-check",
+        "Your booking for {event} is on {otherday} at {othertime}.|{event}のご予約は{otherday}の{othertime}です。\nLet me double-check. I thought it was on {day} at {time}.|確認させてください。{day}の{time}だと思っていました。\nThat slot was unavailable when you booked.|予約時、その枠は空いていませんでした。\nI remember now. Thanks for clarifying.|思い出しました。はっきりさせていただきありがとうございます。\nWould you like to keep your current booking?|現在のご予約のままでよろしいですか。\nYes, please. I'll update my calendar.|はい、お願いします。予定表を更新します。\nAll right. See you then.|承知しました。当日にお待ちしています。\nThank you.|ありがとうございます。",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "culture",
+    "category": "国際交流・文化紹介",
+    "roles": [
+      "日本の生徒",
+      "交流相手"
+    ],
+    "fields": [
+      "topic",
+      "explain",
+      "action",
+      "reason",
+      "simple"
+    ],
+    "contexts": [
+      [
+        "折り紙を紹介する",
+        "国際交流",
+        "origami~折り紙",
+        "It's the art of folding paper.~紙を折って形を作る文化です。",
+        "make a paper crane~折り鶴を作る",
+        "It takes a little practice.~少し練習が必要です。",
+        "We fold paper.~紙を折ります。"
+      ],
+      [
+        "おにぎりを紹介する",
+        "国際交流",
+        "onigiri~おにぎり",
+        "It's rice shaped into a ball or triangle.~ご飯を丸や三角に握ったものです。",
+        "make an onigiri~おにぎりを作る",
+        "You can choose different fillings.~いろいろな具を選べます。",
+        "We make rice balls.~おにぎりを作ります。"
+      ],
+      [
+        "書道を紹介する",
+        "国際交流",
+        "Japanese calligraphy~書道",
+        "It's a way of writing with a brush and ink.~筆と墨で文字を書く方法です。",
+        "write a character with a brush~筆で文字を書く",
+        "You need to move the brush carefully.~筆を丁寧に動かす必要があります。",
+        "We write with a brush.~筆で字を書きます。"
+      ],
+      [
+        "花見を紹介する",
+        "国際交流",
+        "hanami~花見",
+        "It's the custom of enjoying cherry blossoms.~桜を楽しむ習慣です。",
+        "look at cherry blossoms~桜を見る",
+        "The flowers only last a short time.~花が咲く期間は短いです。",
+        "We enjoy cherry blossoms.~桜を楽しみます。"
+      ],
+      [
+        "けん玉を紹介する",
+        "国際交流",
+        "kendama~けん玉",
+        "It's a traditional cup-and-ball toy.~球を受ける皿のある伝統的なおもちゃです。",
+        "catch the ball in a cup~皿で球を受ける",
+        "It takes balance and practice.~バランスと練習が必要です。",
+        "We catch a ball.~球を受け止めます。"
+      ],
+      [
+        "七夕を紹介する",
+        "国際交流",
+        "Tanabata~七夕",
+        "It's a festival where many people write wishes on paper strips.~願いを短冊に書く人が多い行事です。",
+        "write a wish~願い事を書く",
+        "People often hang the strips on bamboo.~短冊はよく竹に飾ります。",
+        "We write wishes.~願い事を書きます。"
+      ],
+      [
+        "盆踊りを紹介する",
+        "国際交流",
+        "bon odori~盆踊り",
+        "It's a traditional dance often held in summer.~夏によく行われる伝統的な踊りです。",
+        "learn a simple dance~簡単な踊りを覚える",
+        "People can join even if they're beginners.~初心者でも参加できます。",
+        "We dance together.~一緒に踊ります。"
+      ],
+      [
+        "風呂敷を紹介する",
+        "国際交流",
+        "furoshiki~風呂敷",
+        "It's a cloth used to wrap and carry things.~物を包んで運ぶための布です。",
+        "wrap a small gift~小さな贈り物を包む",
+        "You can reuse the cloth many times.~布を何度も使えます。",
+        "We wrap things in cloth.~布で物を包みます。"
+      ],
+      [
+        "俳句を紹介する",
+        "国際交流",
+        "haiku~俳句",
+        "It's a short form of Japanese poetry.~日本の短い詩の形式です。",
+        "write a short poem~短い詩を書く",
+        "Many haiku describe nature or a season.~自然や季節を描く俳句が多くあります。",
+        "We write short poems.~短い詩を書きます。"
+      ],
+      [
+        "餅つきを紹介する",
+        "国際交流",
+        "mochi-making~餅つき",
+        "It's the process of pounding steamed sticky rice to make mochi.~蒸したもち米をついて餅を作る作業です。",
+        "watch a mochi-making demonstration~餅つきの実演を見る",
+        "It is often a group activity.~複数人で行うことが多いです。",
+        "We make mochi.~餅を作ります。"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "知っているか尋ねる",
+        "Do you know",
+        "Do you know about {topic}?|{topic}を知っていますか。\nNo, I don't.|いいえ、知りません。\n{simple}|{simple}\nOh, I see!|ああ、なるほど！",
+        0
+      ],
+      [
+        "j",
+        "文化を説明する",
+        "Have you heard of",
+        "Have you heard of {topic}?|{topic}を聞いたことがありますか。\nNo. What is it?|いいえ。どんなものですか。\n{explain}|{explain}\nThat sounds interesting.|面白そうですね。\nWould you like to learn more?|もっと知りたいですか。\nYes, please.|はい、お願いします。",
+        0
+      ],
+      [
+        "j",
+        "体験に誘う",
+        "Would you like to",
+        "Would you like to {action}?|{action}のはどうですか。\nI'd love to.|ぜひやってみたいです。\nIt's related to {topic}.|{topic}に関係があります。\nReally? Can you tell me more?|本当ですか。もっと教えてくれますか。\n{reason}|{reason}\nThat's interesting!|面白いですね！",
+        0
+      ],
+      [
+        "j",
+        "感想を伝える",
+        "What do you think",
+        "Today I'd like to introduce {topic}.|今日は{topic}を紹介したいです。\nGreat! What is it?|いいですね！何ですか。\n{explain}|{explain}\nI've never heard of that before.|初めて聞きました。\nWhat do you think?|どう思いますか。\nI'd like to know more about it.|もっと知りたいです。",
+        0
+      ],
+      [
+        "h",
+        "文化を初めて知る相手に説明",
+        "For someone who",
+        "Today I'd like to introduce {topic}.|今日は{topic}を紹介したいです。\nFor someone who knows nothing about it, how would you explain it?|まったく知らない人にはどう説明しますか。\n{explain}|{explain}\nI see. What else should I know?|なるほど。ほかに知っておくとよいことはありますか。\n{reason}|{reason}\nThat's a helpful introduction.|わかりやすい紹介ですね。\nWould you like to learn more?|もっと知りたいですか。\nAbsolutely.|もちろんです。",
+        0
+      ],
+      [
+        "h",
+        "異文化の共通点を探す",
+        "Is there anything similar",
+        "Have you ever heard of {topic}?|{topic}を聞いたことがありますか。\nNo. Can you explain it?|いいえ。説明してもらえますか。\n{explain}|{explain}\nI see. It sounds familiar in some ways.|なるほど。どこか親しみを感じます。\nIs there anything similar in your country?|あなたの国に似たものはありますか。\nThere might be. I'd need to think of a good example.|あるかもしれません。よい例を考えてみます。\nI'd love to hear about it.|ぜひ聞いてみたいです。\nI'll tell you when I think of one.|思いついたら話しますね。",
+        0
+      ],
+      [
+        "h",
+        "体験を案内する",
+        "If you're interested",
+        "We're going to talk about {topic} today.|今日は{topic}について話します。\nI'd like to learn what it involves.|どんなものなのか知りたいです。\n{explain}|{explain}\nThat helps me understand.|それでよくわかりました。\nIf you're interested, we can arrange a chance to {action}.|興味があれば、{action}機会を用意できます。\nThat would be wonderful.|それはすばらしいですね。\n{reason}|{reason}\nThanks for explaining.|説明してくれてありがとうございます。",
+        0
+      ],
+      [
+        "h",
+        "誤解を避けて説明する",
+        "It depends on",
+        "Do all people in Japan know about {topic}?|日本の人はみんな{topic}を知っていますか。\nMany do, but it depends on the person.|知っている人は多いですが、人によります。\nI shouldn't assume everyone has the same experience, then.|では、全員が同じ経験をしていると思い込まないほうがいいですね。\nExactly. {explain}|そのとおりです。{explain}\nThat's a useful distinction.|その区別は大切ですね。\nI'd be happy to show you an example.|よければ例をお見せします。\nPlease do. I'm curious.|ぜひお願いします。興味があります。\nGreat.|いいですね。",
+        1
+      ],
+      [
+        "h",
+        "文化の紹介を質問で深める",
+        "What should I keep in mind",
+        "I'd like to learn more about {topic}.|{topic}についてもっと学びたいです。\nI'd be happy to tell you about it.|喜んでお話しします。\nWhat should I keep in mind as a beginner?|初心者として何を心に留めておくとよいですか。\n{reason}|{reason}\nI see. Can beginners still enjoy learning about it?|なるほど。初心者でも楽しく学べますか。\nOf course. You can start by learning the basics.|もちろん。基本から始められます。\nThat sounds encouraging.|それなら心強いです。\nLet me show you an example.|例をご紹介しますね。",
+        1
+      ],
+      [
+        "h",
+        "国際交流のまとめをする",
+        "What did you find most interesting",
+        "What did you find most interesting about {topic}?|{topic}のどんな点が一番興味深かったですか。\nI enjoyed learning something new about Japanese culture.|日本文化について新しいことを学べてよかったです。\nI'm glad to hear that.|そう聞けてうれしいです。\n{reason}|{reason}\nYes, that's an interesting point.|ええ、興味深い点ですね。\nMaybe next time I can introduce something from my culture.|次は私の文化の何かを紹介できるかもしれません。\nI'd love that.|ぜひお願いします。\nLet's keep sharing ideas.|これからもいろいろな考えを共有しましょう。",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "opinion",
+    "category": "趣味・好み・意見交換",
+    "roles": [
+      "友達A",
+      "友達B"
+    ],
+    "fields": [
+      "topic",
+      "option",
+      "other",
+      "reason"
+    ],
+    "contexts": [
+      [
+        "スポーツの好み",
+        "学校",
+        "sports~スポーツ",
+        "soccer~サッカー",
+        "basketball~バスケットボール",
+        "I enjoy playing as part of a team.~チームの一員としてプレーするのが楽しいです。"
+      ],
+      [
+        "音楽の好み",
+        "学校",
+        "music~音楽",
+        "pop music~ポップ音楽",
+        "classical music~クラシック音楽",
+        "It helps me relax.~リラックスするのに役立ちます。"
+      ],
+      [
+        "本の好み",
+        "図書館",
+        "books~本",
+        "comics~漫画",
+        "mystery novels~推理小説",
+        "I like interesting stories.~面白い物語が好きです。"
+      ],
+      [
+        "映画の好み",
+        "学校",
+        "movies~映画",
+        "comedies~コメディー映画",
+        "animated films~アニメ映画",
+        "I enjoy watching them with friends.~友達と一緒に見るのが楽しいです。"
+      ],
+      [
+        "休日の過ごし方",
+        "家庭",
+        "weekend activities~休日の活動",
+        "hiking~ハイキング",
+        "cycling~サイクリング",
+        "I like spending time outdoors.~屋外で過ごすことが好きです。"
+      ],
+      [
+        "食べ物の好み",
+        "友人宅",
+        "food~食べ物",
+        "curry~カレー",
+        "pizza~ピザ",
+        "I like sharing food with friends.~友達と食べ物を分け合うのが好きです。"
+      ],
+      [
+        "学校の教科",
+        "学校",
+        "school subjects~学校の教科",
+        "English~英語",
+        "science~理科",
+        "I enjoy learning new things.~新しいことを学ぶのが楽しいです。"
+      ],
+      [
+        "創作活動の好み",
+        "学校",
+        "creative activities~創作活動",
+        "drawing~絵を描くこと",
+        "making videos~動画制作",
+        "I like expressing my ideas.~自分の考えを表現するのが好きです。"
+      ],
+      [
+        "旅行先の好み",
+        "国際交流",
+        "travel~旅行",
+        "the mountains~山",
+        "the beach~海辺",
+        "I enjoy being close to nature.~自然の近くで過ごすのが楽しいです。"
+      ],
+      [
+        "遊びの好み",
+        "家庭",
+        "games~ゲーム",
+        "board games~ボードゲーム",
+        "card games~カードゲーム",
+        "I like playing with my family.~家族と遊ぶのが好きです。"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "好きかどうか",
+        "Do you like",
+        "Do you like {option}?|{option}は好き？\nYes, I do.|うん、好きだよ。\nHow about {other}?|{other}は？\nI like that too!|それも好きだよ！",
+        0
+      ],
+      [
+        "j",
+        "二つから選ぶ",
+        "Which do you like better",
+        "Which do you like better, {option} or {other}?|{option}と{other}ならどちらが好き？\nI prefer {option}.|{option}のほうが好きだよ。\nWhy?|どうして？\n{reason}|{reason}\nI see. I prefer {other}.|なるほど。私は{other}のほうが好きだよ。\nThat's nice, too.|それもいいね。",
+        0
+      ],
+      [
+        "j",
+        "興味を尋ねる",
+        "Are you interested in",
+        "Are you interested in {topic}?|{topic}に興味はある？\nYes, especially {option}.|うん。特に{option}。\nWhat do you like about it?|どんなところが好きなの？\n{reason}|{reason}\nThat's great. I like {other}.|いいね。私は{other}が好きだよ。\nWe have different tastes!|好みが違うね！",
+        0
+      ],
+      [
+        "j",
+        "おすすめを聞く",
+        "What do you recommend",
+        "Do you have any suggestions about {topic}?|{topic}についておすすめはある？\nI like {option}.|私は{option}が好きだよ。\nWhat do you recommend for a beginner?|初心者には何がおすすめ？\nI'd start with something simple.|簡単なものから始めるといいよ。\nThanks. I'd like to learn more.|ありがとう。もっと知りたいな。\nGreat!|いいね！",
+        0
+      ],
+      [
+        "h",
+        "好みの理由を説明する",
+        "What appeals to you",
+        "When it comes to {topic}, do you prefer {option} or {other}?|{topic}なら、{option}と{other}のどちらが好み？\nI'd go for {option}.|私は{option}を選ぶかな。\nWhat appeals to you about it?|どんな点に魅力を感じるの？\n{reason}|{reason}\nThat makes sense. I'm more interested in {other}.|なるほど。私は{other}により興味があるよ。\nIt's interesting how our preferences differ.|好みの違いって面白いね。\nAbsolutely. There's no single right choice.|本当に。正解は一つではないね。\nExactly.|そのとおり。",
+        0
+      ],
+      [
+        "h",
+        "異なる意見を尊重する",
+        "I can see why",
+        "Do you prefer {option} or {other}?|{option}と{other}ならどちらが好き？\nI tend to prefer {other}.|どちらかというと{other}が好きかな。\nI can see why, although my preference is {option}.|理由はわかるよ。私は{option}のほうが好きだけど。\nWhat makes you say that?|どうしてそう思うの？\n{reason}|{reason}\nThat's a good reason.|いい理由だね。\nI'm glad we can appreciate different things.|違うもののよさを認め合えるといいね。\nMe too.|私もそう思う。",
+        0
+      ],
+      [
+        "h",
+        "初めての人に魅力を説明する",
+        "How would you describe",
+        "I'm not very familiar with {topic}.|{topic}にはあまり詳しくないんだ。\nWhat are you curious about?|何が気になっているの？\nHow would you describe the appeal of {option}?|{option}の魅力をどう説明する？\n{reason}|{reason}\nThat sounds like something I could enjoy.|自分も楽しめそうだね。\nYou don't have to be an expert to get interested.|興味を持つのに専門家である必要はないよ。\nThat's good to hear. I'll look into it.|それはよかった。調べてみるね。\nGreat. Let me know what you think.|いいね。感想を教えてね。",
+        0
+      ],
+      [
+        "h",
+        "相手の経験を掘り下げる",
+        "Has your opinion",
+        "Are you more interested in {option} or {other}?|{option}と{other}ならどちらに興味がある？\nI'd say {option}.|{option}かな。\nHas your opinion changed over time?|時間とともに好みは変わった？\nYes, I've become more open to different things.|うん、いろいろなものを受け入れられるようになったよ。\nWhat keeps you interested in {option}?|{option}への興味が続く理由は何？\n{reason}|{reason}\nThat's an interesting way to look at it.|面白い見方だね。\nThanks.|ありがとう。",
+        0
+      ],
+      [
+        "h",
+        "友人と共通の話題を見つける",
+        "We might have",
+        "I'm really into {option}.|私は{option}にとても夢中なんだ。\nThat's interesting. I usually prefer {other}.|面白いね。私は普段{other}のほうが好きだよ。\nWe might have more in common than we think.|思っている以上に共通点があるかもしれないね。\nPerhaps. What do you enjoy about {option}?|そうかも。{option}のどこが楽しいの？\n{reason}|{reason}\nI can relate to that.|その気持ちはわかるよ。\nMaybe we can share recommendations.|お互いにおすすめを紹介し合えるかもね。\nI'd like that.|いいね。",
+        0
+      ],
+      [
+        "h",
+        "相手に押しつけず勧める",
+        "If you're interested",
+        "I'd like to explore something new related to {topic}.|{topic}で新しく知るものを探しているんだ。\nIf you're interested, I'd suggest learning more about {option}.|興味があるなら、{option}についてもっと知ることを勧めるよ。\nWhat do you like about it?|どんな点が好きなの？\n{reason}|{reason}\nI see. I'm also curious about {other}.|なるほど。{other}も気になるよ。\nYou don't have to choose just one.|一つだけ選ぶ必要はないよ。\nYou're right. I'll explore both.|そのとおりだね。両方調べてみるよ。\nEnjoy discovering something new.|新しい発見を楽しんでね。",
+        0
+      ]
+    ]
+  },
+  {
+    "id": "tech",
+    "category": "ICT・困ったとき",
+    "roles": [
+      "困っている人",
+      "サポート担当"
+    ],
+    "fields": [
+      "thing",
+      "problem",
+      "step",
+      "goal"
+    ],
+    "contexts": [
+      [
+        "学校のタブレット",
+        "教室",
+        "tablet~タブレット",
+        "The screen is frozen.~画面が固まっています。",
+        "restart~再起動",
+        "finish my assignment~課題を終える"
+      ],
+      [
+        "プリンターの不具合",
+        "図書館",
+        "printer~プリンター",
+        "It won't print.~印刷できません。",
+        "check~点検",
+        "print my document~資料を印刷する"
+      ],
+      [
+        "音声が出ない",
+        "教室",
+        "speaker~スピーカー",
+        "There's no sound.~音が出ません。",
+        "check~点検",
+        "listen to the recording~録音を聞く"
+      ],
+      [
+        "プロジェクターが映らない",
+        "学校",
+        "projector~プロジェクター",
+        "There's no image.~映像が映りません。",
+        "check~点検",
+        "give my presentation~発表する"
+      ],
+      [
+        "Wi-Fi接続の不具合",
+        "学校",
+        "Wi-Fi connection~Wi-Fi接続",
+        "I can't get online.~インターネットに接続できません。",
+        "check~点検",
+        "access the website~ウェブサイトにアクセスする"
+      ],
+      [
+        "マイクが使えない",
+        "英語教室",
+        "microphone~マイク",
+        "It isn't picking up my voice.~声を拾ってくれません。",
+        "check~点検",
+        "practice speaking~スピーキングを練習する"
+      ],
+      [
+        "ファイルが開かない",
+        "学校",
+        "file~ファイル",
+        "It won't open.~開きません。",
+        "check~点検",
+        "read the instructions~指示を読む"
+      ],
+      [
+        "キーボードが反応しない",
+        "学校",
+        "keyboard~キーボード",
+        "Some keys don't respond.~反応しないキーがあります。",
+        "check~点検",
+        "type my report~レポートを入力する"
+      ],
+      [
+        "充電できない",
+        "家庭",
+        "phone~スマートフォン",
+        "It isn't charging.~充電できません。",
+        "check~点検",
+        "make a call later~あとで電話する"
+      ],
+      [
+        "アプリが動かない",
+        "学校",
+        "app~アプリ",
+        "It keeps closing.~すぐに閉じてしまいます。",
+        "restart~再起動",
+        "continue my practice~練習を続ける"
+      ]
+    ],
+    "scripts": [
+      [
+        "e",
+        "助けを求める",
+        "Can you help",
+        "Can you help me with my {thing}?|{thing}について助けてくれる？\nSure.|いいよ。\nIt doesn't work.|うまく動かないんだ。\nLet's take a look.|見てみよう。",
+        0
+      ],
+      [
+        "j",
+        "不具合を説明する",
+        "There's a problem",
+        "There's a problem with my {thing}.|{thing}に問題があるんです。\nWhat's wrong?|どうしましたか。\n{problem}|{problem}\nLet me take a look.|確認しますね。\nThanks for helping.|助けてくれてありがとうございます。\nNo problem.|どういたしまして。",
+        0
+      ],
+      [
+        "j",
+        "使いたい目的を伝える",
+        "I need to",
+        "Can you help me with my {thing}?|{thing}について手伝ってくれますか。\nSure. What's the problem?|もちろん。どんな問題ですか。\n{problem}|{problem}\nWhat are you trying to do?|何をしようとしていますか。\nI need to {goal}.|{goal}必要があるんです。\nAll right. Let's see what we can do.|わかりました。何ができるか確認しましょう。",
+        0
+      ],
+      [
+        "j",
+        "もう一度試す",
+        "Could you try",
+        "My {thing} isn't working properly.|{thing}がうまく動きません。\nCould you try again?|もう一度試してもらえますか。\nOK. It's still not working.|わかりました。まだうまく動きません。\nI'll take a closer look.|もう少し詳しく確認しますね。\nThank you.|ありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "状況を詳しく説明する",
+        "The issue is that",
+        "I'm having trouble with my {thing}.|{thing}の調子が悪いんです。\nWhat seems to be the issue?|どのような問題ですか。\nThe issue is that it isn't working as expected. {problem}|問題は、正常に動かないことです。{problem}\nWhen did you first notice that?|最初に気付いたのはいつですか。\nA few minutes ago, when I tried to {goal}.|数分前、{goal}ために使ったときです。\nI see. Let's check it together.|なるほど。一緒に確認しましょう。\nI'd appreciate that.|助かります。\nOf course.|もちろんです。",
+        0
+      ],
+      [
+        "h",
+        "すでに試したことを伝える",
+        "I've already tried",
+        "Could you take a look at my {thing}?|{thing}を見てもらえますか。\nSure. What have you tried so far?|もちろん。これまで何を試しましたか。\nI've already tried again several times.|すでに何度かやり直しました。\nIs it still having the same problem?|まだ同じ問題が起きていますか。\nYes. {problem}|はい。{problem}\nThanks for explaining. Let's investigate further.|説明ありがとうございます。もう少し調べましょう。\nI hope we can find a solution.|解決できるといいのですが。\nWe'll do our best.|できる限り対応します。",
+        0
+      ],
+      [
+        "h",
+        "作業を続ける代替案",
+        "Is there another way",
+        "My {thing} isn't working, and I need to {goal}.|{thing}が動かなくて、{goal}必要があります。\nI see. It may take some time to fix.|なるほど。修理には時間がかかるかもしれません。\nIs there another way I could finish what I'm doing?|今の作業を終える別の方法はありますか。\nWe can look for an alternative.|代わりの方法を探せます。\nThat would be helpful. I have a deadline.|助かります。締め切りがあるんです。\nLet's see what resources are available.|利用できるものを確認しましょう。\nThank you for trying to help.|力になろうとしてくれてありがとうございます。\nYou're welcome.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "専門用語を聞き返す",
+        "Could you explain that",
+        "There's something wrong with my {thing}.|{thing}に何か問題があります。\nWe may need to check the settings.|設定を確認する必要があるかもしれません。\nCould you explain that in simpler terms?|もっと簡単な言葉で説明してもらえますか。\nWe need to check how it has been set up.|どのように設定されているか確認する必要があるんです。\nI understand. Can you show me what to look at?|わかりました。どこを見ればいいか教えていただけますか。\nYes. Let's go through it together.|はい。一緒に順番に確認しましょう。\nThanks for being patient.|根気よく対応してくださってありがとうございます。\nNo problem at all.|どういたしまして。",
+        0
+      ],
+      [
+        "h",
+        "修正後の確認",
+        "How can I make sure",
+        "I've had a look at your {thing}. Could you try it again?|{thing}を確認しました。もう一度試してもらえますか。\nIt seems to be working now.|今は動いているようです。\nThat's good. Try doing what you were doing before.|よかったです。以前やっていた作業を試してみてください。\nI'll try to {goal}.|{goal}のを試します。\nIs everything all right?|問題なく使えていますか。\nYes. How can I make sure it stays that way?|はい。今後もその状態を保つにはどうすればいいですか。\nIf the same issue happens again, let us know.|同じ問題がまた起きたら知らせてください。\nI'll do that. Thank you.|そうします。ありがとうございます。",
+        1
+      ],
+      [
+        "h",
+        "問題を報告する",
+        "Could you let me know",
+        "I'd like to report a problem with my {thing}.|{thing}の不具合を報告したいのですが。\nCertainly. What happened?|承知しました。何が起きましたか。\n{problem}|{problem}\nDoes that prevent you from doing your work?|それで作業ができなくなっていますか。\nYes, I'm trying to {goal}.|はい、{goal}ために使っているんです。\nThanks for the information. I'll record the issue.|情報ありがとうございます。不具合を記録します。\nCould you let me know when there's an update?|進展があったら知らせていただけますか。\nOf course.|もちろんです。",
+        0
+      ]
+    ]
+  }
+]
