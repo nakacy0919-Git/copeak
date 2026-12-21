@@ -49,3 +49,18 @@ assert(main.find('未採点'));assert(main.find('役を交代'));assert(!rec.liv
 assert(main.find(s.turns[0].en));assert(main.find(s.turns[5].en));
 main.find('役を交代').onclick();assert(rec.live);box.onclose();assert(!rec.live);
 console.log('CONTINUOUS_OK',count,'turns, continuous mic, echo, reconnect, history, unscored, close');
+for(const mode of ['error','no-event','no-end','muted']){
+ rec=null;u=null;m.open(s);
+ if(mode==='muted'){
+  const checkbox=main.find('相手の音声を再生（マイクが途切れる場合はオフ）').children[0];
+  checkbox.checked=false;checkbox.onchange();
+ }
+ main.find('リハーサル開始').onclick();
+ assert(!main.find('次へ'));
+ if(mode==='error')u.onerror();
+ if(mode==='no-end')u.onstart();
+ if(mode==='muted')assert.equal(u,null);
+ pending();pending();assert(rec.live);
+ u?.onend();assert(rec.live);box.onclose();
+}
+console.log('AUTO_TURN_OK error, missing callbacks, muted, late end');
