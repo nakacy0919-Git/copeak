@@ -24,7 +24,7 @@ function panel(){
    <button class="cpr-tile cpr-purple" data-mode-choice="write" data-cat="write" type="button"><span data-pic="pen-line"></span><strong>Reading × Writing</strong><small>音読で英文の型と表現を学ぶ</small><i></i></button>
    <a class="cpr-tile cpr-teal" href="./story-theater.html"><span data-pic="clapperboard"></span><strong>Story Theater</strong><small>物語を楽しみながら音読</small></a>
    <button class="cpr-tile cpr-gold" data-cat="quest" type="button"><span data-pic="trophy"></span><strong>Copeak Quest</strong><small>チャレンジで音読力を伸ばす</small></button>
-   <a class="cpr-tile cpr-realtalk" href="./realtalk.html"><span aria-hidden="true">💬</span><strong>RealTalk</strong><small>日常英会話・ロールプレイ</small></a>
+   <button class="cpr-tile cpr-realtalk" type="button" data-cat="realtalk"><span aria-hidden="true">💬</span><strong>RealTalk</strong><small>日常英会話・二役音読</small></button>
  </div>
  <div class="cpr-main">
    <section class="cpr-box cpr-folders" aria-label="教材フォルダ">
@@ -444,6 +444,7 @@ function init(){if(!panel())return;
    writing=cat==="write";clearFilters();
    $("#cprFolderRows").scrollTop=0;$("#cprLessonRows").scrollTop=0;
  }
+ if(cat==="realtalk"){window.CopeakRealTalkNative?.open();return}
  if(cat==="quest"){var quest=$("#cprQuestPanel");if(quest){var r=$("#cpReaderPage");r.classList.add("cpr-quest-open");$("#cprLibrary").hidden=true;quest.hidden=false;if(!$("#cprQuestBack")){var back=make("button","cpr-quest-back","← 教材ライブラリに戻る");back.id="cprQuestBack";back.type="button";back.onclick=()=>{quest.hidden=true;$("#cprLibrary").hidden=false;r.classList.remove("cpr-quest-open");refresh()};quest.prepend(back)}quest.scrollIntoView({block:"start"})}else location.href="./challenge.html"}
  });
  var reader=$("#cpReaderPage");new MutationObserver(()=>{if(!reader.hidden)refresh();else window.CopeakPreview.close()}).observe(reader,{attributes:true,attributeFilter:["hidden"]});

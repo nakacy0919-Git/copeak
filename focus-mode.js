@@ -190,7 +190,11 @@
     return url.href;
   }
   function apply(container,lesson) {
-    if(!container||!lesson||lesson.type==='dialogue')return;
+    if(!container||!lesson)return;
+    if(lesson.type==='dialogue'){
+      if(!lesson.realtalkSceneId||!Array.isArray(lesson.dialogue))return;
+      lesson.dialogue.forEach((line,i)=>{const row=container.children[i];if(!row)return;row.classList.add('copeak-realtalk-row');if(line.speakerId==='A')row.classList.add('copeak-realtalk-a');apply(row,{eng:line.text,focusRanges:line.focusRanges});});return;
+    }
     const text=String(lesson.eng||''), ranges=clean(lesson.focusRanges,text);
     if(!ranges.length)return;
     let cursor=0, previous=null, previousRange=null;
