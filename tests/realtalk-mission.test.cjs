@@ -74,3 +74,15 @@ for(const mode of ['error','no-event','muted']){
  u?.onend();assert(rec.live);box.onclose();
 }
 console.log('AUDIO_TURN_OK playback completion, explicit recovery, muted, late end');
+rec=null;u=null;m.open(s);main.find('リハーサル開始').onclick();partner();
+for(let i=1;i<=5;i+=2){
+ if(i>1){
+  const stalled=rec;
+  pending();assert(!stalled.live);pending();assert.notEqual(stalled,rec);
+  stalled.onend();assert(rec.live);
+ }
+ say(s.turns[i].en,true);pending();pending();
+ if(i<5)partner();
+}
+assert(main.find('総合 Accuracy'));assert(!main.find('未採点'));
+console.log('THREE_REPLIES_OK silent recognizer after playback, late end, automatic recovery');

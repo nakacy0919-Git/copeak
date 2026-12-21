@@ -15,8 +15,11 @@
   const player = new Audio();
   const synth = root.speechSynthesis;
   const native = !!(synth && root.SpeechSynthesisUtterance);
-  let selected = 'auto', warming, startupTimer;
-  try { selected = root.localStorage.getItem('realtalk.voice') || 'auto'; } catch {}
+  // On touch Macs (iPad desktop UA) and iOS avoid sharing the speech service with dictation.
+  const nav = root.navigator || {};
+  const ios = /iPad|iPhone|iPod/.test(nav.userAgent) ||
+   (/Mac/.test(nav.platform || nav.userAgent) && nav.maxTouchPoints > 1);
+  let warming, startupTimer, chosen;
   function rank(voice) {
    const name = voice.name;
    let quality = 0;
@@ -31,14 +34,9 @@
     .sort((a, b) => rank(b) - rank(a));
   }
   function chooseVoice() {
-   const list = voices();
-   return list.find(v => v.voiceURI === selected) || list[0];
+   return chosen || (chosen = voices()[0]);
   }
-  function setVoice(id) {
-   selected = id;
-   try { root.localStorage.setItem('realtalk.voice', id); } catch {}
-  }
-  function useBrowser() { return native && selected !== 'recorded'; }
+  function useBrowser() { return native && !ios; }
   const clips = new Map();
   const urls = new Map();
   const controller = new AbortController();
@@ -179,7 +177,7 @@
    for (const url of urls.values()) URL.revokeObjectURL(url);
    context?.close().catch(() => {});
   }
-  return { unlock, cue, speak, stop, prepare, close, voices, setVoice, native, get selected() { return selected; } };
+  return { unlock, cue, speak, stop, prepare, close, voices, native };
  }
  root.RealTalkAudio = { create };
 })(globalThis);

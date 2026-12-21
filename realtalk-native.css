@@ -240,3 +240,19 @@
  #rtMission .tm-mini .tm-dial{width:60px}
  #rtMission .tm-result-actions button{min-width:0}
 }
+
+/* Rehearsal actions retain their intrinsic label widths on tablets. */
+#rtMission .tm-foot .tm-actions{flex:0 1 auto;flex-wrap:nowrap;gap:clamp(5px,1vw,12px)}
+#rtMission .tm-foot .tm-actions button{flex:0 0 auto;min-width:0;white-space:nowrap;line-height:1.2;min-height:44px;padding:0 clamp(9px,1.55vw,22px);font-size:clamp(13px,1.35vw,16px);font-weight:750;border-radius:14px;box-shadow:0 3px 0 var(--edge),0 5px 10px #153c5f16;transition:transform .13s}
+#rtMission .tm-actions .tm-help{--edge:#d6a340;background:linear-gradient(#fff5cc,#ffe294);border-color:#e4bc61;color:#684106}
+#rtMission .tm-actions .tm-reconnect{--edge:#05595b;background:linear-gradient(115deg,#00867b,#066486);border-color:#096e75;color:white}
+#rtMission .tm-actions .tm-skip{--edge:#bacfde;background:white;border-color:#c7dce7;color:#315573}
+#rtMission .tm-foot .tm-actions button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+#rtMission .tm-foot:has(.tm-actions){padding:6px 0 max(9px,env(safe-area-inset-bottom));gap:clamp(8px,2vw,24px)}
+#rtMission .tm-help:before{content:"?";display:inline-grid;place-items:center;border:1.5px solid;border-radius:50%;width:1.1em;height:1.1em;margin-right:.4em}
+#rtMission .tm-reconnect:before{content:"↻ ";font-size:1.15em}
+#rtMission .tm-skip:after{content:" ›"}
+@media(max-width:600px){
+ #rtMission .tm-foot .tm-actions button{font-size:clamp(11px,3.3vw,14px);padding:0 1.8vw}
+ #rtMission .tm-actions button:before,#rtMission .tm-actions button:after{display:none}
+}
