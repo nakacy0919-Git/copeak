@@ -256,3 +256,23 @@
  #rtMission .tm-foot .tm-actions button{font-size:clamp(11px,3.3vw,14px);padding:0 1.8vw}
  #rtMission .tm-actions button:before,#rtMission .tm-actions button:after{display:none}
 }
+
+/* Two-role rehearsal keeps the character's side stable throughout the conversation. */
+#rtMission .tm-role-options,#rtMission .tm-display-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#rtMission .tm-role-options button,#rtMission .tm-display-options button{min-width:0;box-shadow:0 2px 0 #dae9ee}
+#rtMission .tm-role-options button[aria-pressed=true],#rtMission .tm-display-options button[aria-pressed=true]{box-shadow:0 2px 0 #0c938b;border:1.5px solid #00978c;background:linear-gradient(115deg,#e4faf5,#cef1ec);color:#075b61}
+#rtMission .tm-role-options small,#rtMission .tm-display-options small{display:block;font-size:12px;font-weight:600;color:#4b6678;margin-top:4px;line-height:1.3}
+#rtMission .tm-both-option{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 8px}
+#rtMission .tm-both-option small{width:100%;margin:0}
+#rtMission .tm-both-cast{display:inline-flex;--size:30px;align-items:center}
+#rtMission .tm-both-cast>*+*{margin-left:-8px}
+#rtMission .tm-log .tm-dual.tm-left{background:#eaf5fc;border-color:#bcd5e5}
+#rtMission .tm-log .tm-dual.tm-left .tm-heard{border-color:#bcd5e5;color:#174b68}
+#rtMission.tm-live .tm-log .tm-dual.tm-right{animation:rtArrivalRight .36s cubic-bezier(.16,.84,.26,1) both}
+@keyframes rtArrivalRight{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#rtMission.tm-live .tm-log .tm-dual{animation:none!important}}
+@media(max-width:540px){
+ #rtMission .tm-role-options .tm-who{flex-direction:column;gap:3px;--size:32px;font-size:12px}
+ #rtMission .tm-role-options button,#rtMission .tm-display-options button{padding:6px 4px;font-size:13px}
+ #rtMission .tm-role-options small,#rtMission .tm-display-options small{font-size:10px}
+}
