@@ -86,3 +86,67 @@ for(let i=1;i<=5;i+=2){
 }
 assert(main.find('総合 Accuracy'));assert(!main.find('未採点'));
 console.log('THREE_REPLIES_OK silent recognizer after playback, late end, automatic recovery');
+
+// Both roles: no partner TTS, finalized segments are isolated, and both sides
+// contribute to the same Accuracy summary. Use actual simulated timer ordering.
+let seq=0,tasks=new Map();
+global.setTimeout=(fn,ms=0)=>{const id=++seq;tasks.set(id,{fn,at:now+ms});return id};
+global.setInterval=(fn,ms)=>{const id=++seq;tasks.set(id,{fn,at:now+ms,repeat:ms});return id};
+global.clearTimeout=global.clearInterval=id=>tasks.delete(id);
+function elapsed(ms){
+ const until=now+ms;
+ for(;;){
+  const due=[...tasks].filter(([,t])=>t.at<=until).sort((a,b)=>a[1].at-b[1].at)[0];if(!due)break;
+  const [id,t]=due;now=t.at;
+  if(t.repeat)t.at+=t.repeat;else tasks.delete(id);
+  t.fn();
+ }
+ now=until;
+}
+function findNodes(element,pred){return [element,...element.children.flatMap(c=>findNodes(c,pred))].filter(pred)}
+function activeCards(){return findNodes(main,n=>n.className?.includes('tm-dual'))}
+function setupBoth(display){
+ tasks.clear();rec=null;u=null;now=0;
+ m.open(s);main.find('二役で練習').onclick();
+ assert(!main.find('相手のセリフを読み上げる'));
+ if(display)main.find(display).onclick();
+ main.find('リハーサル開始').onclick();
+ assert(rec.live);
+}
+const startPlays=plays,startCues=cues;
+setupBoth();
+const bothMic=rec;
+assert.equal(main.find(s.turns[0].en).style.opacity,1);
+assert(!main.find('ヒントを見る'));
+let allHistory=[];
+for(const [i,t] of s.turns.entries()){
+ const card=activeCards().at(-1);
+ assert(card.className.includes(t.speakerId===s.roles[0].id?'tm-left':'tm-right'));
+ assert.equal(activeCards().length,i+1);
+ // An exact but interim result alone must not advance.
+ const raw=[...allHistory,t.en].map((transcript,k)=>Object.assign([{transcript}],{isFinal:k<allHistory.length}));
+ rec.onresult({results:raw});elapsed(800);
+ assert.equal(activeCards().length,i+1);
+ allHistory.push(t.en);cumulative(...allHistory);elapsed(480);
+ if(i<s.turns.length-1)assert.equal(rec,bothMic);
+}
+assert.equal(plays,startPlays);assert.equal(cues,startCues);
+assert(main.find('総合 Accuracy'));assert(main.find('達成 6 / 6'));assert(main.find('二役 · 6 / 6 発話を採点'));
+assert(main.find('記憶に挑戦'));assert(main.find('テンポアップ'));
+assert.equal(activeCards().length,6);assert(!bothMic.live);
+main.find('記憶に挑戦').onclick();
+let hint=main.find(s.turns[0].en);assert.equal(Number(hint.style.opacity),0);
+elapsed((m.seconds(s.turns[0].en,1)*.5+0.3)*1000);
+assert(Number(hint.style.opacity)>0);
+box.onclose();tasks.clear();
+
+setupBoth('暗記に挑戦');
+hint=main.find(s.turns[0].en);elapsed((m.seconds(s.turns[0].en,1)-.5)*1000);assert.equal(Number(hint.style.opacity),0);
+main.find('ヒントを見る').onclick();assert.equal(Number(hint.style.opacity),1);
+// If a line is silent or skipped, the next turn uses a clean recognition session.
+const silent=rec;main.find('スキップ').onclick();
+assert(!silent.live&&rec!==silent&&rec.live);
+silent.onend();assert(rec.live);
+assert.equal(activeCards().length,2);
+box.onclose();tasks.clear();
+console.log('BOTH_ROLES_OK full text, delayed hint, manual hint, 6 scored lines, no TTS, tempo controls, clean skip');
